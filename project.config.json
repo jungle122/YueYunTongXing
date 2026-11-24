@@ -30,19 +30,78 @@
   "simulatorPluginLibVersion": {},
   "packOptions": {
     "ignore": [
-      { "type": "folder", "value": "static/home" },
-      { "type": "folder", "value": "static/learn" },
-      { "type": "folder", "value": "static/games" },
-      { "type": "folder", "value": "static/profile" },
-      { "type": "folder", "value": "static/original" },
-      { "type": "folder", "value": "static/text-science" },
-      { "type": "folder", "value": "static/picture-books" },
-      { "type": "folder", "value": "cloudbase" },
-      { "type": "folder", "value": ".playwright-cli" },
-      { "type": "file", "value": "static/alin.png" },
-      { "type": "file", "value": "static/头像图片A.webp" },
-      { "type": "file", "value": "static/头像图片B.webp" },
-      { "type": "file", "value": "static/头像图片C.webp" }
+      {
+        "value": "static/home",
+        "type": "folder"
+      },
+      {
+        "value": "static/learn",
+        "type": "folder"
+      },
+      {
+        "value": "static/games",
+        "type": "folder"
+      },
+      {
+        "value": "static/profile",
+        "type": "folder"
+      },
+      {
+        "value": "static/original",
+        "type": "folder"
+      },
+      {
+        "value": "static/text-science",
+        "type": "folder"
+      },
+      {
+        "value": "static/picture-books",
+        "type": "folder"
+      },
+      {
+        "value": "cloudbase",
+        "type": "folder"
+      },
+      {
+        "value": ".playwright-cli",
+        "type": "folder"
+      },
+      {
+        "value": ".agents",
+        "type": "folder"
+      },
+      {
+        "value": "docs",
+        "type": "folder"
+      },
+      {
+        "value": "scripts",
+        "type": "folder"
+      },
+      {
+        "value": "tmp",
+        "type": "folder"
+      },
+      {
+        "value": "README.md",
+        "type": "file"
+      },
+      {
+        "value": "static/alin.png",
+        "type": "file"
+      },
+      {
+        "value": "static/头像图片A.webp",
+        "type": "file"
+      },
+      {
+        "value": "static/头像图片B.webp",
+        "type": "file"
+      },
+      {
+        "value": "static/头像图片C.webp",
+        "type": "file"
+      }
     ],
     "include": []
   },

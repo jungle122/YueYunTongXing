@@ -107,6 +107,4 @@
     <view wx:if="{{!isLoading && feedbackList.length === 0 && legacyFeedbackList.length === 0}}" class="empty-hint">
       <text>还没有提交过反馈，期待你的建议～</text>
     </view>
-  </view>
-  <button class="admin-entry" bindtap="goToFeedbackAdmin">项目方反馈管理</button>
-</view>
+  </view></view>

@@ -72,10 +72,6 @@ Page({
     if (!this.data.isSubmitting) this.setData({ rating: 0 });
   },
 
-  goToFeedbackAdmin: function() {
-    wx.navigateTo({ url: '/pages/feedback-admin/feedback-admin' });
-  },
-
   onContactInput: function(e) {
     this.setData({ contactInfo: e.detail.value });
   },
