@@ -12,7 +12,6 @@ Page({
     rating: 0,
     ratingOptions: [1, 2, 3, 4, 5],
     feedbackContent: '',
-    contactInfo: '',
     feedbackList: [],
     legacyFeedbackList: [],
     isSubmitting: false,
@@ -72,15 +71,10 @@ Page({
     if (!this.data.isSubmitting) this.setData({ rating: 0 });
   },
 
-  onContactInput: function(e) {
-    this.setData({ contactInfo: e.detail.value });
-  },
-
   submitFeedback: async function() {
     if (this.data.isSubmitting) return;
 
     var content = this.data.feedbackContent.trim();
-    var contact = this.data.contactInfo.trim();
 
     if (!content && !this.data.rating) {
       wx.showToast({ title: '请填写建议或选择评分', icon: 'none' });
@@ -88,10 +82,6 @@ Page({
     }
     if (content.length > 500) {
       wx.showToast({ title: '反馈内容不能超过500字', icon: 'none' });
-      return;
-    }
-    if (contact.length > 100) {
-      wx.showToast({ title: '联系方式不能超过100字', icon: 'none' });
       return;
     }
     if (!userModule.getCurrentUser()) {
@@ -115,8 +105,7 @@ Page({
         data: {
           type: this.data.selectedType,
           content: content,
-          rating: this.data.rating || null,
-          contact: contact
+          rating: this.data.rating || null
         }
       });
       var result = response.result || {};
@@ -126,7 +115,6 @@ Page({
       } else {
         this.setData({
           feedbackContent: '',
-          contactInfo: '',
           selectedType: 'suggestion',
           rating: 0
         });

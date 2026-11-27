@@ -8,7 +8,6 @@ const ALLOWED_TYPES = ['suggestion', 'bug', 'praise', 'other'];
 const MIN_SUBMIT_INTERVAL_MS = 5000;
 const DUPLICATE_INTERVAL_MS = 60000;
 const MAX_CONTENT_LENGTH = 500;
-const MAX_CONTACT_LENGTH = 100;
 
 function failure(code, message) {
   return { ok: false, code: code, message: message };
@@ -32,7 +31,6 @@ exports.main = async function(event) {
   const input = event || {};
   const type = typeof input.type === 'string' ? input.type : '';
   const content = typeof input.content === 'string' ? input.content.trim() : '';
-  const contact = typeof input.contact === 'string' ? input.contact.trim() : '';
   const rating = input.rating === undefined || input.rating === null ? null : input.rating;
 
   if (ALLOWED_TYPES.indexOf(type) === -1) {
@@ -46,9 +44,6 @@ exports.main = async function(event) {
   }
   if (content.length > MAX_CONTENT_LENGTH) {
     return failure('CONTENT_TOO_LONG', '反馈内容不能超过500字');
-  }
-  if (contact.length > MAX_CONTACT_LENGTH) {
-    return failure('CONTACT_TOO_LONG', '联系方式不能超过100字');
   }
 
   try {
@@ -87,7 +82,6 @@ exports.main = async function(event) {
         openid: openid,
         type: type,
         content: content,
-        contact: contact,
         rating: rating,
         status: 'new',
         reply: '',

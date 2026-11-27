@@ -86,15 +86,6 @@
   color: #a08d82;
 }
 
-.contact-input {
-  padding: 18rpx 20rpx;
-  border: 2rpx solid #e6cba8;
-  border-radius: 18rpx;
-  background: #fff9ed;
-  font-size: 24rpx;
-  color: #49352d;
-}
-
 .submit-btn {
   display: flex;
   align-items: center;

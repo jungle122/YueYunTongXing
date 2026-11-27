@@ -44,18 +44,6 @@
       <text class="char-count">{{feedbackContent.length}}/500</text>
     </view>
 
-    <view class="form-row">
-      <text class="form-label">联系方式（选填）</text>
-      <input
-        class="contact-input"
-        placeholder="方便我们回复你"
-        placeholder-style="color:#b8a99a"
-        value="{{contactInfo}}"
-        bindinput="onContactInput"
-        maxlength="100"
-      />
-    </view>
-
     <view class="submit-btn {{(!feedbackContent && !rating) || isSubmitting ? 'submit-disabled' : ''}}" bindtap="submitFeedback" hover-class="submit-btn-press">
       <text>{{isSubmitting ? '提交中...' : '提交反馈'}}</text>
     </view>

@@ -19,14 +19,14 @@ function createComponent(callAI) {
   return { instance, definition };
 }
 
-test('用户未确认处理说明时不发请求，重复点击只请求一次', async () => {
+test('空问题不发请求，有效问题可直接提交，重复点击只请求一次', async () => {
   let calls = 0;
   let finish;
   const { instance } = createComponent(() => { calls++; return new Promise((resolve) => { finish = resolve; }); });
-  instance.data.question = '这句是什么意思？';
   await instance.ask();
   assert.equal(calls, 0);
-  instance.data.consent = true;
+  assert.equal(instance.data.error, '请输入1至200字的问题');
+  instance.data.question = '这句是什么意思？';
   const pending = instance.ask();
   await instance.ask();
   assert.equal(calls, 1);
@@ -39,21 +39,20 @@ test('用户未确认处理说明时不发请求，重复点击只请求一次',
 test('切换内容后旧请求不能把结果写入新内容', async () => {
   let finish;
   const { instance, definition } = createComponent(() => new Promise((resolve) => { finish = resolve; }));
-  Object.assign(instance.data, { question: '这句是什么意思？', consent: true });
+  instance.data.question = '这句是什么意思？';
   const pending = instance.ask();
   instance.data.contentId = 'song19';
   definition.observers['contentType, contentId'].call(instance);
   finish({ answer: '旧歌解释', source: { title: '月光光' } });
   await pending;
   assert.equal(instance.data.answer, '');
-  assert.equal(instance.data.consent, false);
   assert.equal(instance.data.busy, false);
 });
 
 test('退出页面后请求失败不会更新已销毁组件', async () => {
   let fail;
   const { instance, definition } = createComponent(() => new Promise((_, reject) => { fail = reject; }));
-  Object.assign(instance.data, { question: '这句是什么意思？', consent: true });
+  instance.data.question = '这句是什么意思？';
   const pending = instance.ask();
   definition.lifetimes.detached.call(instance);
   let updates = 0;
