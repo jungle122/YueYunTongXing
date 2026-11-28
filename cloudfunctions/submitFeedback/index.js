@@ -84,7 +84,6 @@ exports.main = async function(event) {
         content: content,
         rating: rating,
         status: 'new',
-        reply: '',
         createdAt: db.serverDate(),
         updatedAt: db.serverDate()
       }
@@ -97,8 +96,7 @@ exports.main = async function(event) {
         type: type,
         content: content,
         rating: rating,
-        status: 'new',
-        reply: ''
+        status: 'new'
       }
     };
   } catch (error) {

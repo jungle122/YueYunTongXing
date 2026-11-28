@@ -1,0 +1,20 @@
+.records-page { padding:13px 20px 24px; }
+.record-heading { display:flex; justify-content:space-between; align-items:baseline; gap:9px; margin-bottom:12px; color:#765f54; font-size:14px; }
+.record-tabs { display:flex; gap:7px; margin-bottom:14px; overflow-x:auto; }
+.record-tab { flex:none; min-height:37px; padding:0 10px; margin:0; border:1px solid #dccdb4; border-radius:999px; background:#f7f2e8; color:#765f54; font-size:13px; line-height:36px; }
+.record-tab::after { border:0; }
+.record-tab-active { border-color:#a94736; background:#a94736; color:#fffdf5; }
+.record-list { border:1px solid #dccdb4; border-radius:12px; background:#f7f2e8; overflow:hidden; }
+.record-row { min-height:63px; padding:9px 12px; display:flex; align-items:center; gap:12px; box-sizing:border-box; }
+.record-row + .record-row { border-top:1px solid #e6dac4; }
+.record-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
+.record-title { font-size:17px; }
+.record-note,.record-empty { color:#765f54; font-size:13px; }
+.record-empty { display:block; padding:30px 8px; text-align:center; }
+.record-icon { display:grid; place-items:center; flex:none; width:37px; height:37px; border:1px solid #ded0a3; border-radius:10px; background:#fdf3cf; color:#765f54; }
+.record-icon image { width:22px; height:22px; }
+.record-icon.type-video,.record-pill.type-video { background:#f4dfd1; border-color:#e3bda8; }
+.record-icon.type-article,.record-pill.type-article { background:#e7ecd9; border-color:#cad7bd; }
+.record-icon.type-pictureBook,.record-pill.type-pictureBook { background:#e3eff5; border-color:#a4c2d5; }
+.record-pill { display:inline-block; padding:1px 6px; margin-right:3px; border-radius:7px; background:#fdf3cf; font-size:12px; }
+@media(max-width:345px) { .records-page { padding-left:16px; padding-right:16px; } .record-tab { padding:0 7px; font-size:12px; } }

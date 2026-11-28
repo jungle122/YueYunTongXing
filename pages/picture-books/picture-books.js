@@ -1,5 +1,8 @@
 const MEDIA_TYPE = 'pictureBook';
+const user = require('../../utils/user.js');
+const learningSync = require('../../utils/learning-sync.js');
 const TEMP_URL_REFRESH_INTERVAL = 90 * 60 * 1000;
+const BOOK_SONGS = { yueguang: 'song18', dangdang: 'song20', qiqi: 'song23' };
 const BOOK_SUBTITLES = {
   yueguang: {
     1: '月光光，照地堂',
@@ -36,6 +39,8 @@ Page({
     currentPageIndex: 0,
     imageKey: 0,
     currentBook: null,
+    songId: '',
+    bookCollected: false,
     currentPagePath: '',
     totalPages: 0,
     currentTitle: '',
@@ -47,7 +52,8 @@ Page({
     loadError: ''
   },
 
-  onLoad() {
+  onLoad(options) {
+    this.pendingBookId = options && options.itemId || '';
     this.loadMedia();
   },
 
@@ -85,10 +91,11 @@ Page({
         throw new Error('暂时没有可用的绘本资源');
       }
 
-      var currentBookId = this.data.currentBookId;
+      var currentBookId = this.pendingBookId || this.data.currentBookId;
       var currentBookExists = books.some(function(book) {
         return book.id === currentBookId;
       });
+      this.pendingBookId = '';
 
       this.lastLoadedAt = Date.now();
       this.setData({
@@ -161,6 +168,8 @@ Page({
     this.setData({ currentPageIndex: currentPageIndex });
     this.setData({
       currentBook: book,
+      songId: BOOK_SONGS[book.id] || '',
+      bookCollected: !!user.getUserStorage('picture_book_favorites', {})[book.id],
       currentTitle: book.title,
       totalPages: book.pages.length,
       currentPagePath: this.getCurrentPagePath(),
@@ -186,13 +195,46 @@ Page({
   },
 
   selectBook(e) {
-    var bookId = e.currentTarget.dataset.bookid;
+    this.openBook(e.currentTarget.dataset.bookid);
+  },
+
+  openBook(bookId) {
+    if (!this.data.books.some(book => book.id === bookId)) return;
     this.setData({
       currentBookId: bookId,
       currentPageIndex: 0,
       imageKey: this.data.imageKey + 1
     });
     this.refreshCurrentBook();
+  },
+
+  seekPage(event) {
+    var pageIndex = Number(event.detail.value);
+    if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= this.data.totalPages) return;
+    this.setData({ currentPageIndex: pageIndex, imageKey: this.data.imageKey + 1 });
+    this.refreshCurrentBook();
+  },
+
+  reread() {
+    this.openBook(this.data.currentBookId);
+  },
+
+  toggleCollect() {
+    const book = this.getCurrentBook();
+    if (!book) return;
+    const favorites = user.getUserStorage('picture_book_favorites', {});
+    if (favorites[book.id]) delete favorites[book.id];
+    else favorites[book.id] = { title: book.title, favoritedAt: new Date().toISOString() };
+    user.setUserStorage('picture_book_favorites', favorites);
+    learningSync.markDirty();
+    this.setData({ bookCollected: !!favorites[book.id] });
+  },
+
+  nextBook() {
+    var books = this.data.books;
+    if (!books.length) return;
+    var index = books.findIndex(book => book.id === this.data.currentBookId);
+    this.openBook(books[(index + 1) % books.length].id);
   },
 
   previousPage() {

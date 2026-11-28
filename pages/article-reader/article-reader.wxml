@@ -1,5 +1,4 @@
-﻿<view wx:if="{{article}}" class="reader-page {{article.themeClass}}">
-  <image class="reader-bg" src="{{article.bgImagePath}}" mode="aspectFill" style="{{bgImageStyle}}"></image>
+﻿<view wx:if="{{article}}" class="paper-page reader-page">
 
   <scroll-view
     class="reader-scroll"
@@ -12,23 +11,17 @@
   >
     <view class="reader-content">
       <view class="article-hero {{article.themeClass}}">
-        <image class="hero-watermark" src="{{article.iconPath}}" mode="aspectFit" aria-hidden="true"></image>
-        <text class="article-section">岭南童谣小报 · {{article.sectionName}}</text>
-        <text class="article-title">{{article.title}}</text>
+        <view class="article-rubric"><text>{{ordinal}}　|　{{article.sectionName}}</text><text>约 {{article.readTime}} 分钟</text></view>
+        <text class="article-name">{{article.title}}</text>
         <text class="article-subtitle">{{article.subtitle}}</text>
-        <view class="article-reading-meta">
-          <text>约 {{article.readTime}} 分钟阅读</text>
-          <text>{{progress >= 100 ? '已读完' : '阅读中'}}</text>
-        </view>
       </view>
 
       <view class="paper-body">
-        <view class="opening-mark">“</view>
+        <view class="article-body-heading"><text>{{readingHeading}}</text><view></view></view>
         <text wx:for="{{article.paragraphs}}" wx:for-item="paragraph" wx:key="*this" class="article-paragraph">{{paragraph}}</text>
 
         <view wx:if="{{article.tips}}" class="knowledge-note note-warm">
           <view class="note-heading">
-            <text class="note-symbol">?</text>
             <text class="note-title">{{article.tipsTitle || '你知道吗？'}}</text>
           </view>
           <text class="note-content">{{article.tips}}</text>
@@ -38,7 +31,6 @@
 
         <view wx:if="{{article.features}}" class="knowledge-note note-green">
           <view class="note-heading">
-            <text class="note-symbol">知</text>
             <text class="note-title">{{article.featuresTitle || '岭南知识卡'}}</text>
           </view>
           <text class="note-content">{{article.features}}</text>
@@ -46,12 +38,15 @@
 
         <text wx:if="{{article.conclusion}}" class="article-paragraph conclusion">{{article.conclusion}}</text>
 
-        <ai-explainer content-type="article" content-id="{{article.id}}"></ai-explainer>
-
-        <view class="article-ending">
-          <text class="ending-ornament">❦</text>
-          <text class="ending-text">读完了，去听一首粤语童谣吧</text>
+        <view class="article-explanation">
+          <button bindtap="toggleExplanation" class="article-explain-button" aria-expanded="{{explanationOpen}}"><text>童谣讲解</text><text>{{explanationOpen ? '−' : '+'}}</text></button>
+          <view wx:if="{{explanationOpen}}" class="article-explain-body">
+            <text>{{readingHint}}</text>
+            <ai-explainer content-type="article" content-id="{{article.id}}"></ai-explainer>
+          </view>
         </view>
+
+        <navigator class="article-ending" url="/pages/audio-learning/audio-learning">去听童谣 <text aria-hidden="true">›</text></navigator>
       </view>
     </view>
   </scroll-view>
@@ -59,12 +54,11 @@
   <view class="reading-dock">
     <view class="reading-progress-copy">
       <text class="progress-label">阅读进度</text>
-      <text class="progress-number">{{progress}}%</text>
       <view class="dock-progress"><view class="dock-progress-fill" style="{{progressStyle}}"></view></view>
+      <text class="progress-number">{{progress}}%</text>
     </view>
     <button class="collect-button {{collected ? 'collect-button-active' : ''}}" bindtap="toggleCollect" aria-label="{{collected ? '取消收藏' : '收藏文章'}}">
-      <text class="collect-heart">{{collected ? '♥' : '♡'}}</text>
-      <text>{{collected ? '已收藏' : '收藏'}}</text>
+      <image src="/static/ui/paper/player-star{{collected ? '-orange' : ''}}.svg" mode="aspectFit"></image>
     </button>
   </view>
 

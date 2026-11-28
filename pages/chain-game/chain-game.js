@@ -7,6 +7,8 @@ function formatAudioTime(seconds) {
   return (minutes < 10 ? "0" : "") + minutes + ":" + (remainder < 10 ? "0" : "") + remainder;
 }
 
+const { addPoints } = require("../../utils/game-scores.js");
+
 Page({
   data: {
     gameData: [
@@ -134,7 +136,6 @@ Page({
     gameOver: false,
     selectedOption: -1,
     currentOptions: [],
-    optionRows: [],
     bestStreak: 0,
     musicAvailable: false,
     musicPlaying: false,
@@ -227,7 +228,7 @@ Page({
   updateChainDisplay() {
     var displayed = [];
     for (var i = 0; i <= this.data.currentChainIndex; i++) {
-      displayed.push({ text: this.data.currentChain[i], isLast: i === this.data.currentChainIndex });
+      displayed.push({ position: i, text: this.data.currentChain[i], isLast: i === this.data.currentChainIndex });
     }
     this.setData({ displayedChain: displayed });
   },
@@ -250,16 +251,7 @@ Page({
       options.push({ text: wrongOptions[i], isCorrect: false });
     }
     var currentOptions = this.shuffleArray(options);
-    var optionRows = [];
-    for (var rowStart = 0; rowStart < currentOptions.length; rowStart += 2) {
-      optionRows.push({
-        rowId: "row-" + rowStart,
-        options: currentOptions.slice(rowStart, rowStart + 2).map(function(option, offset) {
-          return Object.assign({}, option, { optionIndex: rowStart + offset });
-        })
-      });
-    }
-    this.setData({ currentOptions: currentOptions, optionRows: optionRows });
+    this.setData({ currentOptions: currentOptions });
   },
   onSelectOption(e) {
     var idx = parseInt(e.currentTarget.dataset.index);
@@ -267,6 +259,7 @@ Page({
     this.setData({ selectedOption: idx });
   },
   submitAnswer() {
+    if (this.data.showResultModal || this.data.gameOver || this.data.showNextBtn) return;
     var selectedOption = this.data.selectedOption;
     if (selectedOption === -1) {
       return;
@@ -275,6 +268,7 @@ Page({
     if (this.data.currentOptions[selectedOption] && this.data.currentOptions[selectedOption].isCorrect) {
       if (this.gameAudio) this.gameAudio.playEffect("correct");
       var points = 10 + this.data.streak * 5;
+      addPoints("chain", points);
       var newStreak = this.data.streak + 1;
       this.setData({
         score: this.data.score + points,
@@ -298,6 +292,7 @@ Page({
     }
   },
   showHint() {
+    if (this.data.gameOver || this.data.showNextBtn) return;
     if (this.gameAudio) this.gameAudio.playEffect("select");
     var fullText = this.data.currentChain[this.data.currentChainIndex + 1];
     var hintLen = fullText.length >= 4 ? 2 : 1;
@@ -312,6 +307,13 @@ Page({
   closeWrongModal() { this.setData({ showWrongModal: false }); },
   closeGameOverModal() { this.setData({ showGameOverModal: false }); },
   closeHintModal() { this.setData({ showHintModal: false }); },
+  handleFeedbackAction() {
+    if (this.data.showGameOverModal) this.restartGame();
+    else this.closeFeedback();
+  },
+  closeFeedback() {
+    this.setData({ showHintModal: false, showWrongModal: false, showResultModal: false, showGameOverModal: false });
+  },
   noop() {},
   restartGame() {
     if (this.gameAudio) this.gameAudio.playEffect("select");

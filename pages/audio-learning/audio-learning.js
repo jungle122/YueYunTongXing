@@ -1,9 +1,11 @@
 var audioCatalog = require("./audio-catalog.js");
 var userModule = require("../../utils/user.js");
+var learningSync = require("../../utils/learning-sync.js");
 
 Page({
   data: {
     songs: [],
+    completed: 0,
     mediaLoading: true,
     mediaLoadError: ""
   },
@@ -27,10 +29,23 @@ Page({
         orderText: (index + 1 < 10 ? "0" : "") + (index + 1),
         isLiked: !!likes[song.id],
         progress: Math.max(0, Math.min(100, progress)),
-        progressText: progress > 0 ? "已听 " + progress + "%" : "还未开始"
+        status: progress >= 100 ? "已听完" : (progress > 0 ? "学习中" : "未开始")
       });
     });
-    this.setData({ songs: songs });
+    this.setData({
+      songs: songs,
+      completed: songs.filter(function(song) { return song.progress >= 100; }).length
+    });
+  },
+
+  toggleLike(event) {
+    var id = event.currentTarget.dataset.id;
+    if (!audioCatalog.getSongById(id)) return;
+    var likes = userModule.getUserStorage("audio_likes", {});
+    likes[id] = !likes[id];
+    userModule.setUserStorage("audio_likes", likes);
+    learningSync.markDirty();
+    this.refreshSongs();
   },
 
   async loadAudioMedia() {

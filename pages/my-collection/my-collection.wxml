@@ -1,47 +1,15 @@
-<view class="collection-page">
-  <view class="collection-shell">
-    <view wx:if="{{favorites.length > 0}}" class="collection-overview">
-      <view class="overview-count">
-        <text class="count-number">{{favoriteCount}}</text>
-        <text class="count-unit">项内容</text>
+<view class="paper-page records-page">
+  <view class="record-tabs">
+    <button wx:for="{{filters}}" wx:key="id" class="record-tab {{filter === item.id ? 'record-tab-active' : ''}}" bindtap="changeFilter" data-id="{{item.id}}" aria-pressed="{{filter === item.id}}">{{item.label}} {{counts[item.id] || 0}}</button>
+  </view>
+  <text wx:if="{{!visibleFavorites.length}}" class="record-empty">{{favoriteCount ? '这个分类还没有收藏' : '收藏夹还是空的'}}</text>
+  <view wx:else class="record-list">
+    <view wx:for="{{visibleFavorites}}" wx:key="id" class="record-row">
+      <view class="collection-open" data-id="{{item.id}}" data-type="{{item.type}}" bindtap="openRecord" hover-class="paper-press" aria-role="button">
+        <view class="record-icon type-{{item.type}}"><image src="/static/ui/paper/record-{{item.type === 'pictureBook' ? 'book' : item.type}}.svg" mode="aspectFit" aria-hidden="true"></image></view>
+        <view class="record-copy"><text class="record-title">{{item.title}}</text><view class="record-note"><text class="record-pill type-{{item.type}}">{{item.typeName}}</text><text>{{item.dateStr ? item.dateStr + '收藏' : '已收藏'}}</text></view></view>
       </view>
-      <view class="overview-copy">
-        <text class="overview-title">喜欢的内容都在这里</text>
-        <text class="overview-description">{{summaryText}}</text>
-      </view>
-      <text class="overview-mark" aria-hidden="true">藏</text>
-    </view>
-
-    <view class="collection-content">
-      <view wx:if="{{favorites.length === 0}}" class="empty-state">
-        <view class="empty-symbol">♡</view>
-        <text class="empty-title">收藏夹还是空的</text>
-        <text class="empty-description">遇到喜欢的童谣、绘本或文章时，点一下爱心就能在这里找到。</text>
-      </view>
-
-      <block wx:else>
-        <view class="section-heading">
-          <view>
-            <text class="section-title">收藏内容</text>
-            <text class="section-description">把喜欢的粤韵内容留在身边</text>
-          </view>
-          <text class="section-count">共 {{favoriteCount}} 项</text>
-        </view>
-
-        <view class="collection-list">
-          <view wx:for="{{favorites}}" wx:for-item="item" wx:key="id" class="collection-item item-{{item.type}}">
-            <view class="item-icon">{{item.icon}}</view>
-            <view class="item-info">
-              <text class="item-title">{{item.title}}</text>
-              <view class="item-meta">
-                <text class="type-tag">{{item.typeName}}</text>
-                <text class="date-text">{{item.dateStr}}收藏</text>
-              </view>
-            </view>
-            <text class="favorite-mark" aria-label="已收藏">♥</text>
-          </view>
-        </view>
-      </block>
+      <button class="collection-heart" data-id="{{item.id}}" data-type="{{item.type}}" bindtap="removeFavorite" aria-label="取消收藏{{item.title}}">♥</button>
     </view>
   </view>
 </view>

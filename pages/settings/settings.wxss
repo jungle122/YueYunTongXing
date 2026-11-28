@@ -362,3 +362,5 @@
   .avatar-choices { gap: 10rpx; }
   .choice-image { width: 76rpx; height: 76rpx; }
 }
+
+.paper-page.settings-page { background-color:#fffdf5; color:#49352d; }

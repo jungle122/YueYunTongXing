@@ -5,13 +5,16 @@ var learningSyncModule = require("../../utils/learning-sync.js");
 Page({
   data: {
     article: null,
+    ordinal: "",
+    readingHeading: "",
+    readingHint: "",
+    explanationOpen: false,
     collected: false,
     progress: 0,
     progressStyle: "width:0%",
     viewportHeight: 0,
     showToast: false,
-    toastText: "",
-    bgImageStyle: ""
+    toastText: ""
   },
 
   onLoad(options) {
@@ -20,24 +23,34 @@ Page({
     var collections = userModule.getUserStorage("text_science_collections", {});
     var progressMap = userModule.getUserStorage("text_science_read_progress", {});
     var progress = Math.max(10, Math.min(100, Number(progressMap[article.id]) || 0));
-    var systemInfo = wx.getSystemInfoSync();
-
-    var vh = Number(systemInfo.windowHeight) || 0;
-    var vw = Number(systemInfo.windowWidth) || 375;
-    var bgImageStyle = 'position:fixed;top:0;left:0;width:' + vw + 'px;height:' + vh + 'px;opacity:0.45;z-index:0;pointer-events:none;';
+    var index = articleCatalog.getArticles().findIndex(item => item.id === article.id);
     this.setData({
       article: article,
+      ordinal: ["第一篇", "第二篇", "第三篇", "第四篇"][index],
+      readingHeading: ["口耳相传", "节日里的歌声", "韵律与节奏", "今天的童谣"][index],
+      readingHint: [
+        "读《月光光》时，找一找插秧、放牛这些生活场景。",
+        "读到节日名字时，想想家里会唱哪一首童谣。",
+        "把歌词念出声，听听哪两个句尾听起来相似。",
+        "想一想，你最近是从谁那里、或在哪个屏幕上学到童谣的。"
+      ][index],
       collected: !!collections[article.id],
       progress: progress,
-      progressStyle: "width:" + progress + "%",
-      viewportHeight: vh,
-      bgImageStyle: bgImageStyle
+      progressStyle: "width:" + progress + "%"
     });
     this.persistProgress(progress);
     this.recordLearningHistory(article);
   },
 
   onReady() {
+    this.detectNonScrollableArticle();
+  },
+
+  toggleExplanation() {
+    this.setData({ explanationOpen: !this.data.explanationOpen });
+  },
+
+  onResize() {
     this.detectNonScrollableArticle();
   },
 
@@ -51,6 +64,7 @@ Page({
         if (!scrollInfo || !self.data.article) return;
         var viewportHeight = Number(scrollInfo.height) || 0;
         var contentHeight = Number(scrollInfo.scrollHeight) || 0;
+        self.setData({ viewportHeight: viewportHeight });
         if (viewportHeight > 0 && contentHeight > 0 && contentHeight <= viewportHeight + 1) {
           self.markArticleComplete();
         }
@@ -58,7 +72,7 @@ Page({
   },
 
   onScroll(event) {
-    if (!this.data.article) return;
+    if (!this.data.article || !this.data.viewportHeight) return;
     var detail = event.detail || {};
     var scrollHeight = Number(detail.scrollHeight) || 1;
     var visibleBottom = (Number(detail.scrollTop) || 0) + this.data.viewportHeight;

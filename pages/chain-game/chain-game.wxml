@@ -1,135 +1,54 @@
-<view class="chain-game-page">
-  <view class="game-shell">
-    <view class="round-overview">
-      <view class="round-copy">
-        <text class="round-kicker">童谣记忆挑战</text>
-        <text class="round-title">第 {{currentRound + 1}} 关</text>
-      </view>
-      <view class="score-cells">
-        <view class="score-cell">
-          <text class="score-number">{{score}}</text>
-          <text class="score-label">得分</text>
-        </view>
-        <view class="score-divider"></view>
-        <view class="score-cell">
-          <text class="score-number">{{streak}}</text>
-          <text class="score-label">连胜</text>
-        </view>
-      </view>
+<view class="paper-page chain-shell">
+  <view class="round-overview">
+    <text>第 {{currentRound < 3 ? currentRound + 1 : 3}} 关</text>
+    <view class="score-cells"><text>得分 <text class="score-number">{{score}}</text></text><text>连胜 <text class="score-number">{{streak}}</text></text></view>
+  </view>
+  <view class="round-progress" aria-label="三关进度">
+    <view wx:for="{{selectedGames}}" wx:key="title" class="round-dot {{index <= currentRound ? 'active' : ''}}"></view>
+  </view>
+  <view class="question-heading">
+    <text class="question-title">《{{currentQuestion.title}}》</text>
+    <button class="settled-music {{musicLoading ? 'settled-music-loading' : ''}}" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicPlaying ? '暂停童谣' : '播放童谣'}}"><image wx:if="{{!musicLoading}}" src="/static/ui/paper/game-music-{{musicPlaying ? 'pause' : 'play'}}.svg" mode="aspectFit"></image></button>
+    <view class="chain-progress">
+      <slider class="chain-slider" min="0" max="{{musicDuration || 1}}" step="0.1" value="{{musicCurrentTime}}" disabled="{{!musicAvailable || musicDuration <= 0}}" activeColor="#986236" backgroundColor="#e8dfce" block-color="#986236" block-size="14" bindchanging="onMusicProgressChanging" bindchange="onMusicProgressChange" aria-label="童谣播放进度" />
+      <view class="chain-music-time"><text>{{musicCurrentTimeText}}</text><text>{{musicDurationText}}</text></view>
     </view>
+    <image class="chain-mascot" src="/static/ui/paper/alin-games.png" mode="aspectFit" aria-hidden="true"></image>
+  </view>
 
-    <view class="round-progress" aria-label="当前第{{currentRound + 1}}关，共3关">
-      <view wx:for="{{selectedGames}}" wx:for-item="game" wx:for-index="roundIndex" wx:key="title" class="round-dot {{currentRound >= roundIndex ? 'round-dot-active' : ''}}"></view>
+  <view class="chain-paper" aria-label="歌词">
+    <view wx:for="{{displayedChain}}" wx:key="position" class="chain-line {{item.isLast ? 'current' : ''}}">
+      <text class="line-order">{{index + 1}}</text><text class="line-text">{{item.text}}</text>
     </view>
-
-    <view class="game-music-player">
-      <button class="game-music-toggle" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicPlaying ? '暂停童谣' : '播放童谣'}}">
-        <view wx:if="{{musicPlaying}}" class="game-music-pause"><view></view><view></view></view>
-        <view wx:else class="game-music-play"></view>
+  </view>
+  <view wx:if="{{!showNextBtn && !gameOver}}" class="answer-panel">
+    <text class="answer-label">下一句是什么？</text>
+    <view class="options-grid">
+      <button wx:for="{{currentOptions}}" wx:key="text" class="option-card option-{{index}} {{selectedOption === index ? 'selected' : ''}}" bindtap="onSelectOption" data-index="{{index}}" aria-pressed="{{selectedOption === index}}">
+        <text class="option-index">{{index + 1}}</text><text class="option-text">{{item.text}}</text>
       </button>
-      <view class="game-music-main">
-        <view class="game-music-heading">
-          <text class="game-music-title">{{currentQuestion ? currentQuestion.title : '本关童谣'}}</text>
-          <text class="game-music-status">{{musicLoading ? '加载中' : (musicAvailable ? (musicPlaying ? '播放中' : '已暂停') : '暂无配乐')}}</text>
-        </view>
-        <slider class="game-music-slider" min="0" max="{{musicDuration || 1}}" step="1" value="{{musicCurrentTime}}" disabled="{{!musicAvailable}}" activeColor="#c7754e" backgroundColor="#eadfce" block-color="#fffaf0" block-size="16" bindchanging="onMusicProgressChanging" bindchange="onMusicProgressChange" aria-label="童谣播放进度" />
-        <view class="game-music-time"><text>{{musicCurrentTimeText}}</text><text>{{musicDurationText}}</text></view>
-      </view>
     </view>
-
-    <view class="challenge-card">
-      <view class="challenge-heading">
-        <view class="challenge-copy">
-          <text class="challenge-hint">根据上一句，接出下一句</text>
-          <text wx:if="{{currentQuestion}}" class="question-title">《{{currentQuestion.title}}》</text>
-        </view>
-      </view>
-
-      <view class="chain-paper">
-        <view wx:for="{{displayedChain}}" wx:for-item="line" wx:for-index="lineIndex" wx:key="text" class="chain-row {{line.isLast ? 'chain-row-current' : ''}}">
-          <view class="chain-marker">
-            <view class="marker-dot"></view>
-            <view wx:if="{{displayedChain.length - 1 > lineIndex}}" class="marker-line"></view>
-          </view>
-          <view class="chain-line">
-            <text class="line-order">{{lineIndex + 1}}</text>
-            <text class="line-text">{{line.text}}</text>
-            <text wx:if="{{line.isLast && !showNextBtn}}" class="current-label">从这里接</text>
-          </view>
-        </view>
-
-        <view wx:if="{{!showNextBtn}}" class="waiting-row">
-          <view class="chain-marker"><view class="marker-dot waiting-dot"></view></view>
-          <view class="waiting-line">下一句是……</view>
-        </view>
-      </view>
-
-      <view wx:if="{{!showNextBtn}}" class="answer-panel">
-        <text class="answer-label">轮到你啦，选择下一句</text>
-        <view class="options-grid">
-          <view wx:for="{{optionRows}}" wx:for-item="optionRow" wx:key="rowId" class="option-row">
-            <view wx:for="{{optionRow.options}}" wx:for-item="opt" wx:key="optionIndex" class="option-card {{selectedOption === opt.optionIndex ? 'option-selected' : ''}}" bindtap="onSelectOption" data-index="{{opt.optionIndex}}">
-              <text class="option-index">{{opt.optionIndex + 1}}</text>
-              <text class="option-text">{{opt.text}}</text>
-            </view>
-          </view>
-        </view>
-        <view class="game-controls">
-          <button class="control-btn primary-btn" bindtap="submitAnswer" disabled="{{gameOver || selectedOption === -1}}">提交答案</button>
-          <button class="control-btn hint-btn" bindtap="showHint" disabled="{{gameOver}}">
-            <text class="button-icon"></text>
-            <text>给我提示</text>
-          </button>
-        </view>
-      </view>
-
-      <view wx:else class="round-complete">
-        <view class="complete-mark">✓</view>
-        <text class="complete-title">这一首接完啦</text>
-        <text class="complete-copy">准备好就继续下一关</text>
-        <button class="control-btn next-btn" bindtap="nextRound">{{currentRound + 1 >= selectedGames.length ? '查看成绩' : '下一题'}}</button>
-      </view>
-    </view>
-
-    <text class="game-note">每答对一句得 10 分，连续答对还有加分</text>
-  </view>
-
-  <view wx:if="{{showResultModal}}" class="modal" bindtap="closeResultModal">
-    <view class="modal-card correct-card" catchtap="noop">
-      <view class="modal-symbol correct-symbol">✓</view>
-      <text class="modal-title">接对了！</text>
-      <text class="modal-text">这一句答得真好</text>
-      <text class="score-reward">+{{currentScore}} 分</text>
-      <button class="modal-btn" bindtap="closeResultModal">继续接龙</button>
+    <view class="game-controls">
+      <button class="primary" bindtap="submitAnswer" disabled="{{selectedOption === -1}}">提交答案</button>
+      <button class="chain-hint" bindtap="showHint"><image src="/static/ui/paper/game-hint.svg" mode="aspectFit" aria-hidden="true"></image>给我提示</button>
     </view>
   </view>
-
-  <view wx:if="{{showWrongModal}}" class="modal" bindtap="closeWrongModal">
-    <view class="modal-card wrong-card" catchtap="noop">
-      <view class="modal-symbol wrong-symbol">×</view>
-      <text class="modal-title">差一点点</text>
-      <text class="modal-text">正确的下一句是</text>
-      <text class="answer-reveal">{{correctAnswer}}</text>
-      <button class="modal-btn" bindtap="closeWrongModal">我记住了</button>
-    </view>
+  <view wx:else class="round-complete">
+    <text class="round-complete-title">{{gameOver ? '挑战结束' : '这一首接完啦'}}</text>
+    <text class="round-complete-copy">{{gameOver ? '最终得分 ' + score + ' 分，最高连胜 ' + bestStreak : '准备好就继续下一关'}}</text>
+    <button wx:if="{{gameOver}}" class="primary" bindtap="restartGame">再来一局</button>
+    <button wx:else class="primary" bindtap="nextRound">{{currentRound + 1 >= selectedGames.length ? '查看成绩' : '下一题'}}</button>
   </view>
+  <text class="game-note">答对 +10 分 · 连胜有加分</text>
 
-  <view wx:if="{{showGameOverModal}}" class="modal" bindtap="closeGameOverModal">
-    <view class="modal-card" catchtap="noop">
-      <view class="modal-symbol trophy-symbol">🏆</view>
-      <text class="modal-title">挑战结束</text>
-      <text class="modal-text">最终得分 {{score}} 分，最高连胜 {{bestStreak}}</text>
-      <button class="modal-btn" bindtap="restartGame">再来一局</button>
-    </view>
-  </view>
-
-  <view wx:if="{{showHintModal}}" class="modal" bindtap="closeHintModal">
-    <view class="modal-card" catchtap="noop">
-      <view class="modal-symbol hint-symbol">💡</view>
-      <text class="modal-title">提示来了</text>
-      <text class="modal-text">试试想这几个字开头的句子</text>
-      <text class="answer-reveal">{{hintAnswer}}...</text>
-      <button class="modal-btn" bindtap="closeHintModal">知道了</button>
+  <view wx:if="{{showGameOverModal || showResultModal || showWrongModal || showHintModal}}" class="settled-mask" bindtap="closeFeedback">
+    <view class="settled-result chain-result {{showResultModal || showWrongModal ? 'chain-result-sticker' : ''}}" catchtap="noop" role="dialog">
+      <image wx:if="{{showResultModal || showWrongModal}}" class="feedback-sticker" src="/static/ui/paper/alin-{{showWrongModal ? 'encourage' : 'celebrate'}}.webp" mode="aspectFit" aria-hidden="true"></image>
+      <view wx:else class="feedback-symbol"><image src="/static/ui/paper/{{showHintModal ? 'game-hint.svg' : 'games-trophy.svg'}}" mode="aspectFit"></image></view>
+      <text class="result-title">{{showGameOverModal ? '挑战结束' : (showResultModal ? '接对了！' : (showWrongModal ? '差一点点' : '提示来了'))}}</text>
+      <text class="result-copy">{{showGameOverModal ? '最终得分 ' + score + ' 分，最高连胜 ' + bestStreak : (showResultModal ? '这一句答得真好' : (showWrongModal ? '正确的下一句是' : '试试想这几个字开头的句子'))}}</text>
+      <text wx:if="{{!showGameOverModal}}" class="{{showResultModal ? 'result-score' : 'feedback-answer'}}">{{showResultModal ? '+' + currentScore + ' 分' : (showWrongModal ? correctAnswer : hintAnswer + '…')}}</text>
+      <button class="primary result-action" bindtap="handleFeedbackAction">{{showGameOverModal ? '再来一局' : (showResultModal ? '继续接龙' : (showWrongModal ? '我记住了' : '知道了'))}}</button>
     </view>
   </view>
 </view>

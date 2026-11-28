@@ -2,24 +2,7 @@
 .rating-star { margin: 0; padding: 8rpx; min-width: 76rpx; background: transparent; font-size: 46rpx; line-height: 1.4; color: #806b60; }
 .rating-star::after { border: 0; }
 .rating-selected { color: #a94736; }
-.rating-description, .feedback-rating { display: block; margin: 12rpx 0; font-size: 25rpx; color: #765f54; }
-.feedback-page {
-  min-height: 100vh;
-  padding: 28rpx 28rpx 80rpx;
-  box-sizing: border-box;
-  background:
-    radial-gradient(circle at 94% 4%, rgba(244, 190, 80, 0.22), transparent 26%),
-    radial-gradient(circle at 2% 42%, rgba(224, 126, 98, 0.1), transparent 20%),
-    #fff7e8;
-}
-
-.feedback-hero {
-  border-color: #d4b8e8;
-  background: linear-gradient(145deg, #f5eef8 0%, #eedcf6 100%);
-}
-
-.feedback-hero .chapter-seal { color: #8b5ca8; }
-
+.rating-description { display: block; margin: 12rpx 0; font-size: 25rpx; color: #765f54; }
 /* 反馈表单 */
 .feedback-form-card {
   padding: 28rpx;
@@ -101,164 +84,44 @@
   margin-top: 10rpx;
 }
 
-.submit-disabled {
-  opacity: 0.5;
-}
-
-.submit-btn-press {
-  opacity: 0.85;
-  transform: scale(0.97);
-}
-
-/* 反馈列表 */
-.feedback-list-card {
-  padding: 20rpx 24rpx;
-  border: 2rpx solid #ead5b5;
-  border-radius: 28rpx;
-  background: #fffdf5;
-  box-shadow: 0 10rpx 24rpx rgba(104, 66, 43, 0.08);
-}
-
-.feedback-item {
-  padding: 20rpx 0;
-  border-bottom: 2rpx dashed #eadbc4;
-}
-
-.feedback-item:last-child {
-  border-bottom: none;
-}
-
-.feedback-item-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12rpx;
-}
-
-.feedback-type-badge {
-  padding: 6rpx 14rpx;
-  border-radius: 12rpx;
-  font-size: 20rpx;
-  font-weight: 700;
-}
-
-.type-suggestion {
-  background: #fff3e0;
-  color: #e67e22;
-}
-
-.type-bug {
-  background: #fde8e8;
-  color: #e74c3c;
-}
-
-.type-praise {
-  background: #e8f8e8;
-  color: #27ae60;
-}
-
-.type-other {
-  background: #e8f0fd;
-  color: #3498db;
-}
-
-.feedback-status {
-  padding: 6rpx 14rpx;
-  border-radius: 12rpx;
-  font-size: 20rpx;
-  font-weight: 700;
-}
-
-.status-new,
-.status-pending {
-  background: #fff3e0;
-  color: #e67e22;
-}
-
-.status-resolved,
-.status-replied {
-  background: #e8f8e8;
-  color: #27ae60;
-}
-
-.status-processing {
-  background: #e8f0fd;
-  color: #3498db;
-}
-
-.status-unknown {
-  background: #f1eeee;
-  color: #786d69;
-}
-
-.feedback-content-text {
-  display: block;
-  font-size: 24rpx;
-  color: #49352d;
-  line-height: 1.6;
-  margin-bottom: 12rpx;
-}
-
-.feedback-item-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.feedback-time {
-  font-size: 20rpx;
-  color: #a08d82;
-}
-
-.feedback-reply {
-  font-size: 20rpx;
-  color: #27ae60;
-  font-weight: 600;
-}
-
-.loading-hint,
-.load-error {
-  padding: 24rpx 12rpx;
-  text-align: center;
-  color: #8f7d73;
-  font-size: 22rpx;
-}
-
-.load-error {
-  border: 2rpx solid #f0cfbf;
-  border-radius: 16rpx;
-  background: #fff3ed;
-  color: #b95743;
-}
-
-.retry-link {
-  margin-left: 16rpx;
-  color: #8b5ca8;
-  font-weight: 700;
-}
-
-.legacy-divider {
-  margin-top: 20rpx;
-  padding: 18rpx 0 10rpx;
-  border-top: 2rpx solid #eadbc4;
-  color: #8f7d73;
-  font-size: 21rpx;
-  font-weight: 700;
-}
-
-.legacy-feedback-item {
-  opacity: 0.82;
-}
-
-/* 通用 */
-.empty-hint {
-  text-align: center;
-  padding: 40rpx 20rpx;
-  color: #a08d82;
-  font-size: 24rpx;
-}
-
 @media (max-width: 340px) {
   .feedback-page { padding-left: 22rpx; padding-right: 22rpx; }
   .type-tag { padding: 12rpx 18rpx; font-size: 20rpx; }
 }
+
+.feedback-form-card { border-color:#dccdb4; border-radius:16rpx; background:#fffdf5; box-shadow:none; }
+.feedback-form-card { border-top:7rpx solid #be856e; }
+.form-label { font-size:27rpx; }
+.type-tag { border-radius:12rpx; }
+.submit-btn { border:2rpx solid #d8c79e; border-radius:14rpx; background:#fdf3cf; color:#49352d; font-size:30rpx; box-shadow:none; }
+.submit-btn::after { border:0; }
+
+.feedback-page { padding:14px 20px 28px; }
+.feedback-form-card { padding:0 16px 16px; border:1px solid #dcca9d; border-radius:14px; background:#f9f2e1; }
+.postcard-top { min-height:108px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; margin-bottom:16px; border-bottom:1px dashed #dcca9d; box-sizing:border-box; }
+.postcard-address { flex:1; min-width:0; }
+.postcard-to { display:block; color:#49352d; font-size:16px; }
+.postcard-sub { display:block; margin-top:4px; color:#765f54; font-size:13px; }
+.postcard-lines { display:flex; align-items:flex-start; flex-direction:column; gap:7px; margin-top:15px; }
+.postcard-lines view { width:80%; height:1px; background:#dcca9d; }
+.postcard-lines view:nth-child(2) { width:47%; }
+.postal-corner { display:flex; align-items:center; flex:none; }
+.postmark { z-index:1; display:flex; align-items:center; justify-content:center; flex-direction:column; width:54px; height:54px; margin-right:-7px; border:1px dashed #ad9c7e; border-radius:50%; color:#876d53; font-size:10px; transform:rotate(-12deg); }
+.postmark-praise { color:#a94736; border-color:#a94736; }
+.stamp-art { width:57px; height:70px; }
+.mailbox-banner { margin-bottom:14px; padding:9px 10px; border-radius:11px; background:#e7ecd9; color:#526b47; font-size:14px; }
+.form-row { margin-bottom:15px; }
+.form-label { font-size:14px; font-weight:normal; }
+.rating-options { gap:8px; }
+.rating-star { min-width:42px; height:42px; padding:0; border:1px solid #dccdb4; border-radius:10px; background:#fffdf5; font-size:27px; }
+.rating-selected { color:#a94736; }
+.rating-description { font-size:13px; }
+.type-selector { gap:7px; }
+.type-tag { padding:7px 11px; border-radius:8px; border-width:1px; background:#fffdf5; font-size:14px; }
+.type-tag.type-selected { border-color:#a94736; background:#a94736; color:#fffdf5; }
+.type-tag.type-selected text { color:#fffdf5; }
+.feedback-textarea { padding:11px 12px; border:1px solid #dccdb4; border-radius:11px; background:#fffdf5; box-sizing:border-box; font-size:15px; color:#49352d; }
+.feedback-textarea { width:100%; min-height:103px; }
+.submit-btn { min-height:44px; background:#a94736; border:1px solid #a94736; border-radius:11px; color:#fffdf5; font-size:16px; }
+.submit-btn.submit-disabled { background:#ded1b8; color:#765f54; border-color:#d1c09f; opacity:1; }
+@media(max-width:345px) { .feedback-page { padding-left:16px; padding-right:16px; } .rating-star { min-width:36px; } }

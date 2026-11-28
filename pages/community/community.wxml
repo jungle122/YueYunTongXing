@@ -1,111 +1,39 @@
-<view class="community-page">
-  <view class="page-intro community-hero">
-    <text class="chapter-seal">第五章</text>
-    <text class="intro-title">和小伙伴们一起成长</text>
-    <text class="intro-description">本机打卡、成就徽章、云端成长分享。</text>
-    <text class="hero-ornament">🌟</text>
+<view class="paper-page community-page">
+  <view class="community-tabs">
+    <button class="community-tab {{section === 'growth' ? 'community-selected' : ''}}" bindtap="changeSection" data-section="growth" aria-pressed="{{section === 'growth'}}">成长墙</button>
+    <button class="community-tab {{section === 'badges' ? 'community-selected' : ''}}" bindtap="changeSection" data-section="badges" aria-pressed="{{section === 'badges'}}">成就徽章 <text class="badge-tab-count">{{unlockedCount}}/{{achievements.length}}</text></button>
   </view>
-
-  <text class="section-caption">🔥 每日打卡墙 · 本机记录</text>
-  <view class="checkin-card">
-    <view class="checkin-header">
-      <view class="checkin-info">
-        <text class="checkin-days">{{checkinStreak}}</text>
-        <text class="checkin-label">连续打卡天数</text>
+  <block wx:if="{{section === 'growth'}}">
+    <view class="checkin-card">
+      <view class="checkin-header">
+        <view class="checkin-info"><text class="checkin-label">连续打卡 {{checkinStreak}} 天</text><text class="total-text">累计集印 {{totalCheckins}} 枚 · 每天一页乡音</text></view>
+        <button class="checkin-btn {{todayCheckedIn ? 'checkin-done' : ''}}" bindtap="handleCheckin" disabled="{{todayCheckedIn}}">{{todayCheckedIn ? '✓ 已打卡' : '立即打卡'}}</button>
       </view>
-      <view class="checkin-btn-wrap">
-        <view
-          class="checkin-btn {{todayCheckedIn ? 'checkin-done' : ''}}"
-          bindtap="handleCheckin"
-          hover-class="checkin-btn-press"
-        >
-          <text>{{todayCheckedIn ? '✓ 已打卡' : '立即打卡'}}</text>
+      <view class="checkin-calendar">
+        <view wx:for="{{calendarDays}}" wx:key="date" class="calendar-cell {{item.today ? 'calendar-cell-today' : ''}}">
+          <text class="calendar-weekday">{{item.weekday}}</text>
+          <text class="calendar-seal {{item.checked ? 'calendar-checked' : ''}}">{{item.checked ? item.stamp : item.day}}</text>
         </view>
       </view>
     </view>
-    <view class="checkin-calendar">
-      <view wx:for="{{calendarDays}}" wx:key="date" class="calendar-item {{item.checked ? 'calendar-checked' : ''}} {{item.today ? 'calendar-today' : ''}}">
-        <text class="calendar-day">{{item.day}}</text>
-        <text class="calendar-dot" wx:if="{{item.checked}}">✓</text>
-      </view>
-    </view>
-    <view class="checkin-total">
-      <text class="total-text">累计打卡 {{totalCheckins}} 天</text>
-    </view>
-  </view>
 
-  <text class="section-caption">🎖 我的成就墙 · 本机记录</text>
-  <view class="achievements-card">
-    <view wx:for="{{achievements}}" wx:key="id" class="achievement-item {{item.unlocked ? 'achievement-unlocked' : 'achievement-locked'}}">
-      <view class="achievement-icon">
-        <text>{{item.icon}}</text>
+    <view class="messageboard-card">
+      <view class="share-intro"><text class="share-title">分享成长</text><text class="study-pill">{{todayStudyText}}</text></view>
+      <view class="share-category">
+        <button wx:for="{{templateGroups}}" wx:key="id" class="share-category-button {{index === selectedGroupIndex ? 'share-category-active' : ''}}" bindtap="onTemplateGroupChange" data-index="{{index}}" aria-pressed="{{index === selectedGroupIndex}}">
+          <image src="/static/ui/paper/community-{{item.id}}.svg" mode="aspectFit" aria-hidden="true"></image><text>{{item.title}}</text>
+        </button>
       </view>
-      <view class="achievement-info">
-        <text class="achievement-name">{{item.name}}</text>
-        <text class="achievement-desc">{{item.desc}}</text>
+      <view class="share-templates">
+        <button wx:for="{{currentTemplateOptions}}" wx:key="id" class="share-template {{index === selectedTemplateIndex ? 'share-template-active' : ''}}" bindtap="onTemplateChange" data-index="{{index}}" disabled="{{item.disabled}}" aria-pressed="{{index === selectedTemplateIndex}}">
+          <text class="share-dot"></text><text>{{item.displayText}}</text>
+        </button>
       </view>
-      <view wx:if="{{item.unlocked}}" class="achievement-status">✓</view>
-      <view wx:else class="achievement-status locked">🔒</view>
-    </view>
-  </view>
-
-  <text class="section-caption">💬 云端成长分享墙</text>
-  <view class="messageboard-card">
-    <view class="share-intro">
-      <view>
-        <text class="share-title">选择一句话，分享今天的学习心情</text>
-        <text class="share-subtitle">正文由固定模板生成，大家都能看到</text>
-      </view>
-      <text class="study-pill">{{todayStudyText}}</text>
-    </view>
-
-    <view class="share-form">
-      <view class="form-field">
-        <text class="form-label">分享类型</text>
-        <picker
-          mode="selector"
-          range="{{templateGroupLabels}}"
-          value="{{selectedGroupIndex}}"
-          bindchange="onTemplateGroupChange"
-        >
-          <view class="picker-control {{selectedGroupLabel ? '' : 'picker-placeholder'}}">
-            <text>{{selectedGroupLabel || '请选择分享类型'}}</text>
-            <text class="picker-arrow">⌄</text>
-          </view>
-        </picker>
-      </view>
-
-      <view class="form-field">
-        <text class="form-label">想说的话</text>
-        <picker
-          mode="selector"
-          range="{{currentTemplateOptions}}"
-          range-key="displayText"
-          value="{{selectedTemplateIndex}}"
-          disabled="{{selectedGroupIndex === -1}}"
-          bindchange="onTemplateChange"
-        >
-          <view class="picker-control {{selectedGroupIndex === -1 ? 'picker-disabled' : ''}} {{selectedTemplateLabel ? '' : 'picker-placeholder'}}">
-            <text>{{selectedTemplateLabel || (selectedGroupIndex === -1 ? '请先选择分享类型' : '请选择一句话')}}</text>
-            <text class="picker-arrow">⌄</text>
-          </view>
-        </picker>
+      <view class="share-composer">
+        <text class="preview-text">{{selectedTemplateText || '请选择一句话'}}</text>
+        <button class="publish-btn" bindtap="publishPost" disabled="{{!selectedTemplateId || isPublishing}}">{{isPublishing ? '正在发布…' : '发布'}}</button>
       </view>
     </view>
-
-    <view wx:if="{{selectedTemplateText}}" class="share-preview">
-      <text class="preview-label">发布预览</text>
-      <text class="preview-text">{{selectedTemplateText}}</text>
-      <text class="preview-note">带时长的内容来自这台手机的今日学习记录</text>
-    </view>
-    <view
-      class="publish-btn {{!selectedTemplateId || isPublishing ? 'publish-disabled' : ''}}"
-      bindtap="publishPost"
-      hover-class="publish-btn-press"
-    >
-      <text>{{isPublishing ? '正在发布...' : '发布到成长墙'}}</text>
-    </view>
-  </view>
 
   <view class="community-feed">
     <view class="feed-heading">
@@ -148,5 +76,30 @@
     <view wx:if="{{postsLoadingMore}}" class="load-more">正在加载...</view>
     <view wx:elif="{{hasMorePosts}}" class="load-more load-more-action" bindtap="loadMorePosts">查看更多分享</view>
     <view wx:elif="{{posts.length > 0}}" class="load-more">已经看到全部分享啦</view>
+  </view>
+  </block>
+  <block wx:else>
+    <view class="badge-summary">
+      <view class="badge-summary-top"><view><text class="badge-summary-title">已点亮 {{unlockedCount}} 枚印章</text><text class="record-note">轻点任意印章牌，查看当前解锁进度</text></view><text>{{unlockedCount}} / {{achievements.length}}</text></view>
+      <progress percent="{{unlockedCount * 100 / achievements.length}}" activeColor="#a94736" backgroundColor="#e7dcc6" stroke-width="7" />
+    </view>
+    <view class="achievements-card">
+      <view wx:for="{{achievements}}" wx:key="id" class="achievement-item badge-{{item.id}} {{item.unlocked ? 'achievement-unlocked' : 'achievement-locked'}}" bindtap="showBadge" data-id="{{item.id}}" hover-class="paper-press" aria-role="button">
+        <text class="badge-ratio">{{item.current}}/{{item.target}}</text>
+        <view class="achievement-icon"><image src="/static/ui/paper/badge-{{item.id}}.svg" mode="aspectFit" aria-hidden="true"></image></view>
+        <text class="achievement-name">{{item.name}}</text>
+        <text class="achievement-desc">{{item.desc}}</text>
+        <text class="badge-state">{{item.unlocked ? '已点亮' : '查看进度'}}</text>
+      </view>
+    </view>
+  </block>
+  <view wx:if="{{activeBadge}}" class="badge-mask" bindtap="hideBadge">
+    <view class="badge-dialog" catchtap="noop">
+      <button class="badge-close" bindtap="hideBadge" aria-label="关闭">×</button>
+      <image src="/static/ui/paper/badge-{{activeBadge.id}}.svg" mode="aspectFit"></image>
+      <text class="paper-card-title">{{activeBadge.name}}</text><text>{{activeBadge.desc}}</text>
+      <progress percent="{{activeBadge.current * 100 / activeBadge.target}}" activeColor="#a94736" backgroundColor="#e7dcc6" />
+      <text>{{activeBadge.current}} / {{activeBadge.target}}</text>
+    </view>
   </view>
 </view>

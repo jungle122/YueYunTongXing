@@ -1,13 +1,47 @@
 var userModule = require("../../utils/user.js");
+var openContent = require("../../utils/content-navigation.js").openContent;
+var learningSync = require("../../utils/learning-sync.js");
 
 Page({
   data: {
     favorites: [],
+    visibleFavorites: [],
+    filter: "all",
+    counts: {},
+    filters: [
+      { id: "all", label: "全部" },
+      { id: "audio", label: "童谣" },
+      { id: "video", label: "视频" },
+      { id: "article", label: "文章" },
+      { id: "pictureBook", label: "绘本" }
+    ],
     favoriteCount: 0,
     summaryText: ""
   },
   onLoad() { this.loadFavorites(); },
   onShow() { this.loadFavorites(); },
+  openRecord: openContent,
+  removeFavorite(event) {
+    const { type, id } = event.currentTarget.dataset;
+    const key = { audio: "audio_likes", video: "video_favorites", article: "text_science_collections", pictureBook: "picture_book_favorites" }[type];
+    if (!key || !id) return;
+    const saved = userModule.getUserStorage(key, {});
+    if (!saved[id]) return;
+    delete saved[id];
+    userModule.setUserStorage(key, saved);
+    learningSync.markDirty();
+    this.loadFavorites();
+  },
+  changeFilter(event) {
+    this.setData({ filter: event.currentTarget.dataset.id });
+    this.refreshVisibleFavorites();
+  },
+  refreshVisibleFavorites() {
+    const filter = this.data.filter;
+    this.setData({
+      visibleFavorites: filter === "all" ? this.data.favorites : this.data.favorites.filter(item => item.type === filter)
+    });
+  },
   goBack() {
     var pages = getCurrentPages();
     if (pages && pages.length > 1) { wx.navigateBack(); }
@@ -26,8 +60,8 @@ Page({
             favorites.push({
               id: songId, title: audioData.title, type: "audio",
               icon: self.getItemIcon("audio"), typeName: self.getItemTypeName("audio"),
-              dateStr: self.formatDate(new Date().toISOString()),
-              favorited_at: new Date().toISOString()
+              dateStr: "",
+              favorited_at: ""
             });
           }
         }
@@ -42,8 +76,8 @@ Page({
             favorites.push({
               id: videoId, title: videoData.title, type: "video",
               icon: self.getItemIcon("video"), typeName: self.getItemTypeName("video"),
-              dateStr: self.formatDate(new Date().toISOString()),
-              favorited_at: new Date().toISOString()
+              dateStr: "",
+              favorited_at: ""
             });
           }
         }
@@ -56,8 +90,8 @@ Page({
           favorites.push({
             id: articleId, title: self.getArticleTitleById(articleId), type: "article",
             icon: self.getItemIcon("article"), typeName: self.getItemTypeName("article"),
-            dateStr: self.formatDate(new Date().toISOString()),
-            favorited_at: new Date().toISOString()
+            dateStr: "",
+            favorited_at: ""
           });
         }
       });
@@ -80,7 +114,7 @@ Page({
         }
       });
     } catch (e) { console.error("读取绘本收藏失败:", e); }
-    favorites.sort(function(a, b) { return new Date(b.favorited_at) - new Date(a.favorited_at); });
+    favorites.sort(function(a, b) { return (Date.parse(b.favorited_at) || 0) - (Date.parse(a.favorited_at) || 0); });
     var typeCounts = { audio: 0, video: 0, pictureBook: 0, article: 0 };
     favorites.forEach(function(item) {
       if (typeCounts[item.type] !== undefined) typeCounts[item.type]++;
@@ -91,7 +125,8 @@ Page({
     }).map(function(type) {
       return labels[type] + " " + typeCounts[type];
     }).join(" · ");
-    this.setData({ favorites: favorites, favoriteCount: favorites.length, summaryText: summaryText });
+    this.setData({ favorites: favorites, favoriteCount: favorites.length, summaryText: summaryText, counts: { ...typeCounts, all: favorites.length } });
+    this.refreshVisibleFavorites();
   },
   getArticleTitleById(id) {
     var map = { "cantonese-history": "粤语童谣的历史起源", "festival-rhymes": "传统节日的粤语童谣", "language-features": "粤语童谣的语言特色", "modern-development": "现代粤语童谣的发展" };
@@ -127,7 +162,7 @@ Page({
     return null;
   },
   getItemIcon(type) { return { audio: "🎵", video: "🎬", article: "📖", pictureBook: "📚" }[type] || "📄"; },
-  getItemTypeName(type) { return { audio: "音频", video: "视频", article: "文章", pictureBook: "绘本" }[type] || "未知"; },
+  getItemTypeName(type) { return { audio: "童谣", video: "视频", article: "文章", pictureBook: "绘本" }[type] || "未知"; },
   formatDate(dateString) {
     var date = new Date(dateString);
     var today = new Date();

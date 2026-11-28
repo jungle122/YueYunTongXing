@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "音频学习",
-  "usingComponents": { "ai-explainer": "/components/ai-explainer/ai-explainer" }
+  "usingComponents": {
+    "ai-explainer": "/components/ai-explainer/ai-explainer"
+  },
+  "navigationBarBackgroundColor": "#FFFDF5"
 }

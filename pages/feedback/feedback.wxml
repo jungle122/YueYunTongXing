@@ -1,20 +1,20 @@
-<view class="feedback-page">
-  <view class="page-intro feedback-hero">
-    <text class="chapter-seal">第六章</text>
-    <text class="intro-title">告诉我们你的想法</text>
-    <text class="intro-description">每一条建议都是我们进步的动力，感谢你帮助时光屋变得更好。</text>
-    <text class="hero-ornament">✉</text>
-  </view>
-
-  <text class="section-caption">📝 提交反馈</text>
+<view class="paper-page feedback-page">
   <view class="feedback-form-card">
+    <view class="postcard-top">
+      <view class="postcard-address"><text class="postcard-to">致 · 粤韵童谣时光屋</text><text class="postcard-sub">岭南童谣明信片</text><view class="postcard-lines"><view></view><view></view></view></view>
+      <view class="postal-corner">
+        <view class="postmark postmark-{{selectedType}}"><text>粤韵信箱</text><text>{{rating ? rating + ' 星' : '寄语'}}</text></view>
+        <image class="stamp-art" src="/static/ui/paper/feedback-stamp.jpg" mode="aspectFit" aria-hidden="true"></image>
+      </view>
+    </view>
+    <view wx:if="{{postcardSent}}" class="mailbox-banner">明信片已投入粤韵信箱</view>
     <view class="form-row">
-      <text class="form-label">小程序整体体验（选填）</text>
+      <text class="form-label">整体体验（选填）</text>
       <view class="rating-options">
         <button wx:for="{{ratingOptions}}" wx:key="*this" class="rating-star {{rating >= item ? 'rating-selected' : ''}}" data-value="{{item}}" bindtap="selectRating" disabled="{{isSubmitting}}" aria-label="{{item}}星" aria-pressed="{{rating === item}}">{{rating >= item ? '★' : '☆'}}</button>
       </view>
-      <text class="rating-description">{{rating ? rating + '星 / 5星' : '1星表示不满意，5星表示非常满意'}}</text>
-      <button wx:if="{{rating}}" size="mini" bindtap="clearRating" disabled="{{isSubmitting}}">取消评分</button>
+      <text class="rating-description">{{rating ? rating + '星 / 5星' : '点按星标，右上角邮戳会随心情变化'}}</text>
+      <button wx:if="{{rating}}" size="mini" bindtap="clearRating" disabled="{{isSubmitting}}">清除</button>
     </view>
     <view class="form-row">
       <text class="form-label">反馈类型</text>
@@ -26,73 +26,26 @@
           bindtap="selectType"
           data-value="{{item.value}}"
         >
-          <text>{{item.icon}} {{item.label}}</text>
+          <text>{{item.label}}</text>
         </view>
       </view>
     </view>
 
     <view class="form-row">
-      <text class="form-label">你的建议</text>
+      <text class="form-label">写给时光屋的话</text>
       <textarea
         class="feedback-textarea"
-        placeholder="请描述你的建议、问题或想法..."
+        placeholder="请描述写给时光屋的话、问题或想法..."
         placeholder-style="color:#b8a99a"
         value="{{feedbackContent}}"
         bindinput="onContentInput"
         maxlength="500"
       />
-      <text class="char-count">{{feedbackContent.length}}/500</text>
+      <text class="char-count">{{feedbackContent.length}} / 500</text>
     </view>
 
-    <view class="submit-btn {{(!feedbackContent && !rating) || isSubmitting ? 'submit-disabled' : ''}}" bindtap="submitFeedback" hover-class="submit-btn-press">
-      <text>{{isSubmitting ? '提交中...' : '提交反馈'}}</text>
-    </view>
+    <button class="submit-btn {{(!feedbackContent && !rating) || isSubmitting ? 'submit-disabled' : ''}}" disabled="{{(!feedbackContent && !rating) || isSubmitting}}" bindtap="submitFeedback">
+      <text>{{isSubmitting ? '寄出中…' : '寄出明信片'}}</text>
+    </button>
   </view>
-
-  <text class="section-caption">📋 我的反馈记录</text>
-  <view class="feedback-list-card">
-    <view wx:if="{{isLoading}}" class="loading-hint">
-      <text>正在加载云端反馈...</text>
-    </view>
-    <view wx:if="{{loadError}}" class="load-error">
-      <text>{{loadError}}</text>
-      <text class="retry-link" bindtap="retryLoadFeedback">重新加载</text>
-    </view>
-    <view wx:for="{{feedbackList}}" wx:key="id" class="feedback-item">
-      <view class="feedback-item-header">
-        <view class="feedback-type-badge type-{{item.type}}">
-          <text>{{item.typeLabel}}</text>
-        </view>
-        <view class="feedback-status status-{{item.status}}">
-          <text>{{item.statusText}}</text>
-        </view>
-      </view>
-      <text wx:if="{{item.rating}}" class="feedback-rating">整体体验：{{item.rating}} / 5星</text>
-      <text class="feedback-content-text">{{item.content || '仅提交评分'}}</text>
-      <view class="feedback-item-footer">
-        <text class="feedback-time">{{item.timeText}}</text>
-        <text wx:if="{{item.reply}}" class="feedback-reply">💬 已回复: {{item.reply}}</text>
-      </view>
-    </view>
-    <view wx:if="{{legacyFeedbackList.length > 0}}" class="legacy-divider">
-      <text>本机旧记录（未同步）</text>
-    </view>
-    <view wx:for="{{legacyFeedbackList}}" wx:key="id" class="feedback-item legacy-feedback-item">
-      <view class="feedback-item-header">
-        <view class="feedback-type-badge type-{{item.type}}">
-          <text>{{item.typeLabel}}</text>
-        </view>
-        <view class="feedback-status status-{{item.status}}">
-          <text>{{item.statusText}}</text>
-        </view>
-      </view>
-      <text class="feedback-content-text">{{item.content}}</text>
-      <view class="feedback-item-footer">
-        <text class="feedback-time">{{item.timeText}}</text>
-        <text wx:if="{{item.reply}}" class="feedback-reply">💬 已回复: {{item.reply}}</text>
-      </view>
-    </view>
-    <view wx:if="{{!isLoading && feedbackList.length === 0 && legacyFeedbackList.length === 0}}" class="empty-hint">
-      <text>还没有提交过反馈，期待你的建议～</text>
-    </view>
-  </view></view>
+</view>

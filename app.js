@@ -1,6 +1,7 @@
 var userModule = require('./utils/user.js');
 var cloudUserModule = require('./utils/cloud-user.js');
 var learningSyncModule = require('./utils/learning-sync.js');
+var gameScores = require('./utils/game-scores.js');
 
 App({
   globalData: {
@@ -33,6 +34,7 @@ App({
   },
 
   restoreWechatProfile: async function() {
+    if (wx.getStorageSync('profileSignedOut')) return null;
     var localUser = userModule.getCurrentUser();
     try {
       if (localUser && !localUser.cloudProfile) {
@@ -58,6 +60,9 @@ App({
     console.log("App Hide");
     learningSyncModule.syncNow().catch(function(error) {
       console.error('退出前同步学习数据失败:', error);
+    });
+    gameScores.syncScores().catch(function(error) {
+      console.error('退出前同步游戏积分失败:', error);
     });
   }
 });

@@ -1,14 +1,29 @@
 var userModule = require("../../utils/user.js");
+var openContent = require("../../utils/content-navigation.js").openContent;
 
 Page({
   data: {
     historyList: [],
     groupedHistory: [],
+    filter: "all",
+    counts: {},
+    filters: [
+      { id: "all", label: "全部" },
+      { id: "audio", label: "童谣" },
+      { id: "video", label: "视频" },
+      { id: "article", label: "文章" },
+      { id: "game", label: "游戏" }
+    ],
     recordCount: 0,
     dayCount: 0
   },
   onLoad() { this.loadHistory(); },
   onShow() { this.loadHistory(); },
+  openRecord: openContent,
+  changeFilter(event) {
+    this.setData({ filter: event.currentTarget.dataset.id });
+    this.loadHistory();
+  },
   goBack() {
     var pages = getCurrentPages();
     if (pages && pages.length > 1) { wx.navigateBack(); }
@@ -18,20 +33,24 @@ Page({
     var self = this;
     var history = userModule.getUserStorage("learningHistory", []);
     var sorted = history.sort(function(a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
-    sorted.forEach(function(item) {
+    var counts = { all: sorted.length, audio: 0, video: 0, article: 0, game: 0 };
+    sorted.forEach(function(item, index) {
+      item.rowKey = index;
       item.icon = self.getItemIcon(item.type);
       item.typeName = self.getItemTypeName(item.type);
       item.durationText = self.formatDuration(item.duration);
       item.timeText = self.formatTime(item.timestamp);
       item.themeClass = "history-" + item.type;
+      if (Object.prototype.hasOwnProperty.call(counts, item.type)) counts[item.type]++;
     });
     var grouped = {};
     var order = [];
     sorted.forEach(function(item) {
+      if (self.data.filter !== "all" && self.data.filter !== item.type) return;
       var itemDate = new Date(item.timestamp);
       var dateKey = itemDate.toDateString();
       if (!grouped[dateKey]) {
-        grouped[dateKey] = { date: self.formatDateLabel(itemDate), items: [] };
+        grouped[dateKey] = { key: dateKey, date: self.formatDateLabel(itemDate), items: [] };
         order.push(dateKey);
       }
       grouped[dateKey].items.push(item);
@@ -41,7 +60,7 @@ Page({
       group.count = group.items.length;
       return group;
     });
-    this.setData({ historyList: sorted, groupedHistory: groupedHistory, recordCount: sorted.length, dayCount: groupedHistory.length });
+    this.setData({ historyList: sorted, groupedHistory: groupedHistory, recordCount: sorted.length, dayCount: groupedHistory.length, counts: counts });
   },
   getItemIcon(type) { return { audio: "🎵", video: "🎬", article: "📖", game: "🎮" }[type] || "📄"; },
   getItemTypeName(type) { return { audio: "音频学习", video: "视频学习", article: "文章阅读", game: "游戏练习" }[type] || "未知"; },

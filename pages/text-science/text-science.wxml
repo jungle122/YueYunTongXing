@@ -1,34 +1,13 @@
-<view class="knowledge-page">
-  <view class="knowledge-shell">
-    <text class="section-label">童谣小知识</text>
-    <view class="article-list">
-      <view
-        wx:for="{{articles}}"
-        wx:for-item="article"
-        wx:key="id"
-        class="article-row"
-        bindtap="openArticle"
-        data-id="{{article.id}}"
-        hover-class="row-press"
-        hover-stay-time="120"
-        aria-role="button"
-        aria-label="阅读{{article.title}}"
-      >
-        <view class="article-icon {{article.themeClass}}"><image src="{{article.iconImage}}" mode="aspectFill"></image></view>
-        <view class="article-copy">
-          <view class="article-heading">
-            <text class="article-title">{{article.title}}</text>
-            <text wx:if="{{article.isCollected}}" class="collected-mark" aria-label="已收藏">♥</text>
-          </view>
-          <text class="article-subtitle">{{article.subtitle}}</text>
-          <view class="article-meta">
-            <text>约 {{article.readTime}} 分钟</text>
-            <text>{{article.statusText}}</text>
-          </view>
-          <view class="row-progress"><view class="row-progress-fill" style="{{article.progressStyle}}"></view></view>
-        </view>
-        <text class="row-arrow" aria-hidden="true">›</text>
-      </view>
+<view class="paper-page directory-page directory-science">
+  <view class="directory-heading"><text class="paper-title">童谣小知识</text><text>四篇文章</text></view>
+  <view wx:for="{{articles}}" wx:key="id" class="directory-row">
+    <view class="directory-song" bindtap="openArticle" data-id="{{item.id}}" hover-class="paper-press" aria-role="button" aria-label="阅读{{item.title}}，{{item.statusText}}">
+      <text class="directory-order">{{item.orderLabel}}</text>
+      <view class="directory-title"><text>{{item.title}}</text><text class="directory-minute">{{item.readTime}} 分钟</text></view>
+      <image class="directory-status" src="/static/ui/paper/status-{{item.progress >= 100 ? 'done' : (item.progress > 0 ? 'started' : 'new')}}.svg" mode="aspectFit" aria-hidden="true"></image>
+      <image class="directory-arrow" src="/static/ui/paper/directory-chevron.svg" mode="aspectFit" aria-hidden="true"></image>
     </view>
+    <button class="directory-save" bindtap="toggleCollect" data-id="{{item.id}}" aria-label="{{item.isCollected ? '取消收藏' : '收藏'}}{{item.title}}"><image src="/static/ui/paper/directory-star{{item.isCollected ? '-selected' : ''}}.svg" mode="aspectFit" aria-hidden="true"></image></button>
   </view>
+  <view class="paper-summary"><view class="paper-trail"><image src="/static/ui/paper/footprints.svg" mode="aspectFit" aria-hidden="true"></image><text>阅读足迹</text></view><text>{{completed}} / {{articles.length}}</text></view>
 </view>

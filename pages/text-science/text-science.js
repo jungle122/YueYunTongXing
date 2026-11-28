@@ -1,9 +1,11 @@
 var articleCatalog = require("./article-catalog.js");
 var userModule = require("../../utils/user.js");
+var learningSync = require("../../utils/learning-sync.js");
 
 Page({
   data: {
-    articles: []
+    articles: [],
+    completed: 0
   },
 
   onLoad(options) {
@@ -23,7 +25,8 @@ Page({
   refreshArticles() {
     var collections = userModule.getUserStorage("text_science_collections", {});
     var progressMap = userModule.getUserStorage("text_science_read_progress", {});
-    var articles = articleCatalog.getArticles().map(function(article) {
+    var articles = articleCatalog.getArticles().map(function(article, index) {
+      article.orderLabel = ["第一篇", "第二篇", "第三篇", "第四篇"][index] || "";
       var progress = Math.max(0, Math.min(100, Number(progressMap[article.id]) || 0));
       article.progress = progress;
       article.progressStyle = "width:" + progress + "%";
@@ -32,8 +35,19 @@ Page({
       return article;
     });
     this.setData({
-      articles: articles
+      articles: articles,
+      completed: articles.filter(function(article) { return article.progress >= 100; }).length
     });
+  },
+
+  toggleCollect(event) {
+    var id = event.currentTarget.dataset.id;
+    if (!articleCatalog.getArticleById(id)) return;
+    var collections = userModule.getUserStorage("text_science_collections", {});
+    collections[id] = !collections[id];
+    userModule.setUserStorage("text_science_collections", collections);
+    learningSync.markDirty();
+    this.refreshArticles();
   },
 
   openArticle(event) {

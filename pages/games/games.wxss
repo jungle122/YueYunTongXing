@@ -1,117 +1,63 @@
-.games-hero {
-  border-color: #bcdcb7;
-  background: linear-gradient(145deg, #eef9df 0%, #e3f5df 100%);
-}
-
-.games-hero .chapter-seal { color: #4f7b4d; }
-
-.chain-card { border-left: 8rpx solid #ed9b4b; }
-.match-card { border-left: 8rpx solid #7ba9dc; }
-.puzzle-card { border-left: 8rpx solid #72b57f; }
-.picture-puzzle-card { border-left: 8rpx solid #668eaf; }
-
-.chain-symbol { background: #ffe7c9; }
-.match-symbol { background: #e0effc; }
-.puzzle-symbol { background: #ddf2df; }
-.picture-puzzle-symbol { background: #e2edf6; }
-
-.game-meta {
-  margin-top: 20rpx;
-  padding-top: 17rpx;
-  border-top: 2rpx dashed #eadac2;
-}
-
-.difficulty-row,
-.difficulty-dots {
-  display: flex;
-  align-items: center;
-}
-
-.difficulty-row {
-  min-height: 40rpx;
-}
-
-.meta-label {
-  margin-right: 14rpx;
-  color: #765f54;
-  font-size: 21rpx;
-  font-weight: 650;
-}
-
-.difficulty-dots {
-  gap: 8rpx;
-}
-
-.difficulty-dot {
-  width: 20rpx;
-  height: 20rpx;
-  border-radius: 50%;
-  background: #ded2bf;
-}
-
-.active-dot {
-  background: #efb841;
-  box-shadow: inset 0 2rpx 0 rgba(255, 255, 255, 0.5);
-}
-
-/* 初版分层入场动画，使用显式 class 以便 TabBar 页面再次显示时重播。 */
-.games-page.page-enter-active {
-  animation: pageEnter-games 450ms ease-out;
-}
-
-.games-page.page-enter-active .games-hero {
-  animation: headerPopIn-games 400ms cubic-bezier(0.34, 1.56, 0.64, 1) 100ms both;
-}
-
-.games-page.page-enter-active .section-caption,
-.games-page.page-enter-active .feature-list {
-  animation: contentFadeUp-games 450ms ease-out 120ms both;
-}
-
-.games-page.page-enter-active .feature-card:nth-child(1) {
-  animation: cardSpringIn-games 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 180ms both;
-}
-
-.games-page.page-enter-active .feature-card:nth-child(2) {
-  animation: cardSpringIn-games 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 300ms both;
-}
-
-.games-page.page-enter-active .feature-card:nth-child(3) {
-  animation: cardSpringIn-games 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 420ms both;
-}
-
-.games-page.page-enter-active .feature-card:nth-child(4) {
-  animation: cardSpringIn-games 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 540ms both;
-}
-
-@keyframes pageEnter-games {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes headerPopIn-games {
-  from { opacity: 0; transform: scale(0.7) translateY(-30rpx); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes contentFadeUp-games {
-  from { opacity: 0; transform: translateY(30rpx); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes cardSpringIn-games {
-  0% { opacity: 0; transform: translateY(100rpx) scale(0.85) rotate(-3deg); }
-  50% { opacity: 1; transform: translateY(-16rpx) scale(1.04) rotate(1deg); }
-  70% { transform: translateY(6rpx) scale(0.98) rotate(-0.5deg); }
-  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .games-page.page-enter-active,
-  .games-page.page-enter-active .games-hero,
-  .games-page.page-enter-active .section-caption,
-  .games-page.page-enter-active .feature-list,
-  .games-page.page-enter-active .feature-card {
-    animation: none;
-  }
-}
+.games-page { padding:16px 20px 28px; }
+.game-total { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 12px 11px 14px; margin-bottom:14px; border:1px solid #dec995; border-radius:14px; background:#fdf6e2; }
+.score-side { display:flex; align-items:center; gap:10px; min-width:0; }
+.trophy-mark { display:grid; place-items:center; flex:none; width:38px; height:38px; border:1px solid #d9b86c; border-radius:10px; background:#fffdf5; box-sizing:border-box; }
+.trophy-mark image { width:19px; height:19px; }
+.score-copy { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.game-total-title { color:#6b5649; font-size:12px; line-height:1.3; }
+.score-figures { display:flex; flex-wrap:wrap; align-items:center; gap:1px 7px; white-space:nowrap; }
+.game-total-value { font-size:17px; font-variant-numeric:tabular-nums; }
+.game-rank-pill { padding:1px 7px; border-radius:999px; background:#e6eedb; color:#324a2c; font-size:11.5px; font-variant-numeric:tabular-nums; }
+.game-score-button { display:flex; align-items:center; flex:none; gap:3px; margin:0; min-height:38px; padding:6px 12px; box-sizing:border-box; border:1px solid #a94736; border-radius:999px; background:#a94736; color:#fffdf5; font:inherit; font-size:13.5px; white-space:nowrap; }
+.game-score-button image { width:15px; height:15px; }
+.game-score-button::after,.game-close::after { border:0; }
+.game-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.game-entry { display:flex; flex-direction:column; justify-content:space-between; gap:8px; min-height:235px; padding:14px 13px 9px; border:1px solid; border-radius:14px; box-sizing:border-box; }
+.game-chain,.game-guess-song { border-color:#d9b45b; background:#fdf3cf; }
+.game-match { border-color:#9fbd92; background:rgba(191,217,179,.667); }
+.game-guess-item { border-color:#9fbd92; background:#d9e8cf; }
+.game-lyrics { border-color:#92b8ce; background:rgba(183,214,231,.667); }
+.game-picture { border-color:#d89f82; background:rgba(240,191,166,.667); }
+.game-translate { grid-column:1 / -1; min-height:133px; display:grid; grid-template-columns:minmax(0,1fr) 139px; border-color:#92b8ce; background:#cfe4f0; }
+.game-entry-copy { display:flex; min-width:0; flex-direction:column; gap:3px; }
+.game-entry-title { font:normal 22px/1.25 YYHeading,"Songti SC",serif; }
+.game-description { color:#624d40; font-size:13px; }
+.game-entry-art { display:block; width:100%; height:116px; align-self:center; }
+.game-picture .game-entry-art { width:108px; height:108px; }
+.game-translate .game-entry-art { max-width:100%; height:38px; }
+.game-footer { display:flex; justify-content:space-between; align-items:center; gap:5px; color:#765f54; font-size:12px; }
+.game-translate .game-footer { grid-column:1 / -1; }
+.game-sheet-mask { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; background:rgba(45,34,27,.52); }
+.game-score-sheet { display:flex; flex-direction:column; gap:12px; width:calc(100% - 24px); max-width:364px; max-height:82vh; padding:16px 16px 14px; border:1px solid #d8c8ab; border-radius:16px; background:#fffdf5; color:#49352d; box-sizing:border-box; overflow:hidden; line-height:1.5; }
+.game-score-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex:none; }
+.game-score-title { display:block; font:400 22px/1.3 YYHeading,"Songti SC",serif; }
+.game-score-sub { display:block; margin-top:3px; color:#6b5649; font-size:12.5px; font-variant-numeric:tabular-nums; }
+.game-close { display:grid; place-items:center; flex:none; width:40px; height:40px; margin:-6px -8px -6px 0; padding:0; border:0; border-radius:10px; background:transparent; }
+.game-close image { width:20px; height:20px; }
+.game-score-list { flex:0 1 auto; min-height:0; border-block:1px solid #e6dac4; box-sizing:border-box; }
+.leaderboard-state { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 10px; min-height:65px; padding:6px; border-block:1px solid #e6dac4; color:#6b5649; font-size:14px; }
+.leaderboard-action { margin:0; padding:8px; border:0; background:none; color:#8f3a2b; font:inherit; }
+.leaderboard-action::after { border:0; }
+.game-score-row { display:flex; align-items:center; gap:10px; padding:10px 6px; }
+.game-score-row + .game-score-row { border-top:1px solid #efe5d3; }
+.game-score-row.is-me { padding-inline:8px; border-radius:8px; background:#fdf3cf; }
+.leader-rank { display:grid; place-items:center; flex:none; width:26px; height:26px; border-radius:50%; background:#f1e8d8; color:#5c473c; font-size:12.5px; font-variant-numeric:tabular-nums; }
+.rank-1 .leader-rank { background:#dfb44a; color:#3f2b09; }
+.rank-2 .leader-rank { background:#c9c3b8; color:#3d3832; }
+.rank-3 .leader-rank { background:#d49a6a; color:#3f2410; }
+.leader-avatar { flex:none; width:34px; height:34px; border:1px solid #d9cbb3; border-radius:50%; }
+.leader-emoji { display:grid; place-items:center; font-size:18px; background:#fffdf5; }
+.leader-info { display:flex; flex-direction:column; flex:1; min-width:0; gap:1px; }
+.leader-name-line { display:flex; align-items:center; gap:5px; }
+.leader-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14.5px; }
+.leader-me { flex:none; padding:0 5px; border-radius:4px; background:#a94736; color:#fffdf5; font-size:11px; line-height:1.45; }
+.leader-tag { color:#6b5649; font-size:12px; }
+.leader-score { color:#a94736; font-size:14.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.score-breakdown { display:grid; gap:8px; flex:none; }
+.score-breakdown-title,.score-sync-note { font-size:12.5px; color:#6b5649; }
+.score-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.score-chip { display:flex; align-items:center; gap:5px; padding:3px 8px; border-radius:999px; background:#f7f2e8; color:#6b5649; font-size:12px; font-variant-numeric:tabular-nums; }
+.chip-points { color:#5c473c; }
+.score-chip.has-score { background:#fdf3cf; color:#5c4214; }
+.has-score .chip-points { color:#a94736; }
+@media(max-width:345px) { .games-page { padding-left:16px; padding-right:16px; } .game-entry { padding-left:9px; padding-right:9px; } .game-entry-title { font-size:19px; } .game-translate { grid-template-columns:minmax(0,1fr) 108px; } }

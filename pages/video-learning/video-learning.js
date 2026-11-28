@@ -2,10 +2,18 @@ const VIDEO_GROUP_ID = "video-library";
 var userModule = require("../../utils/user.js");
 var learningSyncModule = require("../../utils/learning-sync.js");
 
+const CATEGORIES = [{"id": "all", "label": "全部"}, {"id": "classic", "label": "经典动画"}, {"id": "crossover", "label": "动画联动"}, {"id": "digital", "label": "数字人"}, {"id": "remix", "label": "创意改编"}];
+
 Page({
   data: {
     videos: [],
     displayVideos: [],
+    categories: CATEGORIES,
+    categoryCounts: {},
+    activeCategory: "all",
+    favoritesOnly: false,
+    hasPreviousVideo: false,
+    hasNextVideo: false,
     currentPlaying: null,
     playing: false,
     favorites: {},
@@ -28,7 +36,8 @@ Page({
     mediaLoading: true,
     mediaLoadError: ""
   },
-  onLoad() {
+  onLoad(options) {
+    this.pendingItemId = options && options.itemId || "";
     this.initVideos();
     var favorites = userModule.getUserStorage("video_favorites", {});
     this.setData({ favorites: favorites });
@@ -42,24 +51,24 @@ Page({
   },
   initVideos() {
     var videos = [
-      { id: "video1", title: "氹氹转", subtitle: "经典粤语童谣动画", description: "氹转，菊花圆，炒米饼，糯米团...", tags: ["经典","童谣","粤语"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
-      { id: "video2", title: "齐齐望过去", subtitle: "中秋节特别版", description: "齐齐望过去，一起过中秋...", tags: ["节日","童谣","中秋"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
-      { id: "video3", title: "月光光", subtitle: "睡前故事版", description: "月光光，照地堂，虾仔你乖乖瞓落床...", tags: ["睡前","经典","温馨"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
-      { id: "video4", title: "小猪佩奇洗白白大作战", subtitle: "动画联动版", description: "小猪佩奇带你学粤语童谣...", tags: ["动画","趣味","互动"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
-      { id: "video5", title: "喜羊羊带你齐齐望过去", subtitle: "喜羊羊联动版", description: "喜羊羊带你了解粤语童谣文化...", tags: ["动画","文化","教育"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
-      { id: "video6", title: "火鸡总动员之何家公鸡魔性对决", subtitle: "动画电影版", description: "火鸡总动员遇上粤语童谣...", tags: ["电影","搞笑","经典"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
-      { id: "video7", title: "海绵宝宝带你扒龙船", subtitle: "端午节特别版", description: "海绵宝宝学粤语童谣...", tags: ["动画","节日","趣味"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
-      { id: "video8", title: "走进小马宝莉的细小世界", subtitle: "小马宝莉联动版", description: "小马宝莉的粤语童谣之旅...", tags: ["动画","奇幻","童谣"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
-      { id: "video9", title: "当哪吒遇见氹氹转", subtitle: "国漫联动版", description: "哪吒学唱粤语童谣...", tags: ["国漫","经典","趣味"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
-      { id: "video10", title: "当葫芦娃唱起月光光", subtitle: "葫芦娃联动版", description: "葫芦娃的粤语童谣...", tags: ["国漫","经典","睡前"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
-      { id: "video11", title: "数字人带你看粤剧", subtitle: "数字人文化讲解", description: "跟随数字人走近粤剧艺术与岭南文化...", tags: ["数字人","粤剧","文化"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
-      { id: "video12", title: "数字人介绍齐齐望过去", subtitle: "童谣数字人讲解", description: "从画面与唱词认识童谣《齐齐望过去》...", tags: ["数字人","童谣","讲解"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
-      { id: "video13", title: "数字人介绍粤语童谣", subtitle: "岭南童谣入门", description: "跟随数字人了解粤语童谣的文化魅力...", tags: ["数字人","入门","文化"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
-      { id: "video14", title: "数字人介绍月光光", subtitle: "童谣数字人讲解", description: "跟随数字人认识经典童谣《月光光》...", tags: ["数字人","月光光","讲解"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
-      { id: "video15", title: "氹氹转改编", subtitle: "童谣创意改编", description: "用全新画面演绎经典粤语童谣《氹氹转》...", tags: ["改编","氹氹转","创意"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
-      { id: "video16", title: "落雨大改编", subtitle: "童谣创意改编", description: "生活场景里的《落雨大》趣味新演绎...", tags: ["改编","落雨大","生活"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
-      { id: "video17", title: "落雨大改编（二）", subtitle: "童谣创意改编", description: "岭南风情画面中的《落雨大》新演绎...", tags: ["改编","落雨大","岭南"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
-      { id: "video18", title: "月光光改编", subtitle: "童谣创意改编", description: "温馨亲子画面演绎经典童谣《月光光》...", tags: ["改编","月光光","亲子"], poster: "", orientation: "portrait", fullscreenDirection: 0 }
+      { id: "video1", relatedBookId: "dangdang", relatedSongId: "song20", category: "classic", title: "氹氹转", subtitle: "经典粤语童谣动画", description: "氹转，菊花圆，炒米饼，糯米团...", tags: ["经典","童谣","粤语"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
+      { id: "video2", relatedBookId: "qiqi", relatedSongId: "song23", category: "classic", title: "齐齐望过去", subtitle: "中秋节特别版", description: "齐齐望过去，一起过中秋...", tags: ["节日","童谣","中秋"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
+      { id: "video3", relatedBookId: "yueguang", relatedSongId: "song18", category: "classic", title: "月光光", subtitle: "睡前故事版", description: "月光光，照地堂，虾仔你乖乖瞓落床...", tags: ["睡前","经典","温馨"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
+      { id: "video4", relatedSongId: "song22", category: "crossover", title: "小猪佩奇洗白白大作战", subtitle: "动画联动版", description: "小猪佩奇带你学粤语童谣...", tags: ["动画","趣味","互动"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
+      { id: "video5", relatedBookId: "qiqi", relatedSongId: "song23", category: "crossover", title: "喜羊羊带你齐齐望过去", subtitle: "喜羊羊联动版", description: "喜羊羊带你了解粤语童谣文化...", tags: ["动画","文化","教育"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
+      { id: "video6", relatedSongId: "song21", category: "crossover", title: "火鸡总动员之何家公鸡魔性对决", subtitle: "动画电影版", description: "火鸡总动员遇上粤语童谣...", tags: ["电影","搞笑","经典"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
+      { id: "video7", category: "crossover", title: "海绵宝宝带你扒龙船", subtitle: "端午节特别版", description: "海绵宝宝学粤语童谣...", tags: ["动画","节日","趣味"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
+      { id: "video8", category: "crossover", title: "走进小马宝莉的细小世界", subtitle: "小马宝莉联动版", description: "小马宝莉的粤语童谣之旅...", tags: ["动画","奇幻","童谣"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
+      { id: "video9", relatedBookId: "dangdang", relatedSongId: "song20", category: "crossover", title: "当哪吒遇见氹氹转", subtitle: "国漫联动版", description: "哪吒学唱粤语童谣...", tags: ["国漫","经典","趣味"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
+      { id: "video10", relatedBookId: "yueguang", relatedSongId: "song18", category: "crossover", title: "当葫芦娃唱起月光光", subtitle: "葫芦娃联动版", description: "葫芦娃的粤语童谣...", tags: ["国漫","经典","睡前"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
+      { id: "video11", category: "digital", title: "数字人带你看粤剧", subtitle: "数字人文化讲解", description: "跟随数字人走近粤剧艺术与岭南文化...", tags: ["数字人","粤剧","文化"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
+      { id: "video12", relatedBookId: "qiqi", relatedSongId: "song23", category: "digital", title: "数字人介绍齐齐望过去", subtitle: "童谣数字人讲解", description: "从画面与唱词认识童谣《齐齐望过去》...", tags: ["数字人","童谣","讲解"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
+      { id: "video13", category: "digital", title: "数字人介绍粤语童谣", subtitle: "岭南童谣入门", description: "跟随数字人了解粤语童谣的文化魅力...", tags: ["数字人","入门","文化"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
+      { id: "video14", relatedBookId: "yueguang", relatedSongId: "song18", category: "digital", title: "数字人介绍月光光", subtitle: "童谣数字人讲解", description: "跟随数字人认识经典童谣《月光光》...", tags: ["数字人","月光光","讲解"], poster: "", orientation: "landscape", fullscreenDirection: 90 },
+      { id: "video15", relatedBookId: "dangdang", relatedSongId: "song20", category: "remix", title: "氹氹转改编", subtitle: "童谣创意改编", description: "用全新画面演绎经典粤语童谣《氹氹转》...", tags: ["改编","氹氹转","创意"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
+      { id: "video16", relatedSongId: "song19", category: "remix", title: "落雨大改编", subtitle: "童谣创意改编", description: "生活场景里的《落雨大》趣味新演绎...", tags: ["改编","落雨大","生活"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
+      { id: "video17", relatedSongId: "song19", category: "remix", title: "落雨大改编（二）", subtitle: "童谣创意改编", description: "岭南风情画面中的《落雨大》新演绎...", tags: ["改编","落雨大","岭南"], poster: "", orientation: "portrait", fullscreenDirection: 0 },
+      { id: "video18", relatedBookId: "yueguang", relatedSongId: "song18", category: "remix", title: "月光光改编", subtitle: "童谣创意改编", description: "温馨亲子画面演绎经典童谣《月光光》...", tags: ["改编","月光光","亲子"], poster: "", orientation: "portrait", fullscreenDirection: 0 }
     ];
     this.setData({ videos: videos });
     this.refreshDisplayVideos();
@@ -101,6 +110,12 @@ Page({
       this.lastMediaLoadedAt = Date.now();
       this.setData({ videos: videos, mediaLoading: false, mediaLoadError: "" });
       this.refreshDisplayVideos();
+      if (this.pendingItemId) {
+        const itemId = this.pendingItemId;
+        this.pendingItemId = "";
+        const video = videos.find(item => item.id === itemId);
+        if (video) this.openVideo(video);
+      }
     } catch (error) {
       console.error("加载视频资源失败:", error);
       this.setData({
@@ -117,6 +132,7 @@ Page({
     var favoriteCount = 0;
     var displayVideos = self.data.videos.map(function(v, index) {
       var d = JSON.parse(JSON.stringify(v));
+      d.categoryLabel = CATEGORIES.find(category => category.id === d.category).label;
       d.isPlaying = self.data.currentPlaying === v.id && self.data.playing;
       d.playIcon = d.isPlaying ? "❚❚" : "▶";
       d.playLabel = d.isPlaying ? "播放中" : "观看作品";
@@ -127,14 +143,38 @@ Page({
       if (d.isLiked) favoriteCount++;
       return d;
     });
-    this.setData({ displayVideos: displayVideos, favoriteCount: favoriteCount });
+    const visible = displayVideos.filter(video =>
+      (this.data.activeCategory === "all" || video.category === this.data.activeCategory) &&
+      (!this.data.favoritesOnly || video.isLiked));
+    const index = visible.findIndex(video => video.id === this.data.currentPlaying);
+    const categoryCounts = { all: displayVideos.length };
+    for (const video of displayVideos) {
+      categoryCounts[video.category] = (categoryCounts[video.category] || 0) + 1;
+    }
+    this.setData({ displayVideos: visible, categoryCounts, favoriteCount: favoriteCount, hasPreviousVideo: index > 0, hasNextVideo: index >= 0 && index < visible.length - 1 });
+  },
+  changeCategory(event) {
+    this.setData({ activeCategory: event.currentTarget.dataset.id });
+    this.refreshDisplayVideos();
+  },
+  toggleFavoriteFilter() {
+    this.setData({ favoritesOnly: !this.data.favoritesOnly });
+    this.refreshDisplayVideos();
+  },
+  openAdjacentVideo(event) {
+    const visible = this.data.displayVideos;
+    const index = visible.findIndex(video => video.id === this.data.currentPlaying);
+    const target = index >= 0 && visible[index + Number(event.currentTarget.dataset.step)];
+    if (target) this.openVideo(target);
   },
   goBack() {
     wx.navigateBack({ fail: function() { wx.switchTab({ url: "/pages/original/original" }); } });
   },
   playVideo(e) {
-    var video = e.currentTarget.dataset.video;
-    if (!video.src) {
+    this.openVideo(this.data.videos.find(video => video.id === e.currentTarget.dataset.id));
+  },
+  openVideo(video) {
+    if (!video || !video.src) {
       wx.showToast({ title: this.data.mediaLoadError || "视频正在加载，请稍后重试", icon: "none" });
       return;
     }
@@ -263,7 +303,8 @@ Page({
   },
   noop() {},
   toggleFavorite(e) {
-    var video = e.currentTarget.dataset.video;
+    var video = this.data.videos.find(video => video.id === e.currentTarget.dataset.id);
+    if (!video) return;
     var prev = !!this.data.favorites[video.id];
     var key = "favorites." + video.id;
     this.setData({ [key]: !prev });

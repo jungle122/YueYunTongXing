@@ -1,3 +1,24 @@
+@import "./styles/paper-fonts.wxss";
+
+.paper-page { min-height:100vh; padding:24rpx 34rpx 52rpx; box-sizing:border-box; background-color:#fffdf5; background-size:360px 360px; color:#49352d; font-family:YYBody,"Songti SC",serif; }
+.paper-title,.paper-card-title { display:block; font-family:YYHeading,"Songti SC",serif; font-weight:normal; }
+.paper-title { font-size:28px; line-height:1.4; }
+.paper-card-title { font-size:22px; color:#49352d; }
+.paper-heading { display:flex; align-items:flex-start; justify-content:space-between; min-height:108px; margin-bottom:20px; border-bottom:1px solid #dccdb4; box-sizing:border-box; }
+.paper-heading > view { padding-top:12px; }
+.paper-chapter { display:block; margin-top:5px; color:#765f54; font-size:14px; line-height:21px; }
+.paper-mascot { width:104px; height:104px; flex:none; }
+.paper-arrow { flex:none; color:#765f54; font-size:44rpx; line-height:1; }
+.paper-summary { display:flex; justify-content:space-between; padding:23rpx 4rpx; border-top:2rpx solid #dccdb4; color:#765f54; font-size:28rpx; }
+.paper-press { opacity:.82; }
+.paper-entry-arrow { width:20px; height:20px; flex:none; }
+.paper-trail { display:flex; align-items:center; gap:8px; }
+.paper-trail image { width:18px; height:18px; }
+.paper-game-play { display:flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; margin:0; padding:0; border:1px solid #d8c79e; border-radius:50%; background:#fdf3cf; color:#765f54; font-size:21px; }
+.paper-game-play::after { border:0; }
+.paper-game-play[disabled] { opacity:.64; }
+.paper-game-mascot { width:58px; height:58px; flex:none; }
+
 /* 粤语童谣时光屋：暖色故事书设计基线 */
 page {
   width: 100%;

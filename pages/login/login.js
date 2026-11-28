@@ -106,6 +106,7 @@ Page({
         avatarType: avatarType,
         communityAvatarFileID: reusableAvatarFileID
       });
+      wx.removeStorageSync('profileSignedOut');
       await learningSyncModule.restore();
       getApp().globalData.profileError = '';
       wx.showToast({

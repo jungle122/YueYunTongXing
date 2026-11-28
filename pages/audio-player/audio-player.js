@@ -8,19 +8,19 @@ var PLAY_MODES = [
     value: "sequence",
     text: "顺序播放",
     hint: "播完当前歌曲后播放下一首，最后一首播完后停止",
-    icon: "/static/icons/audio/list-music.png"
+    icon: "/static/ui/paper/player-list-numbers.svg"
   },
   {
     value: "single",
     text: "单曲循环",
     hint: "播完后重新播放当前歌曲",
-    icon: "/static/icons/audio/repeat-1.png"
+    icon: "/static/ui/paper/player-repeat-once.svg"
   },
   {
     value: "random",
     text: "随机播放",
     hint: "播完或点击下一首时随机播放其他歌曲",
-    icon: "/static/icons/audio/shuffle.png"
+    icon: "/static/ui/paper/player-shuffle.svg"
   }
 ];
 
@@ -42,6 +42,9 @@ Page({
     progress: 0,
     playStartedAt: 0,
     singingTips: [],
+    lyricLines: [],
+    folio: "",
+    tipsOpen: false,
     recorder: null,
     isRecording: false,
     showRecordingModal: false,
@@ -51,7 +54,7 @@ Page({
     hasRecording: false,
     isSavingRecording: false,
     loadError: "",
-    playModeOptions: PLAY_MODES,
+    playModeIcon: PLAY_MODES[0].icon,
     playMode: "sequence",
     playModeText: "顺序播放",
     playModeHint: "播完当前歌曲后播放下一首，最后一首播完后停止"
@@ -63,6 +66,7 @@ Page({
     this.currentSongId = songId;
     this.setData({
       playMode: playMode.value,
+      playModeIcon: playMode.icon,
       playModeText: playMode.text,
       playModeHint: playMode.hint
     });
@@ -97,6 +101,8 @@ Page({
     var progressMap = userModule.getUserStorage("audio_progress", {});
     var progress = Number(progressMap[song.id]) || 0;
     var visibleProgress = playbackOptions.restoreProgress === false ? 0 : progress;
+    var catalog = audioCatalog.getSongs();
+    var position = catalog.findIndex(item => item.id === song.id) + 1;
 
     this.setData({
       song: song,
@@ -107,6 +113,9 @@ Page({
       currentTimeText: "00:00",
       durationText: "--:--",
       singingTips: song.tips || [],
+      lyricLines: song.lyrics.map((text, id) => ({ text, id })),
+      folio: String(position).padStart(2, "0") + " / " + String(catalog.length).padStart(2, "0"),
+      tipsOpen: false,
       hasRecording: !!this.getRecordingPath(song.id)
     });
     this.currentSongId = song.id;
@@ -261,16 +270,21 @@ Page({
     this.openAdjacentSong(1, true);
   },
 
-  selectPlayMode(event) {
-    var nextMode = getPlayMode(event.currentTarget.dataset.mode);
-    if (nextMode.value === this.data.playMode) return;
+  cyclePlayMode() {
+    var index = PLAY_MODES.findIndex(item => item.value === this.data.playMode);
+    var nextMode = PLAY_MODES[(index + 1) % PLAY_MODES.length];
     userModule.setUserStorage(PLAY_MODE_STORAGE_KEY, nextMode.value);
     this.setData({
       playMode: nextMode.value,
+      playModeIcon: nextMode.icon,
       playModeText: nextMode.text,
       playModeHint: nextMode.hint
     });
     wx.showToast({ title: "已切换为" + nextMode.text, icon: "none" });
+  },
+
+  toggleTips() {
+    this.setData({ tipsOpen: !this.data.tipsOpen });
   },
 
   handlePlaybackEnded() {

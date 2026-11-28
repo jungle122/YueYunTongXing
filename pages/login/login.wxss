@@ -348,3 +348,5 @@
   color: #927263;
   letter-spacing: 1rpx;
 }
+
+.paper-page.login-page { background-color:#fffdf5; color:#49352d; }

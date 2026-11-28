@@ -4,6 +4,9 @@ var learningSyncModule = require('../../utils/learning-sync.js');
 
 Page({
   data: {
+    section: 'growth',
+    unlockedCount: 0,
+    activeBadge: null,
     checkinStreak: 0,
     totalCheckins: 0,
     todayCheckedIn: false,
@@ -23,7 +26,7 @@ Page({
     templateGroups: [],
     templateGroupLabels: [],
     currentTemplateOptions: [],
-    selectedGroupIndex: -1,
+    selectedGroupIndex: 0,
     selectedGroupLabel: '',
     selectedTemplateIndex: -1,
     selectedTemplateLabel: '',
@@ -36,6 +39,11 @@ Page({
     nextCursor: '',
     hasMorePosts: false,
     isPublishing: false
+  },
+
+  changeSection: function(event) {
+    var section = event.currentTarget.dataset.section;
+    if (section === 'growth' || section === 'badges') this.setData({ section: section });
   },
 
   onLoad: function() {
@@ -88,7 +96,7 @@ Page({
     }
 
     var selectedGroupIndex = this.data.selectedGroupIndex;
-    if (selectedGroupIndex < 0 || selectedGroupIndex >= templateGroups.length) selectedGroupIndex = -1;
+    if (selectedGroupIndex < 0 || selectedGroupIndex >= templateGroups.length) selectedGroupIndex = 0;
     var currentTemplates = selectedGroupIndex >= 0 ? templateGroups[selectedGroupIndex].templates : [];
     var selectedTemplateIndex = -1;
     if (this.data.selectedTemplateId) {
@@ -99,6 +107,7 @@ Page({
         }
       }
     }
+    if (selectedTemplateIndex < 0) selectedTemplateIndex = currentTemplates.findIndex(template => !template.disabled);
     var selectedTemplate = selectedTemplateIndex >= 0 ? currentTemplates[selectedTemplateIndex] : null;
     var selectedTemplateText = selectedTemplate
       ? communityModule.renderTemplate(selectedTemplate.id, stats.todaySeconds)
@@ -182,13 +191,15 @@ Page({
     var days = [];
     var now = new Date();
     var today = this.getTodayStr();
-    for (var i = 6; i >= 0; i -= 1) {
-      var date = new Date(now);
-      date.setDate(date.getDate() - i);
+    var first = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
+    for (var i = 0; i < 7; i += 1) {
+      var date = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
       var dateStr = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
       days.push({
         date: dateStr,
         day: date.getDate(),
+        weekday: dateStr === today ? '今' : '一二三四五六日'[i],
+        stamp: '听读童唱悦学粤'[i],
         checked: checkins.indexOf(dateStr) >= 0,
         today: dateStr === today
       });
@@ -210,41 +221,46 @@ Page({
       return total + Object.keys(group).filter(function(key) { return !!group[key]; }).length;
     }, 0);
 
+    var milestones = {
+      first_learn: [totalMinutes > 0 || checkins.length > 0 ? 1 : 0, 1],
+      checkin_3: [streak, 3],
+      checkin_7: [streak, 7],
+      checkin_30: [streak, 30],
+      study_60: [totalMinutes, 60],
+      study_300: [totalMinutes, 300],
+      first_message: [postsSent, 1],
+      collect_5: [favCount, 5]
+    };
     var achievements = this.data.achievements.map(function(item) {
-      var unlocked = false;
-      switch (item.id) {
-        case 'first_learn': unlocked = totalMinutes > 0 || checkins.length > 0; break;
-        case 'checkin_3': unlocked = streak >= 3; break;
-        case 'checkin_7': unlocked = streak >= 7; break;
-        case 'checkin_30': unlocked = streak >= 30; break;
-        case 'study_60': unlocked = totalMinutes >= 60; break;
-        case 'study_300': unlocked = totalMinutes >= 300; break;
-        case 'first_message': unlocked = postsSent > 0; break;
-        case 'collect_5': unlocked = favCount >= 5; break;
-      }
-      return { id: item.id, name: item.name, desc: item.desc, icon: item.icon, unlocked: unlocked };
+      var milestone = milestones[item.id];
+      return Object.assign({}, item, {
+        current: Math.min(milestone[0], milestone[1]),
+        target: milestone[1],
+        unlocked: milestone[0] >= milestone[1]
+      });
     });
-    this.setData({ achievements: achievements });
+    this.setData({ achievements: achievements, unlockedCount: achievements.filter(item => item.unlocked).length });
   },
+
+  showBadge: function(event) {
+    var badge = this.data.achievements.find(item => item.id === event.currentTarget.dataset.id);
+    if (badge && badge.target) this.setData({ activeBadge: badge });
+  },
+
+  hideBadge: function() { this.setData({ activeBadge: null }); },
+  noop: function() {},
 
   // === 云端成长分享 ===
   onTemplateGroupChange: function(event) {
-    var groupIndex = Number(event.detail.value);
+    var groupIndex = Number(event.currentTarget.dataset.index);
     var group = this.data.templateGroups[groupIndex];
     if (!group) return;
-    this.setData({
-      selectedGroupIndex: groupIndex,
-      selectedGroupLabel: group.icon + ' ' + group.title,
-      currentTemplateOptions: this.formatTemplateOptions(group.templates),
-      selectedTemplateIndex: -1,
-      selectedTemplateLabel: '',
-      selectedTemplateId: '',
-      selectedTemplateText: ''
-    });
+    this.setData({ selectedGroupIndex: groupIndex, selectedTemplateId: '' });
+    this.refreshStudyData();
   },
 
   onTemplateChange: function(event) {
-    var templateIndex = Number(event.detail.value);
+    var templateIndex = Number(event.currentTarget.dataset.index);
     var option = this.data.currentTemplateOptions[templateIndex];
     if (!option) return;
     if (option.disabled) {

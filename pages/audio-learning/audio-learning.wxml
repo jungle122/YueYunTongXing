@@ -1,44 +1,17 @@
-<view class="audio-library-page">
-  <view class="library-shell">
-    <text wx:if="{{mediaLoading}}" class="media-notice">正在从云端加载音频…</text>
-    <view wx:elif="{{mediaLoadError}}" class="media-notice media-error">
-      <text>{{mediaLoadError}}</text>
-      <text class="media-retry" bindtap="loadAudioMedia">重新加载</text>
-    </view>
-    <view class="song-list">
-      <view
-        wx:for="{{songs}}"
-        wx:for-item="song"
-        wx:key="id"
-        class="song-row"
-        bindtap="openSong"
-        data-id="{{song.id}}"
-        hover-class="song-row-press"
-        hover-stay-time="120"
-        aria-role="button"
-        aria-label="播放{{song.title}}"
-      >
-        <view class="cover-box {{song.themeClass}}">
-          <image wx:if="{{song.backgroundImage}}" class="cover-image" src="{{song.backgroundImage}}" mode="aspectFill" aria-label="{{song.title}}封面"></image>
-          <view wx:else class="cover-placeholder" aria-label="歌曲封面图占位">
-            <text class="cover-note">♪</text>
-            <text class="cover-order">{{song.orderText}}</text>
-          </view>
-        </view>
-
-        <view class="song-copy">
-          <view class="title-row">
-            <text class="song-title">{{song.title}}</text>
-            <text wx:if="{{song.isLiked}}" class="liked-mark" aria-label="已收藏">♥</text>
-          </view>
-          <text class="song-meta">{{song.lesson}} · {{song.progressText}}</text>
-          <view class="progress-track">
-            <view class="progress-fill" style="width: {{song.progress}}%;"></view>
-          </view>
-        </view>
-
-        <text class="row-arrow" aria-hidden="true">›</text>
-      </view>
-    </view>
+<view class="paper-page directory-page">
+  <view class="directory-heading"><text class="paper-title">童谣目录</text><text>六首童谣</text></view>
+  <text wx:if="{{mediaLoading}}" class="directory-notice">正在加载音频…</text>
+  <view wx:elif="{{mediaLoadError}}" class="directory-notice">
+    <text>{{mediaLoadError}}</text><button class="directory-retry" bindtap="loadAudioMedia">重新加载</button>
   </view>
+  <view wx:for="{{songs}}" wx:key="id" class="directory-row">
+    <view class="directory-song" bindtap="openSong" data-id="{{item.id}}" hover-class="paper-press" aria-role="button" aria-label="学习{{item.title}}，{{item.status}}">
+      <text class="directory-order">{{item.lesson}}</text>
+      <text class="directory-title">{{item.title}}</text>
+      <image class="directory-status" src="/static/ui/paper/status-{{item.progress >= 100 ? 'done' : (item.progress > 0 ? 'started' : 'new')}}.svg" mode="aspectFit" aria-hidden="true"></image>
+      <image class="directory-arrow" src="/static/ui/paper/directory-chevron.svg" mode="aspectFit" aria-hidden="true"></image>
+    </view>
+    <button class="directory-save" bindtap="toggleLike" data-id="{{item.id}}" aria-label="{{item.isLiked ? '取消收藏' : '收藏'}}{{item.title}}"><image src="/static/ui/paper/directory-star{{item.isLiked ? '-selected' : ''}}.svg" mode="aspectFit" aria-hidden="true"></image></button>
+  </view>
+  <view class="paper-summary"><view class="paper-trail"><image src="/static/ui/paper/footprints.svg" mode="aspectFit" aria-hidden="true"></image><text>学习足迹</text></view><text>{{completed}} / {{songs.length}}</text></view>
 </view>

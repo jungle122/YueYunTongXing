@@ -1,81 +1,81 @@
-<view class="hub-page profile-page {{isPageEntering ? 'page-enter-active' : ''}}">
-  <view class="page-intro profile-hero">
-    <text class="chapter-seal">第四章</text>
-    <text class="intro-title">把每一次进步收藏起来</text>
-    <text class="intro-description">看看最近的学习足迹，也记住自己坚持的每一天。</text>
-    <text class="hero-ornament">☀</text>
-  </view>
-
-  <text class="section-caption">成长档案</text>
-  <view wx:if="{{isLoggedIn}}" class="profile-summary">
-    <view class="profile-main" bindtap="goToSettings" hover-class="soft-press" hover-stay-time="120" aria-role="button" aria-label="编辑个人资料">
-      <view wx:if="{{userAvatarType === 'emoji'}}" class="profile-avatar avatar-emoji">
-        <text>{{userAvatar}}</text>
+<view class="paper-page profile-page">
+  <view class="profile-sheet">
+    <view class="profile-edge" aria-hidden="true"><view></view><view></view><view></view><view></view></view>
+    <view wx:if="{{isLoggedIn}}" class="profile-body">
+      <view class="profile-main">
+        <view wx:if="{{userAvatarType === 'emoji'}}" class="profile-avatar">{{userAvatar}}</view>
+        <image wx:elif="{{userAvatar}}" src="{{userAvatar}}" class="profile-avatar" mode="aspectFill" binderror="onAvatarError" />
+        <view wx:else class="profile-avatar">霖</view>
+        <view class="record-copy"><text class="profile-name">{{userNickname || '用户'}}</text><text class="record-note">今天也和粤语童谣见面吧</text></view>
       </view>
-      <image wx:elif="{{userAvatar}}" src="{{userAvatar}}" class="profile-avatar" mode="aspectFill" binderror="onAvatarError" />
-      <view wx:else class="profile-avatar avatar-text">我</view>
-      <view class="profile-copy">
-        <text class="profile-name">{{userNickname || "用户"}}</text>
-        <text class="profile-caption">今天也和粤语童谣见面吧</text>
+      <view class="profile-stats">
+        <view class="profile-stat" bindtap="goToLearningStats" aria-role="button"><text class="profile-stat-number">{{stats.learningDays}}</text><text>学习天数</text></view>
+        <view class="profile-stat" bindtap="goToMyCollection" aria-role="button"><text class="profile-stat-number">{{stats.favoriteCount}}</text><text>收藏内容</text></view>
+        <view class="profile-stat" bindtap="goToLearningStats" aria-role="button"><text class="profile-stat-number">{{stats.currentStreak}}</text><text>连续学习</text></view>
       </view>
-      <text class="feature-arrow">›</text>
     </view>
-    <view class="stats-grid">
-      <view class="stat-cell"><text class="stat-number">{{stats.learningDays}}</text><text class="stat-label">学习天数</text></view>
-      <view class="stat-cell"><text class="stat-number">{{stats.favoriteCount}}</text><text class="stat-label">收藏内容</text></view>
-      <view class="stat-cell"><text class="stat-number">{{stats.currentStreak}}</text><text class="stat-label">连续学习</text></view>
+    <view wx:else class="profile-body">
+      <view class="profile-main">
+        <image class="profile-avatar" src="/static/avatars/sticker-01.jpg" mode="aspectFill" aria-hidden="true"></image>
+        <view class="record-copy"><text class="profile-name">粤语童谣时光屋</text><text class="record-note">设置昵称和头像，开始记录成长</text></view>
+      </view>
+      <button class="profile-login" bindtap="goToLogin">去登录</button>
     </view>
   </view>
-
-  <view wx:else class="login-panel" bindtap="goToLogin" hover-class="soft-press" hover-stay-time="120" aria-role="button" aria-label="去登录">
-    <view class="login-symbol">🏡</view>
-    <view class="login-copy">
-      <text class="login-title">欢迎来到粤语童谣时光屋</text>
-      <text class="login-subtitle">设置昵称和头像，开始记录成长。</text>
-    </view>
-    <text class="login-action">去登录</text>
-  </view>
-
-  <view class="menu-section">
-    <text class="section-caption menu-heading">学习记录</text>
-    <view class="menu-list">
-      <view class="menu-row enter-menu-1" bindtap="goToMyCollection" hover-class="soft-press" hover-stay-time="120" aria-role="button" aria-label="查看我的收藏">
-        <view class="menu-symbol collection-symbol"><image src="/static/ui/profile/我的收藏.jpg" mode="aspectFill"></image></view>
-        <view class="menu-copy"><text class="menu-title">我的收藏</text><text class="menu-description">童谣、视频和文章</text></view>
-        <text class="feature-arrow">›</text>
+  <view class="profile-group">
+    <text class="profile-group-title">学习记录</text>
+    <view class="profile-menu">
+      <view class="profile-row" bindtap="goToMyCollection" hover-class="paper-press" aria-role="button">
+        <view class="profile-icon profile-red"><image src="/static/ui/paper/profile-collection.svg" mode="aspectFit"></image></view>
+        <view class="record-copy"><text class="profile-label">我的收藏</text><text class="record-note">童谣、视频和文章</text></view>
+        <text class="profile-count">{{stats.favoriteCount}}</text><text class="profile-arrow" aria-hidden="true">›</text>
       </view>
-      <view class="menu-row enter-menu-2" bindtap="goToHistory" hover-class="soft-press" hover-stay-time="120" aria-role="button" aria-label="查看历史记录">
-        <view class="menu-symbol history-symbol"><image src="/static/ui/profile/历史记录.jpg" mode="aspectFill"></image></view>
-        <view class="menu-copy"><text class="menu-title">历史记录</text><text class="menu-description">最近学习过的内容</text></view>
-        <text class="feature-arrow">›</text>
+      <view class="profile-row" bindtap="goToHistory" hover-class="paper-press" aria-role="button">
+        <view class="profile-icon profile-blue"><image src="/static/ui/paper/profile-history.svg" mode="aspectFit"></image></view>
+        <view class="record-copy"><text class="profile-label">历史记录</text><text class="record-note">最近学习过的内容</text></view><text class="profile-arrow" aria-hidden="true">›</text>
       </view>
-      <view class="menu-row enter-menu-3" bindtap="goToLearningStats" hover-class="soft-press" hover-stay-time="120" aria-role="button" aria-label="查看学习统计">
-        <view class="menu-symbol stats-symbol"><image src="/static/ui/profile/学习统计.jpg" mode="aspectFill"></image></view>
-        <view class="menu-copy"><text class="menu-title">学习统计</text><text class="menu-description">查看天数和学习趋势</text></view>
-        <text class="feature-arrow">›</text>
+      <view class="profile-row" bindtap="goToLearningStats" hover-class="paper-press" aria-role="button">
+        <view class="profile-icon profile-green"><image src="/static/ui/paper/profile-stats.svg" mode="aspectFit"></image></view>
+        <view class="record-copy"><text class="profile-label">学习统计</text><text class="record-note">天数与学习趋势</text></view><text class="profile-arrow" aria-hidden="true">›</text>
       </view>
     </view>
   </view>
-
-  <view class="menu-section">
-    <text class="section-caption menu-heading">互动与反馈</text>
-    <view class="menu-list">
-      <view class="menu-row enter-menu-4" bindtap="goToFeedback" hover-class="soft-press" hover-stay-time="120" aria-role="button" aria-label="提交建议反馈">
-        <view class="menu-symbol feedback-symbol"><image src="/static/ui/profile/建议反馈.jpg" mode="aspectFill"></image></view>
-        <view class="menu-copy"><text class="menu-title">建议反馈</text><text class="menu-description">帮助我们做得更好</text></view>
-        <text class="feature-arrow">›</text>
+  <view class="profile-group">
+    <text class="profile-group-title">互动与反馈</text>
+    <view class="profile-menu">
+      <view class="profile-row" bindtap="goToFeedback" hover-class="paper-press" aria-role="button">
+        <view class="profile-icon profile-yellow"><image src="/static/ui/paper/profile-feedback.svg" mode="aspectFit"></image></view>
+        <view class="record-copy"><text class="profile-label">建议反馈</text><text class="record-note">寄一张岭南童谣明信片</text></view><text class="profile-arrow" aria-hidden="true">›</text>
       </view>
     </view>
   </view>
-
-  <view class="menu-section preference-section">
-    <text class="section-caption menu-heading">偏好设置</text>
-    <view class="menu-list">
-      <view class="menu-row enter-menu-5" bindtap="goToSettings" hover-class="soft-press" hover-stay-time="120" aria-role="button" aria-label="打开个性化设置">
-        <view class="menu-symbol settings-symbol"><image src="/static/ui/profile/个性化设置.jpg" mode="aspectFill"></image></view>
-        <view class="menu-copy"><text class="menu-title">个性化设置</text><text class="menu-description">头像和昵称</text></view>
-        <text class="feature-arrow">›</text>
+  <view class="profile-group">
+    <text class="profile-group-title">账号与设置</text>
+    <view class="profile-menu">
+      <view class="profile-row" bindtap="goToSettings" hover-class="paper-press" aria-role="button">
+        <view class="profile-icon profile-blue"><image src="/static/ui/paper/profile-settings.svg" mode="aspectFit"></image></view>
+        <view class="record-copy"><text class="profile-label">个性化设置</text><text class="record-note">修改头像与昵称</text></view><text class="profile-arrow" aria-hidden="true">›</text>
       </view>
+    </view>
+    <view wx:if="{{isLoggedIn}}" class="profile-menu profile-logout">
+      <view class="profile-row" bindtap="requestLogout" hover-class="paper-press" aria-role="button">
+        <view class="profile-icon profile-red"><image src="/static/ui/paper/profile-logout.svg" mode="aspectFit"></image></view>
+        <view class="record-copy"><text class="profile-label">退出登录</text><text class="record-note">退出当前体验账号</text></view><text class="profile-arrow" aria-hidden="true">›</text>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{accountEditor}}" class="account-mask" bindtap="closeEditor">
+    <view class="account-dialog" catchtap="noop">
+      <view class="account-heading"><text>{{isLoggedIn ? '个性化设置' : '设置昵称与头像'}}</text><button bindtap="closeEditor" aria-label="关闭">×</button></view>
+      <view class="account-avatars">
+        <view wx:for="{{stickerAvatars}}" wx:key="id" class="account-avatar {{index === editorAvatarIndex ? 'account-avatar-active' : ''}}" bindtap="selectEditorAvatar" data-index="{{index}}" aria-role="button" aria-label="{{item.name}}">
+          <image src="{{item.src}}" mode="aspectFill"></image>
+        </view>
+      </view>
+      <text class="account-label">昵称</text>
+      <input type="nickname" class="account-nickname" maxlength="12" value="{{editorNickname}}" bindinput="editNickname" aria-label="昵称" />
+      <text wx:if="{{editorError}}" class="account-error">{{editorError}}</text>
+      <button class="account-save" bindtap="saveEditor" disabled="{{editorSaving}}">{{editorSaving ? '正在保存…' : '保存'}}</button>
     </view>
   </view>
 </view>

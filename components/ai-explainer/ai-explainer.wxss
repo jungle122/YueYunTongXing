@@ -1,5 +1,11 @@
-.ai-panel { margin: 28rpx 0; border: 2rpx solid #ecd2aa; border-radius: 20rpx; background: #fffdf5; color: #49352d; overflow: hidden; }
-.ai-toggle { margin: 0; padding: 20rpx 24rpx; background: transparent; color: #8f3c29; font-size: 29rpx; text-align: left; line-height: 1.6; }
+.ai-panel { margin-top:19px; border:1px solid #decba4; border-radius:14px; background:#fbf4e1; color:#49352d; overflow:hidden; font-family:YYBody,"Songti SC",serif; }
+.ai-panel-open { border-color:#cca978; background:#fdf8eb; }
+.ai-toggle { display:flex; align-items:center; gap:11px; width:100%; min-height:62px; padding:10px 14px; margin:0; background:transparent; color:#49352d; text-align:left; box-sizing:border-box; }
+.ai-avatar { width:40px; height:40px; flex:none; }
+.ai-toggle-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:2px; }
+.ai-toggle-title { font-size:16px; line-height:1.35; }
+.ai-toggle-sub { color:#765f54; font-size:12.5px; line-height:1.35; }
+.ai-chevron { color:#765f54; font-size:18px; }
 .ai-toggle::after, .ai-submit::after { border: 0; }
 .ai-content { padding: 0 24rpx 24rpx; }
 .ai-note { display: block; color: #765f54; font-size: 24rpx; line-height: 1.65; }

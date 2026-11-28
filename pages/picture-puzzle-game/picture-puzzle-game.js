@@ -4,8 +4,6 @@ var gameAudioModule = require("../audio-learning/audio-catalog.js");
 var MEDIA_TYPE = "pictureBook";
 var GRID_SIZE = 3;
 var TILE_COUNT = GRID_SIZE * GRID_SIZE;
-var MAX_BOARD_WIDTH = 600;
-var MAX_BOARD_HEIGHT = 780;
 var ROUND_COUNT = 3;
 
 function getLoadError(error) {
@@ -16,46 +14,20 @@ function getLoadError(error) {
   return "绘本拼图加载失败，请检查网络后重试";
 }
 
-function roundLayoutValue(value) {
-  return Math.round(value * 100) / 100;
+function pictureMatStyle(ratio) {
+  return "padding-top:" + 100 / ratio + "%;";
 }
 
-function createLayout(imageWidth, imageHeight, fallbackRatio) {
-  var sourceWidth = Number(imageWidth || 0);
-  var sourceHeight = Number(imageHeight || 0);
-  var ratio = sourceWidth > 0 && sourceHeight > 0 ? sourceHeight / sourceWidth : Number(fallbackRatio || 1.5);
-  var boardWidth = Math.min(MAX_BOARD_WIDTH, MAX_BOARD_HEIGHT / ratio);
-  var boardHeight = boardWidth * ratio;
-  var tileWidth = boardWidth / GRID_SIZE;
-  var tileHeight = boardHeight / GRID_SIZE;
-  tileWidth = roundLayoutValue(tileWidth);
-  tileHeight = roundLayoutValue(tileHeight);
-  boardWidth = roundLayoutValue(tileWidth * GRID_SIZE);
-  boardHeight = roundLayoutValue(tileHeight * GRID_SIZE);
-  return {
-    ratio: ratio,
-    boardWidth: boardWidth,
-    boardHeight: boardHeight,
-    tileWidth: tileWidth,
-    tileHeight: tileHeight,
-    boardStyle: "width:" + boardWidth + "rpx;height:" + boardHeight + "rpx;grid-template-columns:repeat(3," + tileWidth + "rpx);grid-template-rows:repeat(3," + tileHeight + "rpx);",
-    previewStyle: "width:" + boardWidth + "rpx;height:" + boardHeight + "rpx;",
-    slotStyle: "width:" + tileWidth + "rpx;height:" + tileHeight + "rpx;"
-  };
-}
-
-function createShuffledTiles(imageUrl, layout) {
+function createShuffledTiles(imageUrl) {
   var tiles = [];
   for (var index = 0; index < TILE_COUNT; index++) {
     var row = Math.floor(index / GRID_SIZE);
     var column = index % GRID_SIZE;
-    var boardOffsetX = roundLayoutValue(column * -layout.tileWidth);
-    var boardOffsetY = roundLayoutValue(row * -layout.tileHeight);
     tiles.push({
       id: "tile-" + index,
       correctIndex: index,
       imageUrl: imageUrl,
-      boardImageStyle: "width:" + layout.boardWidth + "rpx;height:" + layout.boardHeight + "rpx;left:" + boardOffsetX + "rpx;top:" + boardOffsetY + "rpx;"
+      boardImageStyle: "left:" + -column * 100 + "%;top:" + -row * 100 + "%;"
     });
   }
   var shuffledTiles = [];
@@ -68,8 +40,8 @@ function createShuffledTiles(imageUrl, layout) {
   return tiles.slice(1).concat(tiles[0]);
 }
 
-function createShuffledBoard(imageUrl, layout) {
-  return createShuffledTiles(imageUrl, layout).map(function(tile, index) {
+function createShuffledBoard(imageUrl) {
+  return createShuffledTiles(imageUrl).map(function(tile, index) {
     return { index: index, tile: tile, selected: false };
   });
 }
@@ -80,6 +52,8 @@ function countCorrectSlots(slots) {
   }).length;
 }
 
+const { addPoints } = require("../../utils/game-scores.js");
+
 Page({
   data: {
     isLoading: true,
@@ -88,24 +62,25 @@ Page({
     currentRound: 0,
     currentGame: {},
     phase: "preview",
+    previewReady: false,
     previewCountdown: 5,
     boardSlots: [],
     selectedBoardIndex: -1,
     correctCount: 0,
-    boardStyle: "",
     previewStyle: "",
-    slotStyle: "",
-    promptText: "先看看完整绘本，记住画面位置",
+    promptText: "记住完整画面",
     score: 0,
     showGameOver: false,
-    musicLoading: false
+    musicLoading: false,
+    musicAvailable: false,
+    musicPlaying: false
   },
 
   onLoad() {
     var self = this;
     this.gameAudio = gameAudioModule.createGameAudio({
       onMusicStateChange: function(state) {
-        self.setData({ musicLoading: state.loading });
+        self.setData({ musicLoading: state.loading, musicAvailable: state.available, musicPlaying: state.playing });
       }
     });
     this.loadGames();
@@ -114,12 +89,14 @@ Page({
   onShow() {
     if (this.gameAudio) this.gameAudio.setPageVisible(true);
   },
+  toggleMusic() { if (this.gameAudio) this.gameAudio.toggleMusic(); },
 
   onHide() {
     if (this.gameAudio) this.gameAudio.setPageVisible(false);
   },
 
   onUnload() {
+    this.disposed = true;
     this.clearPreviewTimer();
     if (this.gameAudio) this.gameAudio.destroy();
   },
@@ -155,6 +132,7 @@ Page({
       if (games.length !== mappings.length) throw new Error("部分绘本拼图资源暂时不可用");
       this.pictureGamePool = games;
       var rounds = await this.prepareRandomRounds(games);
+      if (this.disposed) return;
       this.setData({
         rounds: rounds,
         currentRound: 0,
@@ -166,7 +144,7 @@ Page({
       this.startRound();
     } catch (error) {
       console.error("加载绘本拼图失败:", error);
-      this.setData({ isLoading: false, loadError: getLoadError(error) });
+      if (!this.disposed) this.setData({ isLoading: false, loadError: getLoadError(error) });
     } finally {
       this.isLoadingGames = false;
     }
@@ -187,17 +165,12 @@ Page({
         src: game.imageUrl,
         success: function(info) {
           resolve(Object.assign({}, game, {
-            sourceWidth: info.width,
-            sourceHeight: info.height,
-            layout: createLayout(info.width, info.height, game.fallbackRatio)
+            imageRatio: info.width > 0 && info.height > 0 ? info.width / info.height : 1 / game.fallbackRatio
           }));
         },
-        fail: function(error) {
-          console.warn("读取绘本尺寸失败，使用预设比例:", game.groupId, error);
+        fail: function() {
           resolve(Object.assign({}, game, {
-            sourceWidth: 0,
-            sourceHeight: 0,
-            layout: createLayout(0, 0, game.fallbackRatio)
+            imageRatio: 1 / game.fallbackRatio
           }));
         }
       });
@@ -212,19 +185,32 @@ Page({
       return;
     }
     if (this.gameAudio) this.gameAudio.stopMusic();
-    var layout = game.layout || createLayout(0, 0, game.fallbackRatio);
-    var slots = createShuffledBoard(game.imageUrl, layout);
+    var slots = createShuffledBoard(game.imageUrl);
     this.setData({
       currentGame: game,
       phase: "preview",
+      previewReady: false,
       previewCountdown: 5,
       boardSlots: slots,
       selectedBoardIndex: -1,
       correctCount: 0,
-      boardStyle: layout.boardStyle,
-      previewStyle: layout.previewStyle,
-      slotStyle: layout.slotStyle,
-      promptText: "先看看完整绘本，记住画面位置"
+      previewStyle: pictureMatStyle(game.imageRatio),
+      promptText: "记住完整画面"
+    });
+    if (this.gameAudio && this.data.currentGame.songId) {
+      this.gameAudio.playMusic(this.data.currentGame.songId);
+    }
+  },
+
+  onPreviewLoad(event) {
+    const game = this.data.currentGame;
+    if (this.data.phase !== "preview" || this.data.previewReady || event.currentTarget.dataset.id !== game.id) return;
+    const { width, height } = event.detail;
+    const ratio = width > 0 && height > 0 ? width / height : game.imageRatio;
+    this.setData({
+      currentGame: { ...game, imageRatio: ratio },
+      previewStyle: pictureMatStyle(ratio),
+      previewReady: true
     });
     this.startPreviewTimer();
   },
@@ -254,11 +240,8 @@ Page({
       phase: "puzzle",
       previewCountdown: 0,
       correctCount: correctCount,
-      promptText: "点一块图片，再点另一块交换位置"
+      promptText: "点两块拼图，交换位置"
     });
-    if (this.gameAudio && this.data.currentGame.songId) {
-      this.gameAudio.playMusic(this.data.currentGame.songId);
-    }
   },
 
   placeTile(e) {
@@ -272,7 +255,7 @@ Page({
       this.setData({
         selectedBoardIndex: slotIndex,
         ["boardSlots[" + slotIndex + "].selected"]: true,
-        promptText: "再点另一块，就能交换两块的位置"
+        promptText: "已选第 " + (slotIndex + 1) + " 格，再选一块"
       });
       return;
     }
@@ -280,7 +263,7 @@ Page({
       this.setData({
         selectedBoardIndex: -1,
         ["boardSlots[" + slotIndex + "].selected"]: false,
-        promptText: "点一块图片，再点另一块交换位置"
+        promptText: "点两块拼图，交换位置"
       });
       return;
     }
@@ -297,20 +280,22 @@ Page({
       boardSlots: slots,
       selectedBoardIndex: -1,
       correctCount: correctCount,
-      promptText: correctCount === TILE_COUNT ? "完整绘本拼好啦" : "继续交换，已有 " + correctCount + " 块回到正确位置"
+      promptText: correctCount === TILE_COUNT ? "画面拼好了" : "点两块拼图，交换位置"
     }, () => this.checkCompletedBoard());
   },
 
   checkCompletedBoard() {
+    if (this.data.phase !== "puzzle") return;
     var isCorrect = this.data.boardSlots.every(function(slot, index) {
       return slot.tile && slot.tile.correctIndex === index;
     });
     if (isCorrect) {
+      addPoints("picture", 100);
       if (this.gameAudio) this.gameAudio.playEffect("complete");
       this.setData({
         phase: "roundComplete",
         correctCount: TILE_COUNT,
-        promptText: "完整绘本拼好啦",
+        promptText: "画面拼好了",
         score: this.data.score + 100
       });
       return;
@@ -318,14 +303,18 @@ Page({
   },
 
   nextRound() {
+    if (this.data.phase !== "roundComplete" || this.data.showGameOver) return;
     if (this.gameAudio) this.gameAudio.playEffect("select");
-    this.setData({
-      currentRound: this.data.currentRound + 1
-    }, () => this.startRound());
+    if (this.data.currentRound + 1 >= this.data.rounds.length) {
+      this.finishGame();
+    } else {
+      this.setData({ currentRound: this.data.currentRound + 1 });
+      this.startRound();
+    }
   },
 
   skipPreview() {
-    if (this.data.phase !== "preview") return;
+    if (this.data.phase !== "preview" || !this.data.previewReady) return;
     this.clearPreviewTimer();
     this.enterPuzzle();
   },
@@ -336,7 +325,7 @@ Page({
       this.gameAudio.stopMusic();
       this.gameAudio.playEffect("complete");
     }
-    this.setData({ showGameOver: true });
+    this.setData({ phase: "finished", showGameOver: true });
   },
 
   async restartGame() {
@@ -347,6 +336,7 @@ Page({
     this.setData({ isLoading: true, loadError: "", showGameOver: false });
     try {
       var rounds = await this.prepareRandomRounds(this.pictureGamePool);
+      if (this.disposed) return;
       this.setData({
         rounds: rounds,
         currentRound: 0,
@@ -355,7 +345,7 @@ Page({
       }, () => this.startRound());
     } catch (error) {
       console.error("重新抽取绘本拼图失败:", error);
-      this.setData({ isLoading: false, loadError: getLoadError(error) });
+      if (!this.disposed) this.setData({ isLoading: false, loadError: getLoadError(error) });
     } finally {
       this.isRestarting = false;
     }
@@ -363,8 +353,9 @@ Page({
 
   onImageError(e) {
     console.error("绘本拼图图片加载失败:", e);
-    wx.showToast({ title: "图片加载失败，请检查网络", icon: "none" });
-  },
-
-  noop() {}
+    if (this.data.loadError || this.disposed) return;
+    this.clearPreviewTimer();
+    if (this.gameAudio) this.gameAudio.stopMusic();
+    this.setData({ loadError: "绘本暂时无法加载，请重试。" });
+  }
 });

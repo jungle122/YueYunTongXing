@@ -1,20 +1,8 @@
-.community-page {
-  min-height: 100vh;
-  padding: 28rpx 28rpx 80rpx;
-  box-sizing: border-box;
-  background:
-    radial-gradient(circle at 94% 4%, rgba(244, 190, 80, 0.22), transparent 26%),
-    radial-gradient(circle at 2% 42%, rgba(224, 126, 98, 0.1), transparent 20%),
-    #fff7e8;
-}
-
-.community-hero {
-  border-color: #e8c8a0;
-  background: linear-gradient(145deg, #fff5e6 0%, #ffe8d0 100%);
-}
-
-.community-hero .chapter-seal { color: #cf684b; }
-
+ .community-heading { padding:12rpx 0 24rpx; }
+.community-tabs { display:flex; border-bottom:2rpx solid #dccdb4; }
+.community-tab { flex:1; padding:0 15rpx; margin:0; min-height:74rpx; border-radius:0; background:transparent; color:#765f54; font-size:30rpx; }
+.community-tab::after { border:0; }
+.community-selected { border-bottom:4rpx solid #a94736; color:#a94736; }
 /* 打卡卡片 */
 .checkin-card {
   padding: 26rpx;
@@ -489,3 +477,76 @@
   .community-page { padding-left: 22rpx; padding-right: 22rpx; }
   .calendar-item { width: 62rpx; }
 }
+
+.checkin-card,.messageboard-card,.achievements-card,.community-feed { border-color:#dccdb4; border-radius:16rpx; background:#fffdf5; box-shadow:none; }
+.checkin-btn,.publish-btn { background:#fdf3cf; color:#49352d; border:2rpx solid #d8c79e; border-radius:14rpx; box-shadow:none; }
+.achievements-card { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14rpx; }
+.achievement-item { min-width:0; align-items:center; flex-direction:column; gap:7rpx; padding:15rpx 7rpx; text-align:center; background:#f7f2e8; border-radius:13rpx; }
+.achievement-item .achievement-info { width:100%; }
+
+.community-page { padding:12px 20px 24px; }
+.community-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; padding:0; margin-bottom:14px; border:0; }
+.community-tab { min-height:44px; border:1px solid #dccdb4; border-radius:12px; background:#f7f2e8; color:#765f54; font-size:16px; line-height:44px; }
+.community-selected { border-color:#a94736; background:#a94736; color:#fffdf5; }
+.badge-tab-count { margin-left:5px; font-size:12px; }
+.checkin-card { padding:0; overflow:hidden; border:1px solid #dec995; border-radius:12px; background:#fbf4e1; }
+.checkin-header { min-height:73px; padding:10px 13px; margin:0; box-sizing:border-box; }
+.checkin-label { margin:0; color:#49352d; font-size:17px; }
+.total-text { margin-top:4px; color:#765f54; font-size:13px; }
+.checkin-btn,.publish-btn { margin:0; min-height:39px; padding:0 13px; border:1px solid #a94736; border-radius:999px; background:#a94736; color:#fffdf5; font-size:14px; line-height:39px; }
+.checkin-btn::after,.publish-btn::after { border:0; }
+.checkin-btn[disabled],.publish-btn[disabled] { background:#e6d9bf; border-color:#dcca9d; color:#765f54; }
+.checkin-calendar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin:0; padding:12px 9px; border-top:1px dashed #dcca9d; background:#fffdf5; }
+.calendar-cell { display:flex; align-items:center; flex-direction:column; gap:5px; color:#765f54; font-size:12px; }
+.calendar-seal { display:grid; place-items:center; width:31px; height:31px; border:1px solid #dccdb4; border-radius:50%; background:#f7f2e8; }
+.calendar-cell-today { color:#a94736; }
+.calendar-cell-today .calendar-seal { border-color:#a94736; border-style:dashed; }
+.calendar-seal.calendar-checked { border-color:#a94736; border-radius:9px; background:#a94736; color:#fffdf5; transform:rotate(-8deg); }
+.messageboard-card { margin-top:18px; padding:0; border:0; background:transparent; box-shadow:none; }
+.share-intro { justify-content:space-between; align-items:center; margin:0 0 9px; gap:7px; }
+.share-title,.feed-title { color:#49352d; font-size:17px; font-weight:normal; }
+.study-pill { padding:0; background:transparent; color:#765f54; font-size:13px; font-weight:normal; }
+.share-category { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:9px; }
+.share-category-button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:55px; padding:4px 2px; margin:0; border:1px solid #dccdb4; border-radius:10px; background:#f7f2e8; color:#765f54; line-height:1.2; font-size:12px; }
+.share-category-button::after,.share-template::after { border:0; }
+.share-category-active { border-color:#a94736; background:#fbf4e1; color:#a94736; }
+.share-category-button image { width:16px; height:16px; }
+.share-templates,.share-composer { border:1px solid #dccdb4; border-radius:12px; background:#f7f2e8; overflow:hidden; }
+.share-template { display:flex; align-items:center; gap:10px; padding:9px 12px; margin:0; border-radius:0; background:transparent; color:#49352d; font-size:14px; text-align:left; line-height:1.4; min-height:41px; }
+.share-template + .share-template { border-top:1px solid #e6dac4; }
+.share-template-active { background:#fbf4e1; }
+.share-dot { flex:none; width:15px; height:15px; border:1px solid #b7a78a; border-radius:50%; background:#fffdf5; }
+.share-template-active .share-dot { border:4px solid #a94736; box-sizing:border-box; }
+.share-composer { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px; padding:8px 10px; background:#fffdf5; }
+.preview-text { margin:0; color:#765f54; font-size:14px; }
+.publish-btn { border-radius:10px; flex:none; min-width:74px; }
+.community-feed { margin-top:15px; padding:0; border:0; background:transparent; box-shadow:none; }
+.messages-list { border:1px solid #dccdb4; border-radius:12px; background:#f7f2e8; overflow:hidden; }
+.message-item { margin:0; border:0; border-radius:0; background:transparent; }
+.message-item + .message-item { border-top:1px solid #e6dac4; }
+.badge-summary { display:flex; justify-content:space-between; align-items:center; padding:13px; border:1px solid #dec995; border-radius:12px; background:#fbf4e1; color:#765f54; }
+.badge-summary-title { display:block; color:#49352d; font-size:17px; }
+.badge-summary .record-note { color:#765f54; font-size:13px; }
+.achievements-card { padding:0; margin-top:12px; border:0; background:transparent; }
+.achievement-item { position:relative; min-height:158px; padding:18px 8px 10px; border:1px solid #dccdb4; border-radius:11px; background:#f7f2e8; }
+.achievement-unlocked { background:#fbf4e1; }
+.achievement-icon { width:53px; height:53px; display:grid; place-items:center; border:1px solid #dccdb4; border-radius:50%; background:#fffdf5; }
+.achievement-icon image { width:34px; height:34px; }
+.achievement-desc,.badge-state { color:#765f54; font-size:12px; }
+.badge-ratio { position:absolute; top:7px; right:7px; color:#765f54; font-size:11px; }
+.badge-mask { position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; background:#49352d65; }
+.badge-dialog { position:relative; width:79%; display:flex; align-items:center; flex-direction:column; gap:9px; padding:19px; border:1px solid #dccdb4; border-radius:15px; background:#fffdf5; color:#49352d; box-sizing:border-box; }
+.badge-dialog image { width:55px; height:55px; }
+.badge-dialog progress { width:90%; }
+.badge-close { position:absolute; top:8px; right:8px; margin:0; padding:0 8px; background:transparent; color:#765f54; font-size:23px; }
+.badge-close::after { border:0; }
+.badge-summary { display:block; background:#f7f2e8; border-color:#dccdb4; }
+.badge-summary-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:9px; }
+.achievement-item { min-height:181px; padding:19px 8px 12px; border-style:dashed; justify-content:center; }
+.achievement-unlocked { border-style:solid; border-color:#dca28e; background:#f7e5dc; }
+.badge-study_60.achievement-unlocked,.badge-checkin_7.achievement-unlocked { border-color:#a7ba94; background:#e7ecd9; }
+.badge-study_300.achievement-unlocked,.badge-collect_5.achievement-unlocked { border-color:#a4c2d5; background:#e3eff5; }
+.badge-checkin_3.achievement-unlocked,.badge-checkin_30.achievement-unlocked { border-color:#dec995; background:#fbf4e1; }
+.achievement-icon { border-radius:13px; }
+.badge-state { display:inline-block; padding:2px 9px; border-radius:999px; background:#ece1ce; }
+.achievement-unlocked .badge-state { background:#a94736; color:#fffdf5; }

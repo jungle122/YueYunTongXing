@@ -29,8 +29,13 @@ test('允许只评分或旧客户端只提交建议，身份与时间由服务�
   assert.equal(rated.writes[0].openid, 'actual-user');
   assert.equal(rated.writes[0].status, 'new');
   const legacy = feedbackFunction();
-  assert.equal((await legacy.handler({ type: 'suggestion', content: '建议' })).ok, true);
+  const legacyResult = await legacy.handler({ type: 'suggestion', content: '建议', contact: '过往版本的回信资料', reply: '客户端回复' });
+  assert.equal(legacyResult.ok, true);
   assert.equal(legacy.writes[0].rating, null);
+  for (const key of ['contact', 'reply']) {
+    assert.equal(Object.hasOwn(legacy.writes[0], key), false);
+    assert.equal(Object.hasOwn(legacyResult.feedback, key), false);
+  }
   assert.equal((await legacy.handler({ type: 'suggestion', content: '' })).code, 'EMPTY_CONTENT');
 });
 

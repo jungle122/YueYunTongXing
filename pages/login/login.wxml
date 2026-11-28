@@ -1,4 +1,4 @@
-<view class="login-page">
+<view class="paper-page login-page">
   <view class="login-decoration login-cloud-1"></view>
   <view class="login-decoration login-cloud-2"></view>
   <view class="login-decoration login-flower-1">✿</view>

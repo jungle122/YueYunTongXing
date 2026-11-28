@@ -20,19 +20,24 @@
     "pages/elimination-game/elimination-game",
     "pages/puzzle-game/puzzle-game",
     "pages/picture-puzzle-game/picture-puzzle-game",
-    "pages/daily-quiz/daily-quiz",
     "pages/picture-books/picture-books",
     "pages/video-learning/video-learning"
+  ],
+  "subpackages": [
+    {
+      "root": "game-quiz",
+      "pages": ["play/play"]
+    }
   ],
   "window": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "粤语童谣时光屋",
-    "navigationBarBackgroundColor": "#FFF7E8",
-    "backgroundColor": "#F6F7FF"
+    "navigationBarBackgroundColor": "#FFFDF5",
+    "backgroundColor": "#FFFDF5"
   },
   "tabBar": {
-    "color": "#77758A",
-    "selectedColor": "#C8553D",
+    "color": "#765F54",
+    "selectedColor": "#A94736",
     "backgroundColor": "#FFFDF5",
     "borderStyle": "white",
     "list": [

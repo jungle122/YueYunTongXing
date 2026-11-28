@@ -1,4 +1,4 @@
-<view class="settings-page">
+<view class="paper-page settings-page">
   <view class="settings-decoration settings-cloud-1"></view>
   <view class="settings-decoration settings-cloud-2"></view>
 
