@@ -2,7 +2,7 @@
 .rating-star { margin: 0; padding: 8rpx; min-width: 76rpx; background: transparent; font-size: 46rpx; line-height: 1.4; color: #806b60; }
 .rating-star::after { border: 0; }
 .rating-selected { color: #a94736; }
-.rating-description, .feedback-rating { display: block; margin: 12rpx 0; font-size: 25rpx; color: #765f54; }
+.rating-description { display: block; margin: 12rpx 0; font-size: 25rpx; color: #765f54; }
 .feedback-page {
   min-height: 100vh;
   padding: 28rpx 28rpx 80rpx;
@@ -110,153 +110,16 @@
   transform: scale(0.97);
 }
 
-/* 反馈列表 */
-.feedback-list-card {
-  padding: 20rpx 24rpx;
-  border: 2rpx solid #ead5b5;
-  border-radius: 28rpx;
-  background: #fffdf5;
-  box-shadow: 0 10rpx 24rpx rgba(104, 66, 43, 0.08);
-}
-
-.feedback-item {
-  padding: 20rpx 0;
-  border-bottom: 2rpx dashed #eadbc4;
-}
-
-.feedback-item:last-child {
-  border-bottom: none;
-}
-
-.feedback-item-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12rpx;
-}
-
-.feedback-type-badge {
-  padding: 6rpx 14rpx;
-  border-radius: 12rpx;
-  font-size: 20rpx;
-  font-weight: 700;
-}
-
-.type-suggestion {
-  background: #fff3e0;
-  color: #e67e22;
-}
-
-.type-bug {
-  background: #fde8e8;
-  color: #e74c3c;
-}
-
-.type-praise {
-  background: #e8f8e8;
-  color: #27ae60;
-}
-
-.type-other {
-  background: #e8f0fd;
-  color: #3498db;
-}
-
-.feedback-status {
-  padding: 6rpx 14rpx;
-  border-radius: 12rpx;
-  font-size: 20rpx;
-  font-weight: 700;
-}
-
-.status-new,
-.status-pending {
-  background: #fff3e0;
-  color: #e67e22;
-}
-
-.status-resolved,
-.status-replied {
-  background: #e8f8e8;
-  color: #27ae60;
-}
-
-.status-processing {
-  background: #e8f0fd;
-  color: #3498db;
-}
-
-.status-unknown {
-  background: #f1eeee;
-  color: #786d69;
-}
-
-.feedback-content-text {
-  display: block;
-  font-size: 24rpx;
-  color: #49352d;
-  line-height: 1.6;
-  margin-bottom: 12rpx;
-}
-
-.feedback-item-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.feedback-time {
-  font-size: 20rpx;
-  color: #a08d82;
-}
-
-.feedback-reply {
-  font-size: 20rpx;
-  color: #27ae60;
-  font-weight: 600;
-}
-
-.loading-hint,
-.load-error {
-  padding: 24rpx 12rpx;
-  text-align: center;
-  color: #8f7d73;
-  font-size: 22rpx;
-}
-
-.load-error {
-  border: 2rpx solid #f0cfbf;
-  border-radius: 16rpx;
-  background: #fff3ed;
-  color: #b95743;
-}
-
-.retry-link {
-  margin-left: 16rpx;
-  color: #8b5ca8;
-  font-weight: 700;
-}
-
-.legacy-divider {
-  margin-top: 20rpx;
-  padding: 18rpx 0 10rpx;
-  border-top: 2rpx solid #eadbc4;
-  color: #8f7d73;
-  font-size: 21rpx;
-  font-weight: 700;
-}
-
-.legacy-feedback-item {
-  opacity: 0.82;
-}
-
-/* 通用 */
-.empty-hint {
-  text-align: center;
-  padding: 40rpx 20rpx;
-  color: #a08d82;
-  font-size: 24rpx;
-}
+.history-heading { display: flex; align-items: center; justify-content: space-between; margin-top: 32rpx; }
+.history-refresh { margin: 0; color: #634b40; background: #fff9ed; }
+.feedback-history { margin-top: 12rpx; padding: 4rpx 24rpx; border: 2rpx solid #ead5b5; border-radius: 24rpx; background: #fffdf5; }
+.history-item { padding: 22rpx 0; border-bottom: 2rpx dashed #eadbc4; }
+.history-item:last-child { border-bottom: 0; }
+.history-meta { display: flex; justify-content: space-between; gap: 12rpx; color: #765f54; font-size: 24rpx; }
+.history-body { display: block; margin-top: 10rpx; font-size: 26rpx; color: #49352d; white-space: pre-wrap; word-break: break-word; }
+.history-hint { display: block; padding: 16rpx 0; color: #765f54; font-size: 24rpx; }
+.history-reply { margin-top: 14rpx; padding: 14rpx 18rpx; border-radius: 14rpx; background: #f8efe0; }
+.history-reply-label { color: #765f54; font-size: 24rpx; font-weight: 700; }
 
 @media (max-width: 340px) {
   .feedback-page { padding-left: 22rpx; padding-right: 22rpx; }

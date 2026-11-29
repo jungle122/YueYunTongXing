@@ -12,23 +12,18 @@ Page({
     rating: 0,
     ratingOptions: [1, 2, 3, 4, 5],
     feedbackContent: '',
-    feedbackList: [],
-    legacyFeedbackList: [],
     isSubmitting: false,
-    isLoading: false,
-    loadError: ''
+    feedbackHistory: [],
+    historyLoading: false,
+    historyError: ''
   },
 
   onShow: function() {
     if (this.checkLogin()) {
-      this.loadFeedbackList();
+      this.loadFeedbackHistory();
     } else {
-      this.setData({
-        feedbackList: [],
-        legacyFeedbackList: [],
-        isLoading: false,
-        loadError: ''
-      });
+      this.historyRequest = {};
+      this.setData({ feedbackHistory: [], historyLoading: false, historyError: '' });
     }
   },
 
@@ -69,6 +64,38 @@ Page({
 
   clearRating: function() {
     if (!this.data.isSubmitting) this.setData({ rating: 0 });
+  },
+
+  feedbackCard: function(item) {
+    var type = this.data.feedbackTypes.find(function(option) { return option.value === item.type; });
+    var date = new Date(item.createdAt);
+    var timeText = item.createdAt && !isNaN(date.getTime())
+      ? [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('/') : '';
+    return Object.assign({}, item, { typeLabel: type ? type.label : '其他', timeText: timeText });
+  },
+
+  loadFeedbackHistory: async function() {
+    if (!wx.cloud || !userModule.isLoggedIn()) return;
+    var request = {};
+    this.historyRequest = request;
+    this.setData({ historyLoading: true, historyError: '' });
+    try {
+      var response = await wx.cloud.callFunction({
+        name: 'submitFeedback',
+        data: { action: 'listMine' }
+      });
+      var result = response.result || {};
+      if (this.historyRequest !== request) return;
+      if (result.ok && Array.isArray(result.feedbacks)) {
+        this.setData({ feedbackHistory: result.feedbacks.map(this.feedbackCard, this) });
+      } else {
+        this.setData({ historyError: '暂时无法读取反馈记录' });
+      }
+    } catch (error) {
+      if (this.historyRequest === request) this.setData({ historyError: '暂时无法读取反馈记录' });
+    } finally {
+      if (this.historyRequest === request) this.setData({ historyLoading: false });
+    }
   },
 
   submitFeedback: async function() {
@@ -113,11 +140,21 @@ Page({
       if (!result.ok) {
         submitErrorMessage = result.message || '提交失败，请稍后再试';
       } else {
-        this.setData({
+        var updates = {
           feedbackContent: '',
           selectedType: 'suggestion',
-          rating: 0
-        });
+          rating: 0,
+          historyLoading: false,
+          historyError: ''
+        };
+        if (result.feedback && result.feedback.id) {
+          var newest = this.feedbackCard(result.feedback);
+          updates.feedbackHistory = [newest].concat(this.data.feedbackHistory.filter(function(item) {
+            return item.id !== newest.id;
+          })).slice(0, 50);
+        }
+        this.historyRequest = {};
+        this.setData(updates);
         submitted = true;
       }
     } catch (error) {
@@ -138,147 +175,7 @@ Page({
     }
 
     if (submitted) {
-      await this.loadFeedbackList(true);
       wx.showToast({ title: '提交成功，感谢反馈！', icon: 'success', duration: 2000 });
     }
-  },
-
-  loadFeedbackList: async function(silent) {
-    var legacyFeedbackList = this.loadLegacyFeedbackList();
-
-    this.setData({
-      legacyFeedbackList: legacyFeedbackList,
-      isLoading: !silent,
-      loadError: ''
-    });
-
-    if (!wx.cloud) {
-      this.setData({
-        isLoading: false,
-        loadError: '当前版本暂不支持云服务'
-      });
-      return false;
-    }
-
-    try {
-      var response = await wx.cloud.callFunction({ name: 'listMyFeedback' });
-      var result = response.result || {};
-
-      if (!result.ok) {
-        var serviceError = new Error(result.message || '加载反馈失败');
-        serviceError.userMessage = result.message;
-        throw serviceError;
-      }
-
-      this.setData({
-        feedbackList: this.processCloudFeedbacks(result.feedbacks || []),
-        loadError: ''
-      });
-      return true;
-    } catch (error) {
-      console.error('加载反馈失败:', error);
-      var message = error.userMessage || '云服务暂时不可用，请稍后重试';
-      this.setData({ loadError: message });
-
-      if (!silent) {
-        wx.showToast({ title: message, icon: 'none', duration: 2500 });
-      }
-      return false;
-    } finally {
-      this.setData({ isLoading: false });
-    }
-  },
-
-  retryLoadFeedback: function() {
-    this.loadFeedbackList();
-  },
-
-  processCloudFeedbacks: function(feedbacks) {
-    var self = this;
-    return feedbacks.map(function(item) {
-      var status = ['new', 'processing', 'resolved'].indexOf(item.status) >= 0
-        ? item.status
-        : 'unknown';
-
-      return {
-        id: item.id,
-        type: item.type,
-        typeLabel: self.getTypeLabel(item.type),
-        content: item.content,
-        rating: item.rating || null,
-        timeText: self.formatTime(item.createdAt),
-        status: status,
-        statusText: self.getStatusText(status),
-        reply: item.reply || ''
-      };
-    });
-  },
-
-  loadLegacyFeedbackList: function() {
-    var feedbackList = userModule.getUserStorage('feedbacks', []);
-    var self = this;
-
-    if (!Array.isArray(feedbackList)) return [];
-
-    return feedbackList.map(function(item, index) {
-      var status = item.status || 'pending';
-      return {
-        id: 'local_' + (item.id || index),
-        type: item.type,
-        typeLabel: item.typeLabel || self.getTypeLabel(item.type),
-        content: item.content,
-        timeText: self.formatTime(item.time),
-        status: status,
-        statusText: item.statusText || self.getStatusText(status),
-        reply: item.reply || ''
-      };
-    }).reverse();
-  },
-
-  getTypeLabel: function(type) {
-    for (var i = 0; i < this.data.feedbackTypes.length; i += 1) {
-      var item = this.data.feedbackTypes[i];
-      if (item.value === type) return item.icon + ' ' + item.label;
-    }
-    return '📌 其他';
-  },
-
-  getStatusText: function(status) {
-    var statusMap = {
-      'new': '待处理',
-      'processing': '处理中',
-      'resolved': '已解决',
-      'pending': '待处理',
-      'replied': '已回复',
-      'unknown': '状态异常'
-    };
-    return statusMap[status] || '状态异常';
-  },
-
-  formatTime: function(value) {
-    if (!value) return '时间未知';
-
-    if (typeof value === 'object') {
-      if (value.$date) value = value.$date;
-      else if (value._seconds) value = value._seconds * 1000;
-    }
-
-    var d = new Date(value);
-    if (isNaN(d.getTime())) return '时间未知';
-
-    var now = new Date();
-    var elapsed = now - d;
-
-    if (elapsed >= 0 && elapsed < 60000) return '刚刚';
-    if (elapsed >= 0 && elapsed < 3600000) return Math.floor(elapsed / 60000) + '分钟前';
-    if (elapsed >= 0 && elapsed < 86400000) return Math.floor(elapsed / 3600000) + '小时前';
-
-    var month = d.getMonth() + 1;
-    var day = d.getDate();
-
-    if (d.getFullYear() === now.getFullYear()) {
-      return month + '月' + day + '日';
-    }
-    return d.getFullYear() + '年' + month + '月' + day + '日';
   }
 });

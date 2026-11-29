@@ -1,5 +1,5 @@
 {
-  "name": "list-my-feedback",
+  "name": "feedback-dashboard",
   "version": "1.0.0",
   "private": true,
   "main": "index.js",

@@ -8,6 +8,7 @@ const ALLOWED_TYPES = ['suggestion', 'bug', 'praise', 'other'];
 const MIN_SUBMIT_INTERVAL_MS = 5000;
 const DUPLICATE_INTERVAL_MS = 60000;
 const MAX_CONTENT_LENGTH = 500;
+const HISTORY_LIMIT = 50;
 
 function failure(code, message) {
   return { ok: false, code: code, message: message };
@@ -20,6 +21,28 @@ function getTime(value) {
   return new Date(value).getTime() || 0;
 }
 
+function publicFeedback(item) {
+  const time = getTime(item.createdAt);
+  return {
+    id: item._id,
+    type: item.type,
+    content: item.content || '',
+    rating: Number.isInteger(item.rating) && item.rating >= 1 && item.rating <= 5 ? item.rating : null,
+    status: item.status,
+    reply: typeof item.reply === 'string' ? item.reply : '',
+    createdAt: time ? new Date(time).toISOString() : ''
+  };
+}
+
+async function listMine(openid) {
+  const result = await db.collection(FEEDBACKS_COLLECTION)
+    .where({ openid })
+    .orderBy('createdAt', 'desc')
+    .limit(HISTORY_LIMIT)
+    .get();
+  return { ok: true, feedbacks: (result.data || []).map(publicFeedback) };
+}
+
 exports.main = async function(event) {
   const wxContext = cloud.getWXContext();
   const openid = wxContext.OPENID;
@@ -29,6 +52,14 @@ exports.main = async function(event) {
   }
 
   const input = event || {};
+  if (input.action === 'listMine') {
+    try {
+      return await listMine(openid);
+    } catch (error) {
+      console.error('Feedback history query failed:', error.code || error.errCode || 'UNKNOWN');
+      return failure('SERVICE_UNAVAILABLE', '暂时无法读取反馈记录');
+    }
+  }
   const type = typeof input.type === 'string' ? input.type : '';
   const content = typeof input.content === 'string' ? input.content.trim() : '';
   const rating = input.rating === undefined || input.rating === null ? null : input.rating;
@@ -92,14 +123,7 @@ exports.main = async function(event) {
 
     return {
       ok: true,
-      feedback: {
-        id: addResult._id,
-        type: type,
-        content: content,
-        rating: rating,
-        status: 'new',
-        reply: ''
-      }
+      feedback: publicFeedback({ _id: addResult._id, type, content, rating, status: 'new', createdAt: now })
     };
   } catch (error) {
     console.error('submitFeedback failed:', error);
