@@ -1,4 +1,4 @@
-.stats-page { padding:13px 20px 24px; }
+.stats-page { padding:12px 20px 24px; }
 .stats-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid #dec995; border-radius:13px; background:#fbf4e1; overflow:hidden; }
 .stat-card { display:flex; align-items:flex-start; flex-direction:column; justify-content:center; min-height:111px; padding:14px; box-sizing:border-box; }
 .stat-card:nth-child(odd) { border-right:1px solid #e6d9b7; }
@@ -35,3 +35,4 @@
 .category-article .category-name::before,.category-article .progress-fill { background:#68805b; }
 .progress-track { height:6px; margin-top:7px; border-radius:8px; background:#e7dcc6; overflow:hidden; }
 .progress-fill { height:100%; border-radius:8px; background:#c48f35; }
+@media(max-width:345px) { .stats-page { padding-left:16px; padding-right:16px; } }

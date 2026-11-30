@@ -1,4 +1,4 @@
-.directory-page { padding:14px 20px 28px; }
+.directory-page { padding:12px 20px 28px; }
 .directory-heading { display:flex; align-items:center; justify-content:space-between; min-height:64px; gap:10px; color:#765f54; font-size:13px; border-bottom:1px solid #dccdb4; }
 .directory-row { position:relative; border-bottom:1px solid #dccdb4; }
 .directory-song { min-height:75px; display:flex; align-items:center; gap:12px; padding:0 88px 0 12px; box-sizing:border-box; }

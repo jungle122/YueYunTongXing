@@ -1,4 +1,4 @@
-.feedback-page { padding:14px 20px 28px; }
+.feedback-page { padding:12px 20px 28px; }
 .feedback-form-card { padding:0 16px 16px; border:1px solid #dcca9d; border-radius:14px; background:#f9f2e1; }
 .postcard-top { min-height:108px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; margin-bottom:16px; border-bottom:1px dashed #dcca9d; box-sizing:border-box; }
 .postcard-address { flex:1; min-width:0; }

@@ -88,8 +88,8 @@ Page({
         throw new Error(result && result.message ? result.message : "视频服务暂时不可用");
       }
       var group = (result.groups || [])[0];
-      if (!group || !group.items || group.items.length !== this.data.videos.length) {
-        throw new Error("部分视频资源暂时不可用");
+      if (!group || !Array.isArray(group.items) || !group.items.length) {
+        throw new Error("视频资源暂时不可用");
       }
       var sourceMap = {};
       var posterMap = {};
@@ -103,8 +103,9 @@ Page({
           poster: posterMap[video.id] || ""
         });
       });
-      if (videos.some(function(video) { return !video.src || !video.poster; })) {
-        throw new Error("部分视频资源暂时不可用");
+      var availableCount = videos.filter(function(video) { return !!video.src; }).length;
+      if (!availableCount) {
+        throw new Error("视频资源暂时不可用");
       }
       this.lastMediaLoadedAt = Date.now();
       this.setData({ videos: videos, mediaLoading: false, mediaLoadError: "" });
@@ -144,8 +145,11 @@ Page({
       (this.data.activeCategory === "all" || video.category === this.data.activeCategory) &&
       (!this.data.favoritesOnly || video.isLiked));
     const index = visible.findIndex(video => video.id === this.data.currentVideo?.id);
-    const categoryCounts = { all: displayVideos.length };
-    for (const video of displayVideos) {
+    const countSource = this.data.favoritesOnly
+      ? displayVideos.filter(video => video.isLiked)
+      : displayVideos;
+    const categoryCounts = { all: countSource.length };
+    for (const video of countSource) {
       categoryCounts[video.category] = (categoryCounts[video.category] || 0) + 1;
     }
     this.setData({ displayVideos: visible, categoryCounts, favoriteCount: favoriteCount, hasPreviousVideo: index > 0, hasNextVideo: index >= 0 && index < visible.length - 1 });
@@ -172,20 +176,37 @@ Page({
   },
   openVideo(video) {
     if (!video || !video.src) {
-      wx.showToast({ title: this.data.mediaLoadError || "视频正在加载，请稍后重试", icon: "none" });
+      wx.showToast({ title: this.data.mediaLoadError || "该视频资源暂不可用，请稍后重试", icon: "none" });
       return;
     }
     if (this.data.currentVideo?.id === video.id) return;
+    this.commitVideoDuration();
     this.clearPlayerLoadTimer();
     this.setData({ playing: false, currentVideo: video, showPlayer: true, videoSrc: video.src || "", videoId: "video-" + video.id, playerLoading: true, playerLoadSlow: false, playerLoadError: "" });
     this.startPlayerLoadTimer();
     this.refreshDisplayVideos();
     this.recordLearningHistory("video", video.title, video.id);
   },
+  commitVideoDuration() {
+    var extra = this.data.videoPlayStartTime
+      ? Math.max(0, Math.floor((Date.now() - this.data.videoPlayStartTime) / 1000))
+      : 0;
+    var total = (this.data.videoPlayDuration || 0) + extra;
+    if (total > 0 && this.data.currentVideo) {
+      this.updateLearningHistoryDuration("video", this.data.currentVideo.id, total);
+    }
+    if (this.data.videoPlayDuration || this.data.videoPlayStartTime) {
+      this.setData({ videoPlayDuration: 0, videoPlayStartTime: null });
+    }
+  },
   closePlayer() {
+    this.commitVideoDuration();
     this.clearPlayerLoadTimer();
-    this.setData({ showPlayer: false, currentVideo: null, playing: false, videoPlayDuration: 0, playerLoading: false, playerLoadSlow: false, playerLoadError: "" });
+    this.setData({ showPlayer: false, currentVideo: null, playing: false, videoPlayDuration: 0, videoPlayStartTime: null, playerLoading: false, playerLoadSlow: false, playerLoadError: "" });
     this.refreshDisplayVideos();
+  },
+  onHide() {
+    this.commitVideoDuration();
   },
   onVideoPlay() {
     this.clearPlayerLoadTimer();
@@ -195,25 +216,23 @@ Page({
   },
   onVideoPause() {
     this.setData({ playing: false });
-    if (this.data.videoPlayStartTime) { this.setData({ videoPlayDuration: this.data.videoPlayDuration + Math.floor((Date.now() - this.data.videoPlayStartTime) / 1000), videoPlayStartTime: null }); }
+    if (this.data.videoPlayStartTime) { this.setData({ videoPlayDuration: this.data.videoPlayDuration + Math.max(0, Math.floor((Date.now() - this.data.videoPlayStartTime) / 1000)), videoPlayStartTime: null }); }
     this.refreshDisplayVideos();
   },
   onVideoEnded() {
     this.setData({ playing: false, currentPlaying: null });
-    if (this.data.videoPlayStartTime && this.data.currentVideo) {
-      this.setData({ videoPlayDuration: this.data.videoPlayDuration + Math.floor((Date.now() - this.data.videoPlayStartTime) / 1000), videoPlayStartTime: null });
-      this.updateLearningHistoryDuration("video", this.data.currentVideo.id, this.data.videoPlayDuration);
-      this.setData({ videoPlayDuration: 0 });
-    }
+    this.commitVideoDuration();
     this.refreshDisplayVideos();
   },
   onVideoError(e) {
     console.error("视频播放错误:", e);
+    this.commitVideoDuration();
     this.clearPlayerLoadTimer();
     this.setData({ playing: false, playerLoading: false, playerLoadSlow: false, playerLoadError: "视频加载失败，请检查网络后重试" });
     this.refreshDisplayVideos();
   },
   onUnload() {
+    this.commitVideoDuration();
     this.clearPlayerLoadTimer();
   },
   onVideoLoaded() {

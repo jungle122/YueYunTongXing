@@ -20,7 +20,7 @@
 .game-picture { border-color:#d89f82; background:rgba(240,191,166,.667); }
 .game-translate { grid-column:1 / -1; min-height:133px; display:grid; grid-template-columns:minmax(0,1fr) 139px; border-color:#92b8ce; background:#cfe4f0; }
 .game-entry-copy { display:flex; min-width:0; flex-direction:column; gap:3px; }
-.game-entry-title { font:normal 22px/1.25 YYHeading,"Songti SC",serif; }
+.game-entry-title { font:normal 22px/1.25 YYHeading,YYBody,"Songti SC",serif; }
 .game-description { color:#624d40; font-size:13px; }
 .game-entry-art { display:block; width:100%; height:116px; align-self:center; }
 .game-picture .game-entry-art { width:108px; height:108px; }
@@ -30,7 +30,7 @@
 .game-sheet-mask { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; background:rgba(45,34,27,.52); }
 .game-score-sheet { display:flex; flex-direction:column; gap:12px; width:calc(100% - 24px); max-width:364px; max-height:82vh; padding:16px 16px 14px; border:1px solid #d8c8ab; border-radius:16px; background:#fffdf5; color:#49352d; box-sizing:border-box; overflow:hidden; line-height:1.5; }
 .game-score-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex:none; }
-.game-score-title { display:block; font:400 22px/1.3 YYHeading,"Songti SC",serif; }
+.game-score-title { display:block; font:400 22px/1.3 YYHeading,YYBody,"Songti SC",serif; }
 .game-score-sub { display:block; margin-top:3px; color:#6b5649; font-size:12.5px; font-variant-numeric:tabular-nums; }
 .game-close { display:grid; place-items:center; flex:none; width:40px; height:40px; margin:-6px -8px -6px 0; padding:0; border:0; border-radius:10px; background:transparent; }
 .game-close image { width:20px; height:20px; }

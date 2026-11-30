@@ -19,7 +19,7 @@
 .book-action[disabled] { opacity:.5; }
 .books-status .book-action { margin:14rpx auto; }
 
-.books-page { padding:10px 20px 24px; }
+.books-page { padding:12px 20px 24px; }
 .book-shelf-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; padding-bottom:8px; }
 .book-chip { min-width:0; gap:6px; min-height:46px; padding:5px 7px; border-width:1px; border-radius:11px; box-sizing:border-box; }
 .book-chip-active { border-color:#6f98b0; background:#e3eff5; }
@@ -39,7 +39,8 @@
 
 .book-stage { padding:8px; border:1px solid #dccdb4; border-radius:14px; background:#f7f2e8; }
 .book-stage .book-page-image { border-radius:9px; }
-.book-caption { background:#fdf3cf; }
+.book-caption { display:flex; align-items:center; justify-content:center; min-height:44px; margin:9px 0 0; padding:8px 10px; border:1px solid #dec995; border-radius:12px; background:#fdf3cf; color:#49352d; font-size:16px; text-align:center; box-sizing:border-box; }
+.book-caption-empty { color:#9a8775; }
 .book-dock .book-prev { border-color:#dccdb4; background:#f3ebdb; }
 .book-dock image { width:21px; height:21px; }
 .book-prev image { transform:rotate(180deg); }

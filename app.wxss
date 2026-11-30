@@ -1,7 +1,8 @@
 @import "./styles/paper-fonts.wxss";
 
-.paper-page { min-height:100vh; padding:24rpx 34rpx 52rpx; box-sizing:border-box; background-color:#fffdf5; background-size:360px 360px; color:#49352d; font-family:YYBody,"Songti SC",serif; }
-.paper-title,.paper-card-title { display:block; font-family:YYHeading,"Songti SC",serif; font-weight:normal; }
+.paper-page { min-height:100vh; padding:12px 20px 28px; box-sizing:border-box; background-color:#fffdf5; background-size:360px 360px; color:#49352d; font-family:YYBody,"Songti SC",serif; }
+.nickname-text { font-family:YYBody,YYNickname,system-ui,sans-serif; }
+.paper-title,.paper-card-title { display:block; font-family:YYHeading,YYBody,"Songti SC",serif; font-weight:normal; }
 .paper-title { font-size:28px; line-height:1.4; }
 .paper-card-title { font-size:22px; color:#49352d; }
 .paper-heading { display:flex; align-items:flex-start; justify-content:space-between; min-height:108px; margin-bottom:20px; border-bottom:1px solid #dccdb4; box-sizing:border-box; }
@@ -24,7 +25,7 @@ page {
   width: 100%;
   min-height: 100vh;
   box-sizing: border-box;
-  background: #fff7e8;
+  background: #fffdf5;
   color: #49352d;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
@@ -226,6 +227,21 @@ page{--status-bar-height:25px;--top-window-height:0px;--window-top:0px;--window-
 .game-music-status { flex: 0 0 auto; color: #9a8172; font-size: 17rpx; }
 .game-music-slider { margin: 4rpx -16rpx -3rpx; }
 .game-music-time { margin-top: -5rpx; display: flex; justify-content: space-between; color: #9b8577; font-size: 16rpx; font-variant-numeric: tabular-nums; }
+
+.game-audio-spinner {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  transform-origin: center;
+  animation: game-audio-spin .8s linear infinite;
+}
+
+@keyframes game-audio-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .game-audio-spinner { animation: none; } }
 
 .game-audio-loading-hint {
   margin-top: 16rpx;

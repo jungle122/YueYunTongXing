@@ -21,9 +21,11 @@
     </view>
   </view>
 
-  <view class="extra-community" bindtap="goToCommunity" hover-class="paper-press" aria-role="button">
-    <image class="community-icon" src="/static/ui/paper/home-community.svg" mode="aspectFit" aria-hidden="true"></image>
-    <view class="community-copy"><text class="community-title">互动社区</text><text class="community-desc">打卡排行、成就徽章</text></view>
-    <text class="community-arrow" aria-hidden="true">›</text>
+  <view class="paper-menu extra-community">
+    <view class="paper-menu-row" bindtap="goToCommunity" hover-class="paper-press" aria-role="button">
+      <view class="paper-menu-icon paper-menu-yellow"><image src="/static/ui/paper/profile-feedback.svg" mode="aspectFit" aria-hidden="true" /></view>
+      <view class="record-copy"><text class="paper-menu-label community-entry-title">互动社区</text><text class="record-note">打卡排行、成就徽章</text></view>
+      <text class="paper-menu-arrow" aria-hidden="true">›</text>
+    </view>
   </view>
 </view>

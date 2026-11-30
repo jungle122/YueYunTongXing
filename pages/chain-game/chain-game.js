@@ -315,6 +315,7 @@ Page({
     this.setData({ showHintModal: false, showWrongModal: false, showResultModal: false, showGameOverModal: false });
   },
   noop() {},
+  onStickerError() { this.setData({ stickerFailed: true }); },
   restartGame() {
     if (this.gameAudio) this.gameAudio.playEffect("select");
     this.setData({ showGameOverModal: false });

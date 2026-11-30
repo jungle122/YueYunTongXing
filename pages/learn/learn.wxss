@@ -1,5 +1,5 @@
 .learn-page { padding:16px 20px 24px; }
-.study-entry { display:flex; align-items:center; min-height:136px; gap:12px; margin:0 6px 14px; padding:14px 16px; border:1px solid; border-radius:12.5px; box-sizing:border-box; }
+.study-entry { display:flex; align-items:center; min-height:136px; gap:12px; margin:0 0 14px; padding:14px 16px; border:1px solid; border-radius:12.5px; box-sizing:border-box; }
 .study-audio { border-color:#d9b45b; background:#fdf3cf; }
 .study-reading { border-color:#9fbd92; background:rgba(191,217,179,.667); }
 .study-art { width:96px; height:88px; flex:none; }

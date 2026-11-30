@@ -1,8 +1,10 @@
-.paper-page.home-page { padding:8px 14px 24px; }
+@import "../../styles/paper-records.wxss";
+
+.paper-page.home-page { padding:12px 20px 24px; }
 .material-scene { display:flex; align-items:center; gap:12px; min-height:199px; padding:10px 7px; border-bottom:1px solid #ead8bc; box-sizing:border-box; }
 .material-art { width:45%; height:155px; flex:none; }
 .material-copy { flex:1; min-width:0; }
-.material-heading { margin-top:18px; font:normal 25px/1.46 YYHeading,"Songti SC",serif; }
+.material-heading { margin-top:18px; font:normal 25px/1.46 YYHeading,YYBody,"Songti SC",serif; }
 .material-heading text { display:block; }
 .material-action { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:128px; min-height:46px; padding:0 9px; margin-top:5px; border:1px solid #d8c79e; border-radius:8px; background:#fdf3cf; color:#49352d; box-sizing:border-box; font-size:15.52px; }
 .material-action image { width:19px; height:19px; }
@@ -14,13 +16,9 @@
 .chapter-0,.chapter-2 { border-right:1px solid #e5d9c0; }
 .chapter-0::after,.chapter-1::after { content:""; position:absolute; bottom:0; left:12px; right:12px; border-bottom:1px solid #e5d9c0; }
 .chapter-no { padding-bottom:4px; border-bottom:1px solid #e1d3b9; color:#765f54; font-size:12px; }
-.chapter-name { position:relative; z-index:1; font:normal 21px/1.3 YYHeading,"Songti SC",serif; }
+.chapter-name { position:relative; z-index:1; font:normal 21px/1.3 YYHeading,YYBody,"Songti SC",serif; }
 .chapter-summary { position:relative; z-index:1; color:#765f54; font-size:12px; }
 .chapter-icon { position:absolute; right:9px; bottom:10px; width:36px; height:36px; opacity:.52; }
-.extra-community { display:flex; align-items:center; gap:14px; min-height:69px; margin-top:19px; padding:8px 15px; border:1px solid #dccdb4; border-radius:12px; box-sizing:border-box; background:#f7f2e8; }
-.community-icon { width:36px; height:36px; flex:none; }
-.community-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
-.community-title { font-size:15px; font-weight:bold; }
-.community-desc { color:#765f54; font-size:12px; }
-.community-arrow { color:#9b7654; font-size:24px; }
-@media(max-width:345px) { .material-action { min-width:114px; } .chapter-link { padding-left:10px; padding-right:9px; } .chapter-name { font-size:19px; } .chapter-summary { font-size:11px; } }
+.extra-community { margin:19px 0 0; }
+.community-entry-title { font-family:YYBody,"Songti SC",serif; font-weight:600; }
+@media(max-width:345px) { .paper-page.home-page { padding-left:16px; padding-right:16px; } .material-action { min-width:114px; } .chapter-link { padding-left:10px; padding-right:9px; } .chapter-name { font-size:19px; } .chapter-summary { font-size:11px; } }

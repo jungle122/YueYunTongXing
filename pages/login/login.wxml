@@ -1,12 +1,12 @@
-<view class="paper-page login-page">
-  <view class="login-hero">
+<view class="paper-page login-page {{isRestoring ? 'login-page-restoring' : ''}}">
+  <view wx:if="{{!isRestoring}}" class="login-hero">
     <view class="hero-badge">粤语童谣时光屋</view>
     <text class="hero-title">建立你的学习角色</text>
     <text class="hero-subtitle">微信身份会自动识别学习角色，昵称可以随时修改</text>
   </view>
 
   <view wx:if="{{isRestoring}}" class="identity-loading-card">
-    <view class="identity-loading-icon">☁</view>
+    <image class="identity-loading-cloud" src="/static/ui/paper/login-cloud.svg" mode="aspectFit" aria-hidden="true" />
     <text class="identity-loading-title">正在恢复学习资料</text>
     <text class="identity-loading-copy">无需输入账号或密码</text>
   </view>
@@ -25,7 +25,7 @@
         <text class="input-icon">✏️</text>
         <input
           type="nickname"
-          class="nickname-input"
+          class="nickname-input nickname-text"
           placeholder="输入昵称"
           placeholder-style="color:#b8a99a"
           value="{{nickname}}"
@@ -73,7 +73,7 @@
     </view>
   </view>
 
-  <view class="login-footer">
+  <view wx:if="{{!isRestoring}}" class="login-footer">
     <text class="footer-text">角色资料与当前微信身份关联，无需记住昵称或密码</text>
   </view>
 </view>

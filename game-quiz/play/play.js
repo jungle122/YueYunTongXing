@@ -15,7 +15,7 @@ const CLIP_SECONDS = 15;
 Page({
   data: {
     kind: "", color: "", title: "", index: 0, total: 0, score: 0, correct: 0,
-    resultTitle: "", options: [], answered: false, finished: false, hintOpen: false,
+    resultTitle: "", resultPassed: false, stickerFailed: false, options: [], answered: false, finished: false, hintRevealed: false,
     clipPlaying: false, clipBusy: false, clipError: "", imageError: false,
     word: "", hint: "", song: "", feedback: ""
   },
@@ -51,7 +51,7 @@ Page({
   startRound() {
     if (!this.game) return;
     this.deck = shuffle(this.game.questions).slice(0, this.game.limit || this.game.questions.length);
-    this.setData({ index: 0, total: this.deck.length, score: 0, correct: 0, finished: false });
+    this.setData({ index: 0, total: this.deck.length, score: 0, correct: 0, finished: false, resultPassed: false, stickerFailed: false });
     this.showQuestion();
   },
 
@@ -65,7 +65,7 @@ Page({
     });
     this.rightIndex = typeof question.answer === "number" ? question.answer
       : options.findIndex(option => (option.slug || option.label) === question.answer);
-    this.setData({ options, word: question.word || "", hint: question.hint || "", song: question.song || "", answered: false, hintOpen: false, feedback: "", clipPlaying: false, clipBusy: false, clipError: "", imageError: false });
+    this.setData({ options, word: question.word || "", hint: question.hint || "", song: question.song || "", answered: false, hintRevealed: false, feedback: "", clipPlaying: false, clipBusy: false, clipError: "", imageError: false });
   },
 
   choose(event) {
@@ -80,8 +80,8 @@ Page({
       options: this.data.options.map(option => ({ ...option, result: option.id === this.rightIndex ? "right" : (option.id === picked ? "wrong" : "") })),
       score: this.data.score + (correct ? POINTS : 0),
       correct: this.data.correct + (correct ? 1 : 0),
-      feedback: correct ? "答对了（+10 分）" : "正确答案是「" + correctOption.label + "」",
-      hintOpen: false
+      feedback: correct ? "答对了（+10 分）"
+        : this.data.kind === "translate" ? "" : "正确答案是「" + correctOption.label + "」"
     });
     if (correct) addPoints(this.data.kind, POINTS);
     this.audioEffects.playEffect(correct ? "correct" : "wrong");
@@ -92,7 +92,7 @@ Page({
     if (this.data.index + 1 >= this.deck.length) {
       this.releaseClip();
       const level = this.data.correct === this.data.total ? 2 : Number(this.data.correct >= this.game.threshold);
-      this.setData({ finished: true, resultTitle: this.game.titles[level], clipPlaying: false, clipBusy: false });
+      this.setData({ finished: true, resultPassed: level >= 1, resultTitle: this.game.titles[level], clipPlaying: false, clipBusy: false });
       this.audioEffects.playEffect("complete");
     } else {
       this.setData({ index: this.data.index + 1 });
@@ -100,12 +100,16 @@ Page({
     }
   },
 
-  toggleHint() {
-    this.setData({ hintOpen: !this.data.hintOpen });
+  revealHint() {
+    this.setData({ hintRevealed: true });
   },
 
   markImageError() {
     this.setData({ imageError: true });
+  },
+
+  onStickerError() {
+    this.setData({ stickerFailed: true });
   },
 
   async toggleClip() {

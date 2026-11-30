@@ -17,8 +17,27 @@ Page({
     recordCount: 0,
     dayCount: 0
   },
-  onLoad() { this.loadHistory(); },
-  onShow() { this.loadHistory(); },
+  onLoad() {
+    this.pageVisible = true;
+    this.loadHistory();
+    this.refreshAfterProfileReady();
+  },
+  onShow() {
+    this.pageVisible = true;
+    this.loadHistory();
+    this.refreshAfterProfileReady();
+  },
+  onHide() { this.pageVisible = false; },
+  onUnload() { this.pageVisible = false; },
+  refreshAfterProfileReady() {
+    var app = typeof getApp === "function" ? getApp() : null;
+    var ready = app && app.globalData && app.globalData.profileReady;
+    if (!ready || typeof ready.then !== "function") return;
+    var self = this;
+    ready.then(function() {
+      if (self.pageVisible) self.loadHistory();
+    }).catch(function() {});
+  },
   openRecord: openContent,
   changeFilter(event) {
     this.setData({ filter: event.currentTarget.dataset.id });

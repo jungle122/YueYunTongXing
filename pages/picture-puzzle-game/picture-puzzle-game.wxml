@@ -12,8 +12,9 @@
     <view class="game-track" aria-label="当前关卡"><view style="width:{{(currentRound + 1) * 100 / rounds.length}}%;"></view></view>
     <view class="story-heading">
       <view><text class="story-title">《{{currentGame.bookTitle}}》</text><text class="instruction" aria-live="polite">{{promptText}}</text></view>
-      <button class="settled-music {{musicLoading ? 'settled-music-loading' : ''}}" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicPlaying ? '暂停童谣' : '播放童谣'}}">
-        <image wx:if="{{!musicLoading}}" src="/static/ui/paper/game-music-{{musicPlaying ? 'pause' : 'play'}}.svg" mode="aspectFit" aria-hidden="true"></image>
+      <button class="settled-music" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicLoading ? '正在加载童谣' : (musicPlaying ? '暂停童谣' : '播放童谣')}}">
+        <view wx:if="{{musicLoading}}" class="game-audio-spinner" aria-hidden="true" />
+        <image wx:else src="/static/ui/paper/game-music-{{musicPlaying ? 'pause' : 'play'}}.svg" mode="aspectFit" aria-hidden="true"></image>
       </button>
       <image class="story-mascot" src="/static/ui/paper/alin-games.png" mode="aspectFit" aria-hidden="true"></image>
     </view>
@@ -37,7 +38,7 @@
   </view>
   <view wx:if="{{showGameOver}}" class="settled-mask">
     <view class="settled-result picture-result" role="dialog">
-      <image class="result-art" src="/static/ui/paper/alin-celebrate.webp" mode="aspectFit" aria-hidden="true"></image>
+      <image wx:if="{{!stickerFailed}}" class="result-art" src="/static/ui/paper/alin-celebrate.png" mode="aspectFit" binderror="onStickerError" aria-hidden="true"></image>
       <text class="result-title">绘本拼图完成</text>
       <text class="result-copy">三幅绘本都拼好啦</text>
       <text class="result-score">{{score}} 分</text>

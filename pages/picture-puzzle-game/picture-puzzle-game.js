@@ -351,6 +351,8 @@ Page({
     }
   },
 
+  onStickerError() { this.setData({ stickerFailed: true }); },
+
   onImageError(e) {
     console.error("绘本拼图图片加载失败:", e);
     if (this.data.loadError || this.disposed) return;

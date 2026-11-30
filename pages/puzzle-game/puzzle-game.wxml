@@ -25,8 +25,9 @@
         <text class="song-title">《{{currentPuzzleData.songTitle}}》</text>
         <text class="song-step">{{selectedMode === 'tap' ? '第 ' + (currentPhraseIndex < currentPuzzleData.phrases.length ? currentPhraseIndex + 1 : currentPuzzleData.phrases.length) + ' / ' + currentPuzzleData.phrases.length + ' 句' : '先选一句，再点右边的位置'}}</text>
       </view>
-      <button class="settled-music {{musicLoading ? 'settled-music-loading' : ''}}" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicPlaying ? '暂停童谣' : '播放童谣'}}">
-        <image wx:if="{{!musicLoading}}" src="/static/ui/paper/game-music-{{musicPlaying ? 'pause' : 'play'}}.svg" mode="aspectFit" aria-hidden="true"></image>
+      <button class="settled-music" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicLoading ? '正在加载童谣' : (musicPlaying ? '暂停童谣' : '播放童谣')}}">
+        <view wx:if="{{musicLoading}}" class="game-audio-spinner" aria-hidden="true" />
+        <image wx:else src="/static/ui/paper/game-music-{{musicPlaying ? 'pause' : 'play'}}.svg" mode="aspectFit" aria-hidden="true"></image>
       </button>
       <image class="song-mascot" src="/static/ui/paper/alin-games.png" mode="aspectFit" aria-hidden="true"></image>
     </view>
@@ -70,8 +71,8 @@
 
   <view wx:if="{{showGameOverModal || showResultModal}}" class="settled-mask">
     <view class="settled-result" role="dialog">
-      <image class="result-art" src="/static/ui/paper/alin-celebrate.webp" mode="aspectFit" aria-hidden="true"></image>
-      <text class="result-title">{{showGameOverModal ? '挑战结束' : (selectedMode === 'tap' ? '歌词点完啦' : '顺序正确')}}</text>
+      <image wx:if="{{!stickerFailed}}" class="result-art" src="/static/ui/paper/alin-celebrate.png" mode="aspectFit" binderror="onStickerError" aria-hidden="true"></image>
+      <text class="result-title">{{showGameOverModal ? '挑战完成' : (selectedMode === 'tap' ? '歌词点完啦' : '顺序正确')}}</text>
       <text class="result-copy">{{showGameOverModal ? '已结束 3 关，用时 ' + elapsedTime + ' 秒' : '第 ' + (currentPuzzle + 1) + ' 关完成'}}</text>
       <text class="result-score">{{showGameOverModal ? score + ' 分' : '+100 分'}}</text>
       <button wx:if="{{showGameOverModal}}" class="primary result-action" bindtap="restartGame">再玩一次</button>

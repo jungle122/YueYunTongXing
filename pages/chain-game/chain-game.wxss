@@ -8,7 +8,7 @@
 .round-dot { height:5px; flex:1; border-radius:4px; background:#e8dfce; }
 .round-dot.active { background:#c2a562; }
 .question-heading { display:grid; grid-template-columns:minmax(0,1fr) 44px auto; grid-template-areas:"title play illustration" "progress progress illustration"; align-content:center; align-items:center; gap:4px 10px; min-height:120px; padding:12px 0; box-sizing:border-box; }
-.question-title { grid-area:title; font:400 28px/1.35 YYHeading,"Songti SC",serif; overflow-wrap:anywhere; }
+.question-title { grid-area:title; font:400 28px/1.35 YYBody,"Songti SC",serif; overflow-wrap:anywhere; }
 .question-heading .settled-music { grid-area:play; }
 .chain-progress { grid-area:progress; min-width:0; }
 .chain-slider { height:28px; margin:0 4px; }
@@ -41,13 +41,17 @@
 .chain-hint image { width:19px; height:19px; }
 .game-note { display:block; margin-top:8px; color:#765f54; font-size:12px; text-align:center; }
 .round-complete { padding:26px 0 0; text-align:center; }
-.round-complete-title { display:block; color:#405942; font:400 25px/1.4 YYHeading,"Songti SC",serif; }
+.round-complete-title { display:block; color:#405942; font:400 25px/1.4 YYHeading,YYBody,"Songti SC",serif; }
 .round-complete-copy { display:block; margin:10px 0 18px; color:#765f54; font-size:15px; }
 .chain-result { max-height:85vh; padding:28px 24px; border-radius:18px; }
 .chain-result-sticker { padding-block:20px; }
 .chain-result .result-title { margin:16px 0 8px; line-height:1.4; }
 .chain-result .result-copy { line-height:1.75; }
 .chain-result .result-action { margin-top:24px; }
+.chain-gameover { padding-bottom:12px; }
+.chain-gameover .result-title { margin:6px 0; }
+.chain-gameover .result-score { margin:8px 0 12px; }
+.chain-gameover .result-action { min-height:46px; padding:8px 16px; margin-top:0; font-size:16px; }
 .feedback-sticker { display:block; width:128px; height:128px; margin:auto; border-radius:12px; }
 .feedback-symbol { display:grid; place-items:center; width:52px; height:52px; margin:auto; border-radius:50%; background:#fdf3cf; }
 .feedback-symbol image { width:28px; height:28px; }

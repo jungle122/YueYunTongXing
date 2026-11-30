@@ -59,7 +59,7 @@
 @keyframes filmLoading { 0%, 100% { opacity: 0.38; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-7rpx); } }
 
 
-.video-page { padding:10px 20px 24px; }
+.video-page { padding:12px 20px 24px; }
 .video-toolbar { display:flex; align-items:center; gap:6px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid #dccdb4; }
 .video-filter-scroll { flex:1; min-width:0; white-space:nowrap; margin:0; }
 .video-filters { gap:8px; padding:0; }
@@ -112,5 +112,5 @@
 .video-prev-icon { transform:rotate(180deg); }
 .video-bridges { flex-wrap:wrap; }
 .video-bridge { border-radius:999px; }
+.video-bridge image { width:15px; height:15px; flex:none; }
 .video-related { background:#fdf3cf; border-color:#dec995; color:#49352d; }
-.video-related image { width:14px; height:14px; }

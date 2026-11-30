@@ -459,5 +459,6 @@ Page({
     this.gameTimer = null;
   },
 
-  noop() {}
+  noop() {},
+  onStickerError() { this.setData({ stickerFailed: true }); }
 });

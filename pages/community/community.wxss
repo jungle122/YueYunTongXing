@@ -130,7 +130,7 @@
 }
 
 .achievement-item:last-child {
-  border-bottom: none;
+  border-bottom: 1px solid #dccdb4;
 }
 
 .achievement-unlocked {
@@ -521,52 +521,81 @@
 .preview-text { margin:0; color:#765f54; font-size:14px; }
 .publish-btn { border-radius:10px; flex:none; min-width:74px; }
 .community-feed { margin-top:15px; padding:0; border:0; background:transparent; box-shadow:none; }
+.feed-heading { padding-bottom:0; margin-bottom:10px; border-bottom:0; }
 .messages-list { border:1px solid #dccdb4; border-radius:12px; background:#f7f2e8; overflow:hidden; }
-.message-item { margin:0; border:0; border-radius:0; background:transparent; }
+.message-item { margin:0; padding:14px 14px; border:0; border-radius:0; background:transparent; box-sizing:border-box; }
 .message-item + .message-item { border-top:1px solid #e6dac4; }
-.badge-summary { display:flex; justify-content:space-between; align-items:center; padding:13px; border:1px solid #dec995; border-radius:12px; background:#fbf4e1; color:#765f54; }
+.msg-content { min-width:0; flex:1; }
+.msg-name { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif; font-size:14px; font-weight:500; color:#49352d; line-height:1.35; }
+.achievement-item { position:relative; min-height:198px; padding:22px 10px 14px; border:1px dashed #dccdb4; border-radius:12px; background:#f7f2e8; justify-content:center; box-sizing:border-box; }
+.achievement-unlocked { border-style:solid; }
+.achievement-item.tier-1 { border-color:#dec995; background:#fbf4e1; }
+.achievement-item.tier-2 { border-color:#a7ba94; background:#e7ecd9; }
+.achievement-item.tier-3 { border-color:#d8ad56; background:#fdf2cf; }
+.achievement-item.tier-4 { border-color:#d28773; background:#f7e5dc; }
+.achievement-icon { width:64px; height:64px; margin:0 auto 4px; display:grid; place-items:center; border:1px solid #dccdb4; border-radius:15px; background:#fffdf5; box-shadow:none; box-sizing:border-box; }
+.achievement-unlocked .achievement-icon { box-shadow:none; }
+.achievement-locked .achievement-icon { opacity:.68; }
+.achievement-icon.tier-icon-1,.badge-dialog-art.tier-icon-1 { border-color:#d8b263; background:#fae6b2; }
+.achievement-icon.tier-icon-2,.badge-dialog-art.tier-icon-2 { border-color:#8fa87a; background:#d5e4c6; }
+.achievement-icon.tier-icon-3,.badge-dialog-art.tier-icon-3 { border-color:#c8972b; background:#f8d464; }
+.achievement-icon.tier-icon-4,.badge-dialog-art.tier-icon-4 { border-color:#a94736; background:#f7ca59; box-shadow:0 0 0 3px #f3d7cd; }
+.achievement-icon image { display:block; width:38px; height:38px; }
+.achievement-name { font-family:YYBody,YYNickname,"Songti SC",serif; font-size:15px; font-weight:normal; color:#49352d; line-height:1.35; }
+.achievement-desc { margin-top:1px; color:#765f54; font-size:12px; line-height:1.35; }
+.tier-pips { display:flex; align-items:center; justify-content:center; gap:5px; margin:4px 0 2px; }
+.tier-pip { width:7px; height:7px; border-radius:50%; background:#dfd3be; }
+.tier-1 .tier-pip-on { background:#c5933b; }
+.tier-2 .tier-pip-on { background:#5c7a49; }
+.tier-3 .tier-pip-on { background:#c2831a; }
+.tier-4 .tier-pip-on { background:#a94736; }
+.badge-state { display:inline-block; padding:2px 10px; border-radius:999px; background:#ece1ce; color:#765f54; font-size:11.5px; }
+.tier-1 .badge-state { background:#e7c985; color:#5a3f15; }
+.tier-2 .badge-state { background:#647f51; color:#fffdf5; }
+.tier-3 .badge-state { background:#c58620; color:#fffdf5; }
+.tier-4 .badge-state { background:#a94736; color:#fffdf5; }
+.badge-ratio { position:absolute; top:8px; right:9px; color:#765f54; font-size:11px; font-variant-numeric:tabular-nums; }
+.badge-mask { position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; background:#49352d65; }
+.badge-dialog { position:relative; width:calc(100% - 40px); max-width:356px; max-height:84vh; overflow-y:auto; display:flex; align-items:center; flex-direction:column; gap:10px; padding:26px 18px 18px; border:1px solid #dccdb4; border-radius:16px; background:#f9f2e1; color:#49352d; text-align:center; box-sizing:border-box; }
+.badge-dialog .badge-close { position:absolute; top:12px; right:12px; display:grid; place-items:center; width:30px; height:30px; margin:0; padding:0; border:1px solid #dccdb4; border-radius:50%; background:#fffdf5; }
+.badge-close::after,.badge-dialog-ok::after { border:0; }
+.badge-close image { display:block; width:15px; height:15px; }
+.badge-dialog-art { display:grid; place-items:center; width:76px; height:76px; margin:2px auto 0; border:1px solid #dccdb4; border-radius:18px; background:#fffdf5; box-sizing:border-box; }
+.badge-dialog-art image { display:block; width:44px; height:44px; }
+.badge-dialog-title { display:block; font-family:YYBody,YYNickname,"Songti SC",serif; font-size:21px; line-height:1.3; color:#49352d; }
+.badge-dialog-desc,.badge-dialog-progress-label { color:#765f54; font-size:13.5px; }
+.badge-dialog-progress { width:100%; padding:10px 12px; box-sizing:border-box; border:1px solid #dccdb4; border-radius:12px; background:#fffdf5; }
+.badge-dialog-progress-label { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.badge-dialog-progress-label text:last-child { flex:none; padding:2px 9px; border:1px solid #dec995; border-radius:999px; background:#fdf3cf; color:#6b5224; font-size:12px; font-variant-numeric:tabular-nums; }
+.badge-dialog-track { height:8px; margin-top:8px; overflow:hidden; border-radius:999px; background:#e7dcc6; }
+.badge-dialog-track view { height:100%; border-radius:999px; background:#a94736; }
+.badge-milestones { width:100%; display:flex; flex-direction:column; gap:7px; }
+.milestone-row { display:flex; align-items:center; gap:9px; padding:8px 10px; border:1px solid #e5d8c1; border-radius:10px; background:#fffdf5; text-align:left; box-sizing:border-box; }
+.milestone-done { border-color:#b8cca7; background:#eef4e6; }
+.milestone-next { border-color:#dec07e; background:#fdf6e0; }
+.milestone-star { flex:none; min-width:34px; padding:2px 6px; border-radius:999px; background:#ece1ce; color:#6d5848; font-size:11.5px; text-align:center; box-sizing:border-box; }
+.milestone-done .milestone-star { background:#536943; color:#fffdf5; }
+.milestone-next .milestone-star { background:#d7a03c; color:#fffdf5; }
+.milestone-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.milestone-title { font-family:YYBody,YYNickname,"Songti SC",serif; font-size:14px; color:#49352d; line-height:1.3; }
+.milestone-desc { font-size:11.5px; color:#765f54; line-height:1.3; }
+.milestone-status { flex:none; font-size:11.5px; color:#8f7c6c; font-variant-numeric:tabular-nums; }
+.milestone-done .milestone-status { color:#40583b; }
+.milestone-next .milestone-status { color:#a94736; }
+.badge-dialog-ok { width:100%; margin:2px 0 0; min-height:42px; border-radius:10px; background:#a94736; color:#fffdf5; font-size:16px; }
+.badge-summary { display:block; padding:13px; border:1px solid #dccdb4; border-radius:12px; background:#f7f2e8; color:#765f54; }
+.badge-summary-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:9px; }
 .badge-summary-title { display:block; color:#49352d; font-size:17px; }
+.badge-summary-ratio { flex:none; font-size:14px; color:#6d5848; font-variant-numeric:tabular-nums; }
 .badge-summary .record-note { color:#765f54; font-size:13px; }
 .achievements-card { padding:0; margin-top:12px; border:0; background:transparent; }
-.achievement-item { position:relative; min-height:158px; padding:18px 8px 10px; border:1px solid #dccdb4; border-radius:11px; background:#f7f2e8; }
-.achievement-unlocked { background:#fbf4e1; }
-.achievement-icon { width:53px; height:53px; display:grid; place-items:center; border:1px solid #dccdb4; border-radius:50%; background:#fffdf5; }
-.achievement-icon image { width:34px; height:34px; }
-.achievement-desc,.badge-state { color:#765f54; font-size:12px; }
-.badge-ratio { position:absolute; top:7px; right:7px; color:#765f54; font-size:11px; }
-.badge-mask { position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; background:#49352d65; }
-.badge-dialog { position:relative; width:79%; display:flex; align-items:center; flex-direction:column; gap:9px; padding:19px; border:1px solid #dccdb4; border-radius:15px; background:#fffdf5; color:#49352d; box-sizing:border-box; }
-.badge-close { position:absolute; top:8px; right:8px; margin:0; padding:0 8px; background:transparent; color:#765f54; font-size:23px; }
-.badge-close::after { border:0; }
-.badge-summary { display:block; background:#f7f2e8; border-color:#dccdb4; }
-.badge-summary-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:9px; }
-.achievement-item { min-height:181px; padding:19px 8px 12px; border-style:dashed; justify-content:center; }
-.achievement-unlocked { border-style:solid; border-color:#dca28e; background:#f7e5dc; }
-.badge-study_60.achievement-unlocked,.badge-checkin_7.achievement-unlocked { border-color:#a7ba94; background:#e7ecd9; }
-.badge-study_300.achievement-unlocked,.badge-collect_5.achievement-unlocked { border-color:#a4c2d5; background:#e3eff5; }
-.badge-checkin_3.achievement-unlocked,.badge-checkin_30.achievement-unlocked { border-color:#dec995; background:#fbf4e1; }
-.achievement-icon { border-radius:13px; }
-.badge-state { display:inline-block; padding:2px 9px; border-radius:999px; background:#ece1ce; }
-.achievement-unlocked .badge-state { background:#a94736; color:#fffdf5; }
 
-.checkin-btn,.publish-btn,.feed-refresh { display:flex; align-items:center; justify-content:center; gap:5px; }
-.checkin-btn image,.publish-btn image,.feed-refresh image { flex:none; width:16px; height:16px; }
+.checkin-btn,.publish-btn { display:flex; align-items:center; justify-content:center; gap:5px; }
+.checkin-btn image,.publish-btn image { flex:none; width:16px; height:16px; }
 .checkin-btn[disabled] image,.publish-btn[disabled] image { filter:brightness(.53); }
-.feed-refresh { margin:0; padding:4px 8px; border:1px solid #dccdb4; border-radius:999px; background:#fffdf5; line-height:1.4; }
-.feed-refresh::after,.badge-close::after,.badge-dialog-ok::after { border:0; }
+.feed-refresh { display:inline-flex; align-items:center; justify-content:center; gap:5px; margin:0; padding:5px 11px; border:1px solid #dccdb4; border-radius:999px; background:#fffdf5; color:#765f54; font-size:13px; line-height:1; box-sizing:border-box; }
+.feed-refresh image { display:block; flex:none; width:14px; height:14px; }
+.feed-refresh::after { border:0; }
 .calendar-just-stamped { animation:checkin-stamp .4s ease-out; }
 @keyframes checkin-stamp { 0% { transform:translateY(-9px) rotate(-18deg) scale(1.45); opacity:0; } 68% { transform:rotate(7deg) scale(.9); } 100% { transform:scale(1); opacity:1; } }
 @media (prefers-reduced-motion:reduce) { .calendar-just-stamped { animation-duration:.01s; } }
-.badge-dialog { width:calc(100% - 44px); max-width:350px; gap:10px; background:#f9f2e1; text-align:center; }
-.badge-dialog-header { display:flex; align-items:center; justify-content:space-between; width:100%; }
-.badge-dialog-tag,.badge-dialog-progress-label text:last-child { padding:3px 9px; border:1px solid #dec995; border-radius:999px; background:#fdf3cf; font-size:12px; }
-.badge-dialog-header .badge-close { position:static; display:grid; place-items:center; width:30px; height:30px; margin:0; padding:0; border:1px solid #dccdb4; border-radius:50%; background:#fffdf5; }
-.badge-close image { width:15px; height:15px; }
-.badge-dialog-art { display:flex; align-items:center; justify-content:center; gap:12px; }
-.badge-dialog-art image { width:68px; height:68px; }
-.badge-dialog-desc,.badge-dialog-progress-label { color:#765f54; font-size:14px; }
-.badge-dialog-progress { width:100%; padding:10px 12px; box-sizing:border-box; border:1px solid #dccdb4; border-radius:12px; background:#fffdf5; }
-.badge-dialog-progress-label { display:flex; align-items:center; justify-content:space-between; }
-.badge-dialog-track { height:8px; margin-top:8px; overflow:hidden; border-radius:999px; background:#e7dcc6; }
-.badge-dialog-track view { height:100%; border-radius:999px; background:#a94736; }
-.badge-dialog-ok { width:100%; margin:4px 0 0; min-height:42px; border-radius:10px; background:#a94736; color:#fffdf5; font-size:16px; }

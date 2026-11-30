@@ -1,8 +1,8 @@
 .original-page { padding:16px 20px 24px; }
-.work-entry { display:flex; align-items:center; min-height:132px; gap:13px; margin:0 6px 14px; padding:13px 16px; border:1px solid; border-radius:12.5px; box-sizing:border-box; }
+.work-entry { display:flex; align-items:center; height:136px; gap:13px; margin:0 0 14px; padding:13px 16px; border:1px solid; border-radius:12.5px; box-sizing:border-box; }
 .work-video { border-color:#d89f82; background:rgba(240,191,166,.667); }
 .work-books { border-color:#92b8ce; background:rgba(183,214,231,.667); }
-.work-manual { min-height:134px; border-color:#9fbd92; background:rgba(191,217,179,.667); }
+.work-manual { border-color:#9fbd92; background:rgba(191,217,179,.667); }
 .work-art { width:96px; height:96px; flex:none; border-radius:0; }
 .work-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; color:#624d40; font-size:14px; }
-@media(max-width:345px) { .original-page { padding-left:16px; padding-right:16px; } }
+@media(max-width:345px) { .original-page { padding-left:16px; padding-right:16px; } .work-entry { height:132px; } }

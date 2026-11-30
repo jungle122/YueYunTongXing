@@ -1,27 +1,22 @@
 var userModule = require('../../utils/user.js');
 var communityModule = require('../../utils/community.js');
 var learningSyncModule = require('../../utils/learning-sync.js');
+var achievementsUtil = require('../../utils/achievements.js');
 
 Page({
   data: {
     section: 'growth',
     unlockedCount: 0,
+    unlockedSeriesCount: 0,
+    unlockedTierCount: 0,
+    totalTierCount: 40,
     activeBadge: null,
     checkinStreak: 0,
     checkinAnimated: false,
     totalCheckins: 0,
     todayCheckedIn: false,
     calendarDays: [],
-    achievements: [
-      { id: 'first_learn', name: '初学者', desc: '完成第一次学习', icon: '🌱', unlocked: false },
-      { id: 'checkin_3', name: '三日坚持', desc: '连续打卡3天', icon: '🔥', unlocked: false },
-      { id: 'checkin_7', name: '一周达人', desc: '连续打卡7天', icon: '⭐', unlocked: false },
-      { id: 'checkin_30', name: '月度之星', desc: '连续打卡30天', icon: '🏆', unlocked: false },
-      { id: 'study_60', name: '小时学者', desc: '累计学习60分钟', icon: '📚', unlocked: false },
-      { id: 'study_300', name: '粤语大师', desc: '累计学习300分钟', icon: '👑', unlocked: false },
-      { id: 'first_message', name: '分享达人', desc: '发布第一条成长分享', icon: '💬', unlocked: false },
-      { id: 'collect_5', name: '收藏家', desc: '收藏5个内容', icon: '💎', unlocked: false }
-    ],
+    achievements: [],
     todayStudySeconds: 0,
     todayStudyText: '今天还没有学习记录',
     templateGroups: [],
@@ -212,44 +207,28 @@ Page({
     return days;
   },
 
-  // === 本机成就系统 ===
+  // === 本机成就系统（Steam 风格多星进阶） ===
   loadAchievements: function() {
     if (!userModule.getCurrentUser()) return;
-
-    var checkins = userModule.getUserStorage('checkins', []);
-    var streak = this.calculateStreak(checkins);
-    var totalMinutes = communityModule.getLearningStats().totalMinutes;
-    var postsSent = userModule.getUserStorage('community_posts_sent', 0);
-    var favoriteGroups = ['audio_likes', 'video_favorites', 'text_science_collections', 'picture_book_favorites'];
-    var favCount = favoriteGroups.reduce(function(total, storageKey) {
-      var group = userModule.getUserStorage(storageKey, {});
-      return total + Object.keys(group).filter(function(key) { return !!group[key]; }).length;
-    }, 0);
-
-    var milestones = {
-      first_learn: [totalMinutes > 0 || checkins.length > 0 ? 1 : 0, 1],
-      checkin_3: [streak, 3],
-      checkin_7: [streak, 7],
-      checkin_30: [streak, 30],
-      study_60: [totalMinutes, 60],
-      study_300: [totalMinutes, 300],
-      first_message: [postsSent, 1],
-      collect_5: [favCount, 5]
-    };
-    var achievements = this.data.achievements.map(function(item) {
-      var milestone = milestones[item.id];
-      return Object.assign({}, item, {
-        current: Math.min(milestone[0], milestone[1]),
-        target: milestone[1],
-        unlocked: milestone[0] >= milestone[1]
-      });
+    var summary = achievementsUtil.evaluateAchievements();
+    var activeBadge = this.data.activeBadge;
+    var nextActive = activeBadge
+      ? (summary.items.find(function(item) { return item.id === activeBadge.id; }) || null)
+      : null;
+    this.setData({
+      achievements: summary.items,
+      unlockedCount: summary.unlockedSeriesCount,
+      unlockedSeriesCount: summary.unlockedSeriesCount,
+      unlockedTierCount: summary.unlockedTierCount,
+      totalTierCount: summary.totalTierCount,
+      activeBadge: nextActive
     });
-    this.setData({ achievements: achievements, unlockedCount: achievements.filter(item => item.unlocked).length });
   },
 
   showBadge: function(event) {
-    var badge = this.data.achievements.find(item => item.id === event.currentTarget.dataset.id);
-    if (badge && badge.target) this.setData({ activeBadge: badge });
+    var id = event && event.currentTarget && event.currentTarget.dataset ? event.currentTarget.dataset.id : '';
+    var badge = this.data.achievements.find(function(item) { return item.id === id; });
+    if (badge) this.setData({ activeBadge: badge });
   },
 
   hideBadge: function() { this.setData({ activeBadge: null }); },

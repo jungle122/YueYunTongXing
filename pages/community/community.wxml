@@ -1,7 +1,7 @@
 <view class="paper-page community-page">
   <view class="community-tabs">
     <button class="community-tab {{section === 'growth' ? 'community-selected' : ''}}" bindtap="changeSection" data-section="growth" aria-pressed="{{section === 'growth'}}">成长墙</button>
-    <button class="community-tab {{section === 'badges' ? 'community-selected' : ''}}" bindtap="changeSection" data-section="badges" aria-pressed="{{section === 'badges'}}">成就徽章 <text class="badge-tab-count">{{unlockedCount}}/{{achievements.length}}</text></button>
+    <button class="community-tab {{section === 'badges' ? 'community-selected' : ''}}" bindtap="changeSection" data-section="badges" aria-pressed="{{section === 'badges'}}">成就徽章 <text class="badge-tab-count">{{unlockedTierCount}}/{{totalTierCount}}</text></button>
   </view>
   <block wx:if="{{section === 'growth'}}">
     <view class="checkin-card">
@@ -80,34 +80,52 @@
   </block>
   <block wx:else>
     <view class="badge-summary">
-      <view class="badge-summary-top"><view><text class="badge-summary-title">已点亮 {{unlockedCount}} 枚印章</text><text class="record-note">轻点任意印章牌，查看当前解锁进度</text></view><text>{{unlockedCount}} / {{achievements.length}}</text></view>
-      <progress percent="{{unlockedCount * 100 / achievements.length}}" activeColor="#a94736" backgroundColor="#e7dcc6" stroke-width="7" />
+      <view class="badge-summary-top">
+        <view>
+          <text class="badge-summary-title">已获得 {{unlockedTierCount}} 枚印章</text>
+          <text class="record-note">已点亮 {{unlockedSeriesCount}} / {{achievements.length}} 个系列 · 轻点查看进度</text>
+        </view>
+        <text class="badge-summary-ratio">{{unlockedTierCount}} / {{totalTierCount}}</text>
+      </view>
+      <progress percent="{{totalTierCount ? unlockedTierCount * 100 / totalTierCount : 0}}" activeColor="#a94736" backgroundColor="#e7dcc6" stroke-width="7" />
     </view>
     <view class="achievements-card">
-      <view wx:for="{{achievements}}" wx:key="id" class="achievement-item badge-{{item.id}} {{item.unlocked ? 'achievement-unlocked' : 'achievement-locked'}}" bindtap="showBadge" data-id="{{item.id}}" hover-class="paper-press" aria-role="button">
-        <text class="badge-ratio">{{item.current}}/{{item.target}}</text>
-        <view class="achievement-icon"><image src="/static/ui/paper/badge-{{item.id}}.svg" mode="aspectFit" aria-hidden="true"></image></view>
-        <text class="achievement-name">{{item.name}}</text>
-        <text class="achievement-desc">{{item.desc}}</text>
-        <text class="badge-state">{{item.unlocked ? '已点亮' : '查看进度'}}</text>
+      <view wx:for="{{achievements}}" wx:key="id" class="achievement-item tier-{{item.tier}} {{item.unlocked ? 'achievement-unlocked' : 'achievement-locked'}}" bindtap="showBadge" data-id="{{item.id}}" hover-class="paper-press" aria-role="button">
+        <text class="badge-ratio">{{item.progressLabel}}</text>
+        <view class="achievement-icon tier-icon-{{item.tier}}"><image src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image></view>
+        <text class="achievement-name">{{item.displayName}}</text>
+        <text class="achievement-desc">{{item.cardDesc}}</text>
+        <view class="tier-pips" aria-hidden="true">
+          <view wx:for="{{item.pips}}" wx:for-item="pip" wx:key="level" class="tier-pip {{pip.active ? 'tier-pip-on' : ''}}"></view>
+        </view>
+        <text class="badge-state">{{item.unlocked ? item.tierLabel : '查看进度'}}</text>
       </view>
     </view>
   </block>
   <view wx:if="{{activeBadge}}" class="badge-mask" bindtap="hideBadge">
     <view class="badge-dialog" catchtap="noop">
-      <view class="badge-dialog-header">
-        <text class="badge-dialog-tag">岭南印谱</text>
-        <button class="badge-close" bindtap="hideBadge" aria-label="关闭印章详情"><image src="/static/ui/paper/leaderboard-close.svg" mode="aspectFit" /></button>
+      <button class="badge-close" bindtap="hideBadge" aria-label="关闭印章详情"><image src="/static/ui/paper/leaderboard-close.svg" mode="aspectFit" /></button>
+      <view class="badge-dialog-art tier-icon-{{activeBadge.tier}}">
+        <image src="{{activeBadge.icon}}" mode="aspectFit" aria-hidden="true" />
       </view>
-      <view class="badge-dialog-art">
-        <image src="/static/ui/paper/badge-{{activeBadge.id}}.svg" mode="aspectFit" aria-hidden="true" />
-        <image src="/static/ui/paper/alin-yueqin.png" mode="aspectFit" aria-hidden="true" />
-      </view>
-      <text class="paper-card-title">{{activeBadge.name}}</text>
-      <text class="badge-dialog-desc">{{activeBadge.desc}}</text>
+      <text class="badge-dialog-title">{{activeBadge.displayName}}</text>
+      <text class="badge-dialog-desc">{{activeBadge.seriesName}} · {{activeBadge.tierLabel}}（{{activeBadge.tier}} / {{activeBadge.tierCount}}）</text>
       <view class="badge-dialog-progress">
-        <view class="badge-dialog-progress-label"><text>{{activeBadge.unlocked ? '已点亮' : '解锁进度'}}</text><text>{{activeBadge.current}} / {{activeBadge.target}}</text></view>
-        <view class="badge-dialog-track"><view style="width:{{activeBadge.current * 100 / activeBadge.target}}%;" /></view>
+        <view class="badge-dialog-progress-label">
+          <text>{{activeBadge.isMaxed ? '已全部达成' : '下一目标：' + activeBadge.nextTierTitle}}</text>
+          <text>{{activeBadge.currentValue}} / {{activeBadge.nextTarget}} {{activeBadge.unit}}</text>
+        </view>
+        <view class="badge-dialog-track"><view style="width:{{activeBadge.progressPercent}}%;" /></view>
+      </view>
+      <view class="badge-milestones">
+        <view wx:for="{{activeBadge.milestones}}" wx:key="level" class="milestone-row {{item.reached ? 'milestone-done' : (item.isNext ? 'milestone-next' : '')}}">
+          <text class="milestone-star">{{item.badge}}</text>
+          <view class="milestone-copy">
+            <text class="milestone-title">{{item.title}}</text>
+            <text class="milestone-desc">{{item.desc}}</text>
+          </view>
+          <text class="milestone-status">{{item.reached ? '✓ ' + item.statusText : item.statusText}}</text>
+        </view>
       </view>
       <button class="badge-dialog-ok" bindtap="hideBadge">知道了</button>
     </view>

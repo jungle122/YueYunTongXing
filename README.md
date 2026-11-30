@@ -102,6 +102,22 @@
 5. 部署 `cloudfunctions/` 下的云函数，选择“上传并部署：云端安装依赖”。
 6. 点击编译，再用微信扫码预览。
 
+### 更新内嵌字体
+
+修改固定文案、题库或歌词后，运行字体生成脚本。脚本读取小程序代码和随仓库维护的内容，生成标题、正文和昵称补充字库。
+
+昵称先使用正文文楷字库，再使用昵称补充字库。可在 `scripts/nickname-characters.txt` 增补常用姓氏、姓名用字和粤语字。字库缺少的生僻字和表情仍可用系统字体显示。
+
+安装 Python 的 FontTools 和 Brotli。脚本默认从同级原型仓库的 `design-system/shared-fonts` 读取 `mashanzheng-regular.ttf` 和 `LXGWWenKai-Regular.ttf`。字体放在其他目录时，使用 `--source-dir` 指定目录。
+
+```powershell
+python -m pip install fonttools brotli
+python scripts/build-paper-fonts.py
+python scripts/build-paper-fonts.py --check
+```
+
+发布前运行 `--check`，确保字库与当前文案一致。
+
 ## 联系与反馈
 
 有什么建议，或者使用时遇到了问题，可以在小程序里的“意见反馈”告诉我们，也欢迎在 [Issues](https://github.com/jungle122/YueYunTongXing/issues) 留言。

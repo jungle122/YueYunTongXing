@@ -6,7 +6,7 @@
         <view wx:if="{{userAvatarType === 'emoji'}}" class="profile-avatar">{{userAvatar}}</view>
         <image wx:elif="{{userAvatar}}" src="{{userAvatar}}" class="profile-avatar" mode="aspectFill" binderror="onAvatarError" />
         <view wx:else class="profile-avatar">霖</view>
-        <view class="record-copy"><text class="profile-name">{{userNickname || '用户'}}</text><text class="record-note">今天也和粤语童谣见面吧</text></view>
+        <view class="record-copy"><text class="profile-name nickname-text">{{userNickname || '用户'}}</text><text class="record-note">今天也和粤语童谣见面吧</text></view>
       </view>
       <view class="profile-stats">
         <view class="profile-stat" bindtap="goToLearningStats" aria-role="button"><text class="profile-stat-number">{{stats.learningDays}}</text><text>学习天数</text></view>
@@ -24,58 +24,44 @@
   </view>
   <view class="profile-group">
     <text class="profile-group-title">学习记录</text>
-    <view class="profile-menu">
-      <view class="profile-row" bindtap="goToMyCollection" hover-class="paper-press" aria-role="button">
-        <view class="profile-icon profile-red"><image src="/static/ui/paper/profile-collection.svg" mode="aspectFit"></image></view>
-        <view class="record-copy"><text class="profile-label">我的收藏</text><text class="record-note">童谣、视频和文章</text></view>
-        <text class="profile-count">{{stats.favoriteCount}}</text><text class="profile-arrow" aria-hidden="true">›</text>
+    <view class="paper-menu">
+      <view class="paper-menu-row" bindtap="goToMyCollection" hover-class="paper-press" aria-role="button">
+        <view class="paper-menu-icon profile-red"><image src="/static/ui/paper/profile-collection.svg" mode="aspectFit"></image></view>
+        <view class="record-copy"><text class="paper-menu-label">我的收藏</text><text class="record-note">童谣、视频和文章</text></view>
+        <text class="profile-count">{{stats.favoriteCount}}</text><text class="paper-menu-arrow" aria-hidden="true">›</text>
       </view>
-      <view class="profile-row" bindtap="goToHistory" hover-class="paper-press" aria-role="button">
-        <view class="profile-icon profile-blue"><image src="/static/ui/paper/profile-history.svg" mode="aspectFit"></image></view>
-        <view class="record-copy"><text class="profile-label">历史记录</text><text class="record-note">最近学习过的内容</text></view><text class="profile-arrow" aria-hidden="true">›</text>
+      <view class="paper-menu-row" bindtap="goToHistory" hover-class="paper-press" aria-role="button">
+        <view class="paper-menu-icon profile-blue"><image src="/static/ui/paper/profile-history.svg" mode="aspectFit"></image></view>
+        <view class="record-copy"><text class="paper-menu-label">历史记录</text><text class="record-note">最近学习过的内容</text></view><text class="paper-menu-arrow" aria-hidden="true">›</text>
       </view>
-      <view class="profile-row" bindtap="goToLearningStats" hover-class="paper-press" aria-role="button">
-        <view class="profile-icon profile-green"><image src="/static/ui/paper/profile-stats.svg" mode="aspectFit"></image></view>
-        <view class="record-copy"><text class="profile-label">学习统计</text><text class="record-note">天数与学习趋势</text></view><text class="profile-arrow" aria-hidden="true">›</text>
+      <view class="paper-menu-row" bindtap="goToLearningStats" hover-class="paper-press" aria-role="button">
+        <view class="paper-menu-icon profile-green"><image src="/static/ui/paper/profile-stats.svg" mode="aspectFit"></image></view>
+        <view class="record-copy"><text class="paper-menu-label">学习统计</text><text class="record-note">天数与学习趋势</text></view><text class="paper-menu-arrow" aria-hidden="true">›</text>
       </view>
     </view>
   </view>
   <view class="profile-group">
     <text class="profile-group-title">互动与反馈</text>
-    <view class="profile-menu">
-      <view class="profile-row" bindtap="goToFeedback" hover-class="paper-press" aria-role="button">
-        <view class="profile-icon profile-yellow"><image src="/static/ui/paper/profile-feedback.svg" mode="aspectFit"></image></view>
-        <view class="record-copy"><text class="profile-label">建议反馈</text><text class="record-note">寄一张岭南童谣明信片</text></view><text class="profile-arrow" aria-hidden="true">›</text>
+    <view class="paper-menu">
+      <view class="paper-menu-row" bindtap="goToFeedback" hover-class="paper-press" aria-role="button">
+        <view class="paper-menu-icon paper-menu-yellow"><image src="/static/ui/paper/profile-feedback.svg" mode="aspectFit"></image></view>
+        <view class="record-copy"><text class="paper-menu-label">建议反馈</text><text class="record-note">寄一张岭南童谣明信片</text></view><text class="paper-menu-arrow" aria-hidden="true">›</text>
       </view>
     </view>
   </view>
   <view class="profile-group">
     <text class="profile-group-title">账号与设置</text>
-    <view class="profile-menu">
-      <view class="profile-row" bindtap="goToSettings" hover-class="paper-press" aria-role="button">
-        <view class="profile-icon profile-blue"><image src="/static/ui/paper/profile-settings.svg" mode="aspectFit"></image></view>
-        <view class="record-copy"><text class="profile-label">个性化设置</text><text class="record-note">修改头像与昵称</text></view><text class="profile-arrow" aria-hidden="true">›</text>
+    <view class="paper-menu">
+      <view class="paper-menu-row" bindtap="goToSettings" hover-class="paper-press" aria-role="button">
+        <view class="paper-menu-icon profile-blue"><image src="/static/ui/paper/profile-settings.svg" mode="aspectFit"></image></view>
+        <view class="record-copy"><text class="paper-menu-label">个性化设置</text><text class="record-note">修改头像与昵称</text></view><text class="paper-menu-arrow" aria-hidden="true">›</text>
       </view>
     </view>
-    <view wx:if="{{isLoggedIn}}" class="profile-menu profile-logout">
-      <view class="profile-row" bindtap="requestLogout" hover-class="paper-press" aria-role="button">
-        <view class="profile-icon profile-red"><image src="/static/ui/paper/profile-logout.svg" mode="aspectFit"></image></view>
-        <view class="record-copy"><text class="profile-label">退出登录</text><text class="record-note">退出当前体验账号</text></view><text class="profile-arrow" aria-hidden="true">›</text>
+    <view wx:if="{{isLoggedIn}}" class="paper-menu profile-logout">
+      <view class="paper-menu-row" bindtap="requestLogout" hover-class="paper-press" aria-role="button">
+        <view class="paper-menu-icon profile-red"><image src="/static/ui/paper/profile-logout.svg" mode="aspectFit"></image></view>
+        <view class="record-copy"><text class="paper-menu-label">退出登录</text><text class="record-note">退出当前体验账号</text></view><text class="paper-menu-arrow" aria-hidden="true">›</text>
       </view>
-    </view>
-  </view>
-  <view wx:if="{{accountEditor}}" class="account-mask" bindtap="closeEditor">
-    <view class="account-dialog" catchtap="noop">
-      <view class="account-heading"><text>{{isLoggedIn ? '个性化设置' : '设置昵称与头像'}}</text><button bindtap="closeEditor" aria-label="关闭">×</button></view>
-      <view class="account-avatars">
-        <view wx:for="{{stickerAvatars}}" wx:key="id" class="account-avatar {{index === editorAvatarIndex ? 'account-avatar-active' : ''}}" bindtap="selectEditorAvatar" data-index="{{index}}" aria-role="button" aria-label="{{item.name}}">
-          <image src="{{item.src}}" mode="aspectFill"></image>
-        </view>
-      </view>
-      <text class="account-label">昵称</text>
-      <input type="nickname" class="account-nickname" maxlength="12" value="{{editorNickname}}" bindinput="editNickname" aria-label="昵称" />
-      <text wx:if="{{editorError}}" class="account-error">{{editorError}}</text>
-      <button class="account-save" bindtap="saveEditor" disabled="{{editorSaving}}">{{editorSaving ? '正在保存…' : '保存'}}</button>
     </view>
   </view>
 </view>

@@ -11,29 +11,49 @@
 
   <view class="rhyme-progress">
     <view class="rhyme-clock"><text>{{currentTimeText}}</text><text>{{durationText}}</text></view>
-    <slider class="rhyme-slider" min="0" max="{{duration || 1}}" value="{{currentTime}}" block-size="14" block-color="#a94736" activeColor="#a94736" backgroundColor="#e2ded8" bindchange="handleSliderChange" aria-label="播放进度" />
+    <slider class="rhyme-slider" min="0" max="{{duration || 1}}" value="{{currentTime}}" disabled="{{isRecording || isSavingRecording}}" block-size="14" block-color="#a94736" activeColor="#a94736" backgroundColor="#e2ded8" bindchange="handleSliderChange" aria-label="播放进度" />
   </view>
 
   <view class="rhyme-controls">
-    <button class="rhyme-control" bindtap="cyclePlayMode" aria-label="{{playModeText}}，切换播放模式"><image src="{{playModeIcon}}" mode="aspectFit"></image></button>
-    <button class="rhyme-control" bindtap="playPrevious" aria-label="上一首"><image src="/static/ui/paper/player-skip-back.svg" mode="aspectFit"></image></button>
-    <button class="rhyme-control rhyme-play" bindtap="togglePlay" aria-label="{{playing ? '暂停' : '播放'}}">
+    <button class="rhyme-control" bindtap="cyclePlayMode" disabled="{{isRecording || isSavingRecording}}" aria-label="{{playModeText}}，切换播放模式"><image src="{{playModeIcon}}" mode="aspectFit"></image></button>
+    <button class="rhyme-control" bindtap="playPrevious" disabled="{{isRecording || isSavingRecording}}" aria-label="上一首"><image src="/static/ui/paper/player-skip-back.svg" mode="aspectFit"></image></button>
+    <button class="rhyme-control rhyme-play" bindtap="togglePlay" disabled="{{isRecording || isSavingRecording}}" aria-label="{{playing ? '暂停' : '播放'}}">
       <text wx:if="{{isLoading}}">···</text>
       <image wx:else src="/static/ui/paper/player-{{playing ? 'pause' : 'play'}}.svg" mode="aspectFit"></image>
     </button>
-    <button class="rhyme-control" bindtap="playNext" aria-label="下一首"><image src="/static/ui/paper/player-skip-forward.svg" mode="aspectFit"></image></button>
+    <button class="rhyme-control" bindtap="playNext" disabled="{{isRecording || isSavingRecording}}" aria-label="下一首"><image src="/static/ui/paper/player-skip-forward.svg" mode="aspectFit"></image></button>
     <button class="rhyme-control" bindtap="toggleLike" aria-label="{{isLiked ? '取消收藏' : '收藏歌曲'}}"><image src="/static/ui/paper/player-star{{isLiked ? '-orange' : ''}}.svg" mode="aspectFit"></image></button>
   </view>
 
   <view class="rhyme-tools">
-    <button class="rhyme-tool" bindtap="toggleRecording">
-      <image src="/static/ui/paper/player-{{isRecording ? 'stop' : 'microphone'}}.svg" mode="aspectFit"></image><text>{{isRecording ? '停止录音' : '录音'}}</text>
+    <button class="rhyme-tool {{isRecording ? 'rhyme-tool-active' : ''}}" disabled="{{isSavingRecording}}" bindtap="toggleRecording" aria-label="{{isRecording ? '停止并保存录音' : '开始跟唱录音'}}">
+      <image src="/static/ui/paper/player-{{isRecording ? 'stop' : 'microphone'}}.svg" mode="aspectFit"></image>
+      <text>{{isRecording ? '停止' : '录音'}}</text>
+      <view wx:if="{{isRecording}}" class="rhyme-meter" aria-hidden="true"><view></view><view></view><view></view></view>
+      <text wx:if="{{isRecording && recordTimerText}}" class="rhyme-timer">{{recordTimerText}}</text>
     </button>
-    <button class="rhyme-tool" disabled="{{!hasRecording || isSavingRecording}}" bindtap="playRecording">
-      <image src="/static/ui/paper/player-headphones.svg" mode="aspectFit"></image><text>{{playingRecording ? '暂停回听' : '回听'}}</text>
+    <button class="rhyme-tool {{playingRecording ? 'rhyme-tool-active' : ''}}" disabled="{{!hasRecording || isRecording || isSavingRecording}}" bindtap="playRecording" aria-label="{{playingRecording ? '暂停回听' : '回听录音'}}">
+      <image src="/static/ui/paper/{{playingRecording ? 'player-take-pause' : 'player-headphones'}}.svg" mode="aspectFit"></image>
+      <text>{{playingRecording ? '暂停' : '回听'}}</text>
+      <view wx:if="{{playingRecording}}" class="rhyme-meter" aria-hidden="true"><view></view><view></view><view></view></view>
+      <text wx:if="{{hasRecording && !isRecording && replayTimerText}}" class="rhyme-timer">{{replayTimerText}}</text>
     </button>
   </view>
-  <text wx:if="{{isSavingRecording || showRecordingComplete}}" class="rhyme-notice">{{isSavingRecording ? '正在保存录音…' : '录音已保存，可以回听'}}</text>
+
+  <text wx:if="{{recordNotice}}" class="rhyme-notice">{{recordNotice}}</text>
+
+  <view wx:if="{{takes.length}}" class="rhyme-takes" aria-label="本曲录音">
+    <view wx:for="{{takes}}" wx:key="id" class="rhyme-take-row {{item.id === selectedTakeId ? 'rhyme-take-selected' : ''}}">
+      <button class="rhyme-take-play" data-id="{{item.id}}" disabled="{{isRecording || isSavingRecording}}" bindtap="playTake" aria-label="{{item.id === selectedTakeId && playingRecording ? '暂停' : '回听'}}录音 {{item.number}}">
+        <image src="/static/ui/paper/{{item.id === selectedTakeId && playingRecording ? 'player-take-pause' : 'player-take-play'}}.svg" mode="aspectFit" aria-hidden="true"></image>
+        <text class="rhyme-take-label">录音 {{item.number}}</text>
+        <text class="rhyme-take-time">{{item.durationText}}</text>
+      </button>
+      <button class="rhyme-take-delete" data-id="{{item.id}}" disabled="{{isRecording || isSavingRecording}}" bindtap="deleteTake" aria-label="删除录音 {{item.number}}">
+        <image src="/static/ui/paper/player-trash.svg" mode="aspectFit" aria-hidden="true"></image>
+      </button>
+    </view>
+  </view>
 
   <ai-explainer content-type="song" content-id="{{song.id}}"></ai-explainer>
 

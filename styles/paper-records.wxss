@@ -1,4 +1,4 @@
-.records-page { padding:13px 20px 24px; }
+.records-page { padding:12px 20px 24px; }
 .record-heading { display:flex; justify-content:space-between; align-items:baseline; gap:9px; margin-bottom:12px; color:#765f54; font-size:14px; }
 .record-tabs { display:flex; gap:7px; margin-bottom:14px; overflow-x:auto; }
 .record-tab { flex:none; min-height:37px; padding:0 10px; margin:0; border:1px solid #dccdb4; border-radius:999px; background:#f7f2e8; color:#765f54; font-size:13px; line-height:36px; }
@@ -23,6 +23,17 @@
 .record-empty-card image { width:82px; height:82px; }
 .record-empty-title { color:#49352d; font-size:19px; }
 .record-empty-card .record-note { max-width:260px; }
-.record-empty-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; }
-.record-empty-link { display:grid; place-items:center; min-height:42px; padding:0 12px; margin-top:5px; border:1px solid #dccdb4; border-radius:10px; background:#fffdf5; color:#49352d; font-size:14px; }
+.record-empty-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; width:100%; }
+.record-empty-quad { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:100%; max-width:264px; margin-top:8px; }
+.record-empty-link { display:flex; align-items:center; justify-content:center; min-height:42px; padding:0 12px; margin-top:5px; border:1px solid #dccdb4; border-radius:10px; background:#fffdf5; color:#49352d; font-size:14px; box-sizing:border-box; }
+.record-empty-quad .record-empty-link { margin-top:0; padding:0 14px; width:100%; min-height:40px; border-radius:999px; }
 .record-empty-primary { border-color:#a94736; background:#a94736; color:#fffdf5; }
+
+.paper-menu { border:1px solid #dccdb4; border-radius:12px; background:#f7f2e8; overflow:hidden; }
+.paper-menu-row { display:flex; align-items:center; gap:11px; min-height:61px; padding:7px 12px; box-sizing:border-box; }
+.paper-menu-row + .paper-menu-row { border-top:1px solid #e6dac4; }
+.paper-menu-label { font-size:17px; }
+.paper-menu-arrow { color:#765f54; font-size:22px; }
+.paper-menu-icon { display:grid; place-items:center; flex:none; width:36px; height:36px; border:1px solid #dccdb4; border-radius:10px; }
+.paper-menu-icon image { width:19px; height:19px; }
+.paper-menu-yellow { background:#fdf3cf; border-color:#ded0a3; }

@@ -1,6 +1,6 @@
 .reader-page { display:flex; height:100vh; min-height:0; padding:0; flex-direction:column; }
 .reader-scroll { flex:1; min-height:0; height:0; }
-.reader-content { padding:28rpx 35rpx 38rpx; }
+.reader-content { padding:12px 20px 24px; }
 .article-hero { display:flex; flex-direction:column; gap:15rpx; padding-bottom:28rpx; border-bottom:2rpx solid #dccdb4; }
 .article-section,.article-reading-meta { color:#765f54; font-size:25rpx; }
 .article-subtitle { color:#765f54; font-size:29rpx; }
@@ -13,7 +13,7 @@
 .note-title { font-size:32rpx; font-weight:bold; }
 .note-content { font-size:30rpx; line-height:1.62; }
 .article-ending { display:flex; justify-content:space-between; margin-top:26rpx; padding:22rpx 14rpx; border-top:2rpx solid #dccdb4; color:#765f54; font-size:29rpx; }
-.reading-dock { display:flex; align-items:center; gap:17rpx; padding:15rpx 30rpx calc(15rpx + env(safe-area-inset-bottom)); border-top:2rpx solid #dccdb4; background:#fffdf5; }
+.reading-dock { display:flex; align-items:center; gap:17rpx; padding:15rpx 20px calc(15rpx + env(safe-area-inset-bottom)); border-top:2rpx solid #dccdb4; background:#fffdf5; }
 .reading-progress-copy { flex:1; min-width:0; display:flex; align-items:center; gap:12rpx; font-size:25rpx; }
 .dock-progress { flex:1; height:9rpx; border-radius:8rpx; background:#e5d5bc; overflow:hidden; }
 .dock-progress-fill { height:100%; background:#68805b; }
@@ -23,7 +23,7 @@
 .collect-heart { margin-right:7rpx; font-size:36rpx; }
 .reader-toast { position:fixed; bottom:124rpx; left:50%; transform:translateX(-50%); padding:12rpx 24rpx; border-radius:18rpx; background:#49352d; color:white; font-size:25rpx; white-space:nowrap; }
 
-.reader-content { padding:20px 20px 32px; }
+.reader-content { padding:16px 20px 32px; }
 .article-hero { gap:12px; padding-bottom:20px; border-bottom:1px solid #dccdb4; }
 .article-rubric { display:flex; justify-content:space-between; gap:8px; color:#765f54; font-size:13px; }
 .article-name { display:block; margin-top:8px; color:#49352d; font-size:26px; line-height:1.4; }
@@ -44,3 +44,4 @@
 .dock-progress { height:3px; }
 .collect-button { width:36px; height:42px; display:flex; align-items:center; justify-content:center; padding:0; }
 .collect-button image { width:23px; height:23px; }
+@media(max-width:345px) { .reader-content, .reading-dock { padding-left:16px; padding-right:16px; } }

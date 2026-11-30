@@ -2,19 +2,16 @@
 .game-stat-value { color:#49352d; font-size:16px; font-variant-numeric:tabular-nums; }
 .game-track { width:100%; height:5px; margin-top:7px; border-radius:6px; background:#e9dfcd; overflow:hidden; }
 .game-track view { height:100%; border-radius:6px; background:#758862; }
-.settled-music { display:grid; place-items:center; width:44px; height:44px; padding:0; margin:0; border:1px solid #c2a562; border-radius:50%; background:#fdf3cf; color:#634d25; box-sizing:border-box; }
+.settled-music { display:flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; margin:0; border:1px solid #c2a562; border-radius:50%; background:#fdf3cf; color:#634d25; box-sizing:border-box; }
 .settled-music[disabled] { background:#eee7d9; border-color:#d8c8ab; color:#796953; }
 .settled-music image { width:20px; height:20px; }
 .settled-music::after,.primary::after,.secondary::after,.result-back::after,.character::after,.line-piece::after,.line-slot::after { border:0; }
-.settled-music-loading::after { inset:9px; width:auto; height:auto; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; transform:none; animation:settled-spin .8s linear infinite; }
-@keyframes settled-spin { to { transform:rotate(360deg); } }
 .primary { display:block; min-height:46px; padding:8px 16px; margin:0; border:1px solid #536943; border-radius:12px; background:#536943; color:#fffdf5; font:inherit; line-height:1.5; box-sizing:border-box; }
 .settled-mask { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; background:#35271e66; }
 .settled-result { width:min(324px,calc(100% - 28px)); max-height:88vh; padding:18px 20px 14px; overflow:auto; border:1px solid #d8c8ab; border-radius:16px; background:#fffdf5; color:#49352d; box-sizing:border-box; text-align:center; }
-.result-art { display:block; width:100px; height:100px; margin:auto; }
-.result-title { display:block; margin:5px 0; font:400 28px/1.35 YYHeading,"Songti SC",serif; }
+.result-art { display:block; width:104px; height:104px; margin:auto; }
+.result-title { display:block; margin:5px 0; font:400 28px/1.35 YYHeading,YYBody,"Songti SC",serif; }
 .result-copy { display:block; }
 .result-score { display:block; margin:8px 0 2px; font-size:30px; color:#40583b; }
 .result-action { width:100%; margin-top:14px; }
 .result-back { display:grid; place-items:center; width:100%; min-height:44px; padding:0; margin:0; border:0; background:transparent; color:#49352d; font:inherit; font-size:15px; }
-@media(prefers-reduced-motion:reduce) { .settled-music-loading::after { animation:none; } }

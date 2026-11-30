@@ -1,51 +1,61 @@
 <view wx:if="{{title}}" class="paper-page quiz-page">
-  <view class="quiz-header"><text class="quiz-score">{{score}} 分</text></view>
-  <view wx:if="{{finished}}" class="quiz-result">
-    <image class="quiz-result-art" src="/static/ui/paper/alin-yueqin.png" mode="aspectFit" aria-label="怀抱月琴的阿霖" />
-    <text class="paper-card-title">{{resultTitle}}</text>
-    <view class="quiz-metrics">
-      <view><text class="quiz-metric-value">{{score}}</text><text>本局得分</text></view>
-      <view><text class="quiz-metric-value">{{correct}} / {{total}}</text><text>答对题数</text></view>
-    </view>
-    <view class="quiz-result-actions">
-      <button class="quiz-button quiz-primary" bindtap="startRound">再来一局</button>
-      <navigator class="quiz-button" open-type="switchTab" url="/pages/games/games">返回</navigator>
+  <view class="quiz-stats">
+    <text class="quiz-stat-value">第 {{index + 1}} / {{total}} 题</text>
+    <text>得分 <text class="quiz-stat-value">{{score}}</text></text>
+    <text>答对 <text class="quiz-stat-value">{{correct}}</text> 题</text>
+  </view>
+  <view class="quiz-track" aria-hidden="true">
+    <view class="quiz-track-fill quiz-fill-{{color}}" style="width:{{(index + 1) * 100 / total}}%;"></view>
+  </view>
+  <view class="quiz-stage quiz-{{color}} quiz-{{kind}}">
+    <block wx:if="{{kind === 'guess-song'}}">
+      <button class="clip-button {{clipPlaying || clipBusy ? 'clip-button-active' : ''}}" bindtap="toggleClip" aria-label="{{clipBusy ? '取消加载童谣片段' : (clipPlaying ? '暂停播放' : '播放童谣片段')}}">
+        <view wx:if="{{clipBusy}}" class="game-audio-spinner" aria-hidden="true" />
+        <image wx:else src="/static/ui/paper/player-{{clipPlaying ? 'pause' : 'headphones'}}.svg" mode="aspectFit" aria-hidden="true" />
+      </button>
+      <text wx:if="{{clipError}}" class="quiz-error">{{clipError}}</text>
+      <text wx:else>{{clipPlaying ? '正在播放童谣片段…' : (clipBusy ? '正在加载片段…' : '点击聆听童谣片段')}}</text>
+      <text class="quiz-stage-sub">支持反复重播 · 听清旋律再作答</text>
+      <view class="quiz-wave {{clipPlaying ? 'quiz-wave-playing' : ''}}" aria-hidden="true"><view></view><view></view><view></view><view></view></view>
+    </block>
+    <block wx:else>
+      <text wx:if="{{song}}" class="quiz-song">出自《{{song}}》</text>
+      <text wx:if="{{kind === 'translate'}}" class="quiz-stage-sub">选出对应的普通话意思</text>
+      <text class="quiz-word">{{word}}</text>
+      <text wx:if="{{kind === 'guess-item'}}" class="quiz-stage-sub">找出图中对应的物品或场景</text>
+      <view wx:if="{{kind === 'translate' && hint}}" class="quiz-hint-slot">
+        <text wx:if="{{hintRevealed || answered}}" class="quiz-example">日常例句：{{hint}}</text>
+        <button wx:else class="quiz-button quiz-hint-button" bindtap="revealHint">
+          <image src="/static/ui/paper/game-hint.svg" mode="aspectFit" aria-hidden="true" />
+          <text>提示</text>
+        </button>
+      </view>
+    </block>
+  </view>
+  <text wx:if="{{imageError}}" class="quiz-error">图片加载失败，可重新进入游戏重试。</text>
+  <view class="quiz-options {{kind === 'guess-item' ? 'quiz-images' : ''}}">
+    <button wx:for="{{options}}" wx:key="id" class="quiz-option {{item.result}}" data-index="{{item.id}}" bindtap="choose" disabled="{{answered || imageError}}" aria-label="{{item.picture && !answered ? '图片选项 ' + item.letter : item.letter + ' ' + item.label}}">
+      <view class="quiz-letter"><text>{{item.letter}}</text></view>
+      <image wx:if="{{item.picture}}" src="{{item.picture}}" mode="aspectFit" binderror="markImageError" />
+      <text wx:if="{{!item.picture || answered}}" class="quiz-label">{{item.label}}</text>
+      <text wx:if="{{item.result}}" class="quiz-mark" aria-hidden="true">{{item.result === 'right' ? '✓' : '×'}}</text>
+    </button>
+  </view>
+  <view wx:if="{{answered && !finished}}" class="quiz-answer">
+    <text wx:if="{{feedback}}" class="quiz-feedback">{{feedback}}</text>
+    <button class="quiz-button quiz-primary" bindtap="next">{{index + 1 === total ? '查看成绩' : '下一题'}}</button>
+  </view>
+
+  <view wx:if="{{finished}}" class="settled-mask">
+    <view class="settled-result quiz-settled-result" role="dialog">
+      <image wx:if="{{!stickerFailed}}" class="result-art" src="/static/ui/paper/alin-{{resultPassed ? 'celebrate' : 'encourage'}}.png" mode="aspectFit" binderror="onStickerError" aria-hidden="true" />
+      <text class="result-title">挑战完成</text>
+      <text class="result-copy">{{resultTitle}}</text>
+      <text class="result-score">{{score}} 分</text>
+      <text class="result-sub">答对 {{correct}} / {{total}} 题</text>
+      <button class="primary result-action" bindtap="startRound">再玩一次</button>
+      <navigator class="result-back" open-type="switchTab" url="/pages/games/games">返回游戏乐园</navigator>
     </view>
   </view>
-  <block wx:else>
-    <view class="quiz-progress"><text>第 {{index + 1}} / {{total}} 题</text><text>已答对 {{correct}} 题</text></view>
-    <progress class="quiz-progress-bar" percent="{{(index + 1) * 100 / total}}" activeColor="{{color === 'gold' ? '#a94736' : (color === 'green' ? '#68805b' : '#5f8ba5')}}" backgroundColor="#e7dcc6" stroke-width="4" />
-    <view class="quiz-stage quiz-{{color}} quiz-{{kind}}">
-      <block wx:if="{{kind === 'guess-song'}}">
-        <button class="clip-button {{clipPlaying || clipBusy ? 'clip-button-active' : ''}}" bindtap="toggleClip" aria-label="{{clipPlaying || clipBusy ? '暂停播放' : '播放童谣片段'}}"><image src="/static/ui/paper/player-{{clipPlaying || clipBusy ? 'pause' : 'headphones'}}.svg" mode="aspectFit"></image></button>
-        <text wx:if="{{clipError}}" class="quiz-error">{{clipError}}</text>
-        <text wx:else>{{clipPlaying ? '正在播放童谣片段…' : (clipBusy ? '正在加载片段…' : '点击聆听童谣片段')}}</text>
-        <text class="quiz-stage-sub">支持反复重播 · 听清旋律再作答</text>
-        <view class="quiz-wave {{clipPlaying ? 'quiz-wave-playing' : ''}}" aria-hidden="true"><view></view><view></view><view></view><view></view></view>
-      </block>
-      <block wx:else>
-        <text wx:if="{{song}}" class="quiz-song">出自《{{song}}》</text>
-        <text wx:if="{{kind === 'translate'}}" class="quiz-stage-sub">选出对应的普通话意思</text>
-        <text class="quiz-word">{{word}}</text>
-        <text wx:if="{{kind === 'guess-item'}}" class="quiz-stage-sub">找出图中对应的物品或场景</text>
-        <button wx:if="{{hint && !answered}}" class="quiz-button quiz-hint-button" bindtap="toggleHint" aria-expanded="{{hintOpen}}">{{hintOpen ? '收起日常例句提示' : '查看日常例句提示'}}</button>
-        <text wx:if="{{hintOpen}}" class="quiz-hint">例句：{{hint}}</text>
-      </block>
-    </view>
-    <text wx:if="{{imageError}}" class="quiz-error">图片加载失败，可重新进入游戏重试。</text>
-    <view class="quiz-options {{kind === 'guess-item' ? 'quiz-images' : ''}}">
-      <button wx:for="{{options}}" wx:key="id" class="quiz-option {{item.result}}" data-index="{{item.id}}" bindtap="choose" disabled="{{answered || imageError}}" aria-label="{{item.picture && !answered ? '图片选项 ' + item.letter : item.letter + ' ' + item.label}}">
-        <text class="quiz-letter">{{item.letter}}</text>
-        <image wx:if="{{item.picture}}" src="{{item.picture}}" mode="aspectFit" binderror="markImageError" />
-        <text wx:if="{{!item.picture || answered}}" class="quiz-label">{{item.label}}</text>
-        <text wx:if="{{item.result}}" class="quiz-mark" aria-hidden="true">{{item.result === 'right' ? '✓' : '×'}}</text>
-      </button>
-    </view>
-    <view wx:if="{{answered}}" class="quiz-answer">
-      <text class="quiz-feedback">{{feedback}}</text>
-      <text wx:if="{{kind === 'translate' && hint}}" class="quiz-example">日常例句：{{hint}}</text>
-      <button class="quiz-button quiz-primary" bindtap="next">{{index + 1 === total ? '查看成绩' : '下一题'}}</button>
-    </view>
-  </block>
 </view>
 <view wx:else class="paper-page"><text class="paper-title">未找到游戏</text><navigator open-type="switchTab" url="/pages/games/games">返回游戏乐园</navigator></view>

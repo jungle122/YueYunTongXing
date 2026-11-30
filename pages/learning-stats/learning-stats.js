@@ -1,4 +1,5 @@
 var userModule = require("../../utils/user.js");
+var favoritesUtil = require("../../utils/favorites.js");
 
 function buildWeek(history) {
   const weekday = ["日", "一", "二", "三", "四", "五", "六"];
@@ -38,8 +39,27 @@ Page({
       }
     }
   },
-  onLoad() { this.calculateStats(); },
-  onShow() { this.calculateStats(); },
+  onLoad() {
+    this.pageVisible = true;
+    this.calculateStats();
+    this.refreshAfterProfileReady();
+  },
+  onShow() {
+    this.pageVisible = true;
+    this.calculateStats();
+    this.refreshAfterProfileReady();
+  },
+  onHide() { this.pageVisible = false; },
+  onUnload() { this.pageVisible = false; },
+  refreshAfterProfileReady() {
+    var app = typeof getApp === "function" ? getApp() : null;
+    var ready = app && app.globalData && app.globalData.profileReady;
+    if (!ready || typeof ready.then !== "function") return;
+    var self = this;
+    ready.then(function() {
+      if (self.pageVisible) self.calculateStats();
+    }).catch(function() {});
+  },
   goBack() {
     var pages = getCurrentPages();
     if (pages && pages.length > 1) { wx.navigateBack(); }
@@ -59,11 +79,7 @@ Page({
     });
     var totalLearningDays = Object.keys(learningDaysSet).length;
     var currentStreak = this.calculateStreak(history);
-    var favoriteGroups = ["audio_likes", "video_favorites", "text_science_collections", "picture_book_favorites"];
-    var favoriteCount = favoriteGroups.reduce(function(total, storageKey) {
-      var group = userModule.getUserStorage(storageKey, {});
-      return total + Object.keys(group).filter(function(key) { return !!group[key]; }).length;
-    }, 0);
+    var favoriteCount = favoritesUtil.getValidFavoriteCount();
     var catStats = { audio: { count: 0, totalTime: 0 }, video: { count: 0, totalTime: 0 }, article: { count: 0, totalTime: 0 } };
     history.forEach(function(item) {
       if (Object.prototype.hasOwnProperty.call(catStats, item.type)) {

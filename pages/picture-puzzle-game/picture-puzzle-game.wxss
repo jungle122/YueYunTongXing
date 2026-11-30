@@ -2,7 +2,7 @@
 
 .paper-page.picture-shell { max-width:460px; min-height:100vh; padding:12px 20px 16px; margin:auto; font-size:16px; line-height:1.5; }
 .story-heading { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:7px; padding:9px 0 12px; }
-.story-title { display:block; font:400 25px/1.3 YYHeading,"Songti SC",serif; }
+.story-title { display:block; font:400 25px/1.3 YYBody,"Songti SC",serif; }
 .instruction { display:block; margin-top:4px; color:#6d5848; font-size:14px; overflow-wrap:anywhere; }
 .story-mascot { width:68px; height:68px; }
 .picture-mat { position:relative; width:100%; border-radius:8px; background:#f6edde; overflow:hidden; }

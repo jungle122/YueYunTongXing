@@ -3,7 +3,7 @@
     <button wx:for="{{filters}}" wx:key="id" class="record-tab {{filter === item.id ? 'record-tab-active' : ''}}" bindtap="changeFilter" data-id="{{item.id}}" aria-pressed="{{filter === item.id}}">{{item.label}} {{counts[item.id] || 0}}</button>
   </view>
   <view wx:if="{{!groupedHistory.length}}" class="record-empty-card">
-    <image src="/static/ui/paper/alin-yueqin.png" mode="aspectFit" aria-label="怀抱月琴的阿霖" />
+    <image src="/static/ui/paper/alin-learn.png" mode="aspectFit" aria-label="阿霖" />
     <text class="record-empty-title">{{recordCount ? '这个分类还没有学习足迹' : '还没有学习足迹'}}</text>
     <text class="record-note">听童谣、看视频或阅读文章后，最近的学习内容会按时间记录在这里。</text>
     <navigator class="record-empty-link record-empty-primary" url="/pages/learn/learn" open-type="switchTab">去学习天地</navigator>

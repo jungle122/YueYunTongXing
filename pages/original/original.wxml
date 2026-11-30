@@ -12,7 +12,7 @@
     <view class="work-copy"><text class="paper-card-title">绘本故事</text><text>阅读童谣故事</text></view><image class="paper-entry-arrow" src="/static/ui/paper/arrow-right.svg" mode="aspectFit" aria-hidden="true"></image>
   </view>
   <view class="work-entry work-manual" bindtap="openManual" hover-class="paper-press" aria-role="button">
-    <image class="work-art" src="/static/ui/paper/manual-cover.jpg" mode="aspectFit" aria-hidden="true"></image>
+    <image class="work-art" src="/static/ui/paper/manual-cover.jpg" mode="scaleToFill" aria-hidden="true"></image>
     <view class="work-copy"><text class="paper-card-title">课程手册</text><text>{{manualOpening ? '正在打开手册…' : '课程设计与教学'}}</text></view><image class="paper-entry-arrow" src="/static/ui/paper/arrow-right.svg" mode="aspectFit" aria-hidden="true"></image>
   </view>
 </view>

@@ -45,6 +45,7 @@ Page({
     totalPages: 0,
     currentTitle: '',
     currentSubtitle: '',
+    hasBookSubtitles: false,
     isLastPage: false,
     isFirstPage: true,
     displayBooks: [],
@@ -120,8 +121,13 @@ Page({
 
   normalizeBooks(groups) {
     return groups.map(function(group) {
-      var pages = (group.items || []).map(function(item) {
-        return item.url;
+      var pages = (group.items || []).map(function(item, idx) {
+        var pageNumber = Number(item && item.pageNumber);
+        if (!Number.isInteger(pageNumber) || pageNumber <= 0) {
+          var match = item && item.id ? /(\d+)$/.exec(String(item.id)) : null;
+          pageNumber = match ? Number(match[1]) : (idx + 1);
+        }
+        return item && item.url ? { url: item.url, pageNumber: pageNumber } : null;
       }).filter(Boolean);
 
       return {
@@ -147,22 +153,35 @@ Page({
     return this.data.books[0] || null;
   },
 
-  getCurrentPagePath() {
+  getCurrentPageEntry() {
     var book = this.getCurrentBook();
-    if (!book || !book.pages || this.data.currentPageIndex >= book.pages.length) return '';
-    return typeof book.pages[this.data.currentPageIndex] === 'string'
-      ? book.pages[this.data.currentPageIndex]
-      : '';
+    if (!book || !book.pages || this.data.currentPageIndex >= book.pages.length) return null;
+    var entry = book.pages[this.data.currentPageIndex];
+    if (typeof entry === 'string') return { url: entry, pageNumber: this.data.currentPageIndex + 1 };
+    return entry && entry.url ? entry : null;
+  },
+
+  getCurrentPagePath() {
+    var entry = this.getCurrentPageEntry();
+    return entry ? entry.url : '';
   },
   getCurrentSubtitle() {
     var book = this.getCurrentBook();
     if (!book || !book.subtitles) return '';
-    var subtitle = book.subtitles[this.data.currentPageIndex + 1];
+    var entry = this.getCurrentPageEntry();
+    var pageNumber = entry ? entry.pageNumber : (this.data.currentPageIndex + 1);
+    var subtitle = book.subtitles[pageNumber];
     return subtitle || '';
   },
   refreshCurrentBook() {
     var book = this.getCurrentBook();
     if (!book) return;
+
+    var readMap = user.getUserStorage('picture_books_read', {}) || {};
+    if (!readMap[book.id]) {
+      readMap[book.id] = true;
+      user.setUserStorage('picture_books_read', readMap);
+    }
 
     var currentPageIndex = Math.min(this.data.currentPageIndex, book.pages.length - 1);
     this.setData({ currentPageIndex: currentPageIndex });
@@ -174,6 +193,7 @@ Page({
       totalPages: book.pages.length,
       currentPagePath: this.getCurrentPagePath(),
       currentSubtitle: this.getCurrentSubtitle(),
+      hasBookSubtitles: Boolean(book.subtitles),
       isFirstPage: currentPageIndex === 0,
       isLastPage: currentPageIndex >= book.pages.length - 1
     });

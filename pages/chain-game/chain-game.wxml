@@ -8,7 +8,10 @@
   </view>
   <view class="question-heading">
     <text class="question-title">《{{currentQuestion.title}}》</text>
-    <button class="settled-music {{musicLoading ? 'settled-music-loading' : ''}}" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicPlaying ? '暂停童谣' : '播放童谣'}}"><image wx:if="{{!musicLoading}}" src="/static/ui/paper/game-music-{{musicPlaying ? 'pause' : 'play'}}.svg" mode="aspectFit"></image></button>
+    <button class="settled-music" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicLoading ? '正在加载童谣' : (musicPlaying ? '暂停童谣' : '播放童谣')}}">
+      <view wx:if="{{musicLoading}}" class="game-audio-spinner" aria-hidden="true" />
+      <image wx:else src="/static/ui/paper/game-music-{{musicPlaying ? 'pause' : 'play'}}.svg" mode="aspectFit" aria-hidden="true"></image>
+    </button>
     <view class="chain-progress">
       <slider class="chain-slider" min="0" max="{{musicDuration || 1}}" step="0.1" value="{{musicCurrentTime}}" disabled="{{!musicAvailable || musicDuration <= 0}}" activeColor="#986236" backgroundColor="#e8dfce" block-color="#986236" block-size="14" bindchanging="onMusicProgressChanging" bindchange="onMusicProgressChange" aria-label="童谣播放进度" />
       <view class="chain-music-time"><text>{{musicCurrentTimeText}}</text><text>{{musicDurationText}}</text></view>
@@ -34,21 +37,23 @@
     </view>
   </view>
   <view wx:else class="round-complete">
-    <text class="round-complete-title">{{gameOver ? '挑战结束' : '这一首接完啦'}}</text>
+    <text class="round-complete-title">{{gameOver ? '挑战完成' : '这一首接完啦'}}</text>
     <text class="round-complete-copy">{{gameOver ? '最终得分 ' + score + ' 分，最高连胜 ' + bestStreak : '准备好就继续下一关'}}</text>
-    <button wx:if="{{gameOver}}" class="primary" bindtap="restartGame">再来一局</button>
+    <button wx:if="{{gameOver}}" class="primary" bindtap="restartGame">再玩一次</button>
     <button wx:else class="primary" bindtap="nextRound">{{currentRound + 1 >= selectedGames.length ? '查看成绩' : '下一题'}}</button>
   </view>
   <text class="game-note">答对 +10 分 · 连胜有加分</text>
 
-  <view wx:if="{{showGameOverModal || showResultModal || showWrongModal || showHintModal}}" class="settled-mask" bindtap="closeFeedback">
-    <view class="settled-result chain-result {{showResultModal || showWrongModal ? 'chain-result-sticker' : ''}}" catchtap="noop" role="dialog">
-      <image wx:if="{{showResultModal || showWrongModal}}" class="feedback-sticker" src="/static/ui/paper/alin-{{showWrongModal ? 'encourage' : 'celebrate'}}.webp" mode="aspectFit" aria-hidden="true"></image>
-      <view wx:else class="feedback-symbol"><image src="/static/ui/paper/{{showHintModal ? 'game-hint.svg' : 'games-trophy.svg'}}" mode="aspectFit"></image></view>
-      <text class="result-title">{{showGameOverModal ? '挑战结束' : (showResultModal ? '接对了！' : (showWrongModal ? '差一点点' : '提示来了'))}}</text>
-      <text class="result-copy">{{showGameOverModal ? '最终得分 ' + score + ' 分，最高连胜 ' + bestStreak : (showResultModal ? '这一句答得真好' : (showWrongModal ? '正确的下一句是' : '试试想这几个字开头的句子'))}}</text>
-      <text wx:if="{{!showGameOverModal}}" class="{{showResultModal ? 'result-score' : 'feedback-answer'}}">{{showResultModal ? '+' + currentScore + ' 分' : (showWrongModal ? correctAnswer : hintAnswer + '…')}}</text>
-      <button class="primary result-action" bindtap="handleFeedbackAction">{{showGameOverModal ? '再来一局' : (showResultModal ? '继续接龙' : (showWrongModal ? '我记住了' : '知道了'))}}</button>
+  <view wx:if="{{showGameOverModal || showResultModal || showWrongModal || showHintModal}}" class="settled-mask" bindtap="{{showGameOverModal ? 'noop' : 'closeFeedback'}}">
+    <view class="settled-result {{showGameOverModal ? 'chain-gameover' : 'chain-result'}} {{showResultModal || showWrongModal ? 'chain-result-sticker' : ''}}" catchtap="noop" role="dialog">
+      <image wx:if="{{(showGameOverModal || showResultModal || showWrongModal) && !stickerFailed}}" class="{{showGameOverModal ? 'result-art' : 'feedback-sticker'}}" src="/static/ui/paper/alin-{{showWrongModal || (showGameOverModal && score <= 0) ? 'encourage' : 'celebrate'}}.png" mode="aspectFit" binderror="onStickerError" aria-hidden="true"></image>
+      <view wx:elif="{{showHintModal}}" class="feedback-symbol"><image src="/static/ui/paper/game-hint.svg" mode="aspectFit"></image></view>
+      <text class="result-title">{{showGameOverModal ? '挑战完成' : (showResultModal ? '接对了！' : (showWrongModal ? '差一点点' : '提示来了'))}}</text>
+      <text class="result-copy">{{showGameOverModal ? '最高连胜 ' + bestStreak + ' 次' : (showResultModal ? '这一句答得真好' : (showWrongModal ? '正确的下一句是' : '试试想这几个字开头的句子'))}}</text>
+      <text wx:if="{{showGameOverModal || showResultModal}}" class="result-score">{{showGameOverModal ? score + ' 分' : '+' + currentScore + ' 分'}}</text>
+      <text wx:else class="feedback-answer">{{showWrongModal ? correctAnswer : hintAnswer + '…'}}</text>
+      <button class="primary result-action" bindtap="handleFeedbackAction">{{showGameOverModal ? '再玩一次' : (showResultModal ? '继续接龙' : (showWrongModal ? '我记住了' : '知道了'))}}</button>
+      <navigator wx:if="{{showGameOverModal}}" class="result-back" open-type="switchTab" url="/pages/games/games">返回游戏乐园</navigator>
     </view>
   </view>
 </view>

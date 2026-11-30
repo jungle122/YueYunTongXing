@@ -22,19 +22,37 @@ Page({
 
   initializeProfile: async function() {
     try {
-      var profileReady = getApp().globalData.profileReady;
+      var app = getApp();
+      var profileReady = app.globalData.profileReady;
       if (profileReady && typeof profileReady.then === 'function') await profileReady;
       var user = userModule.getCurrentUser();
+      if (!user || !user.cloudProfile) {
+        var restored = await cloudUserModule.restoreProfile();
+        if (restored && restored.cloudProfile) {
+          wx.removeStorageSync('profileSignedOut');
+          await learningSyncModule.restore().catch(function(err) {
+            console.error('恢复学习数据失败:', err);
+          });
+          app.globalData.profileError = '';
+          user = restored;
+        }
+      }
       if (user && user.cloudProfile) {
+        wx.removeStorageSync('profileSignedOut');
         wx.showToast({ title: '已恢复微信资料', icon: 'success' });
         setTimeout(function() {
-          wx.switchTab({ url: '/pages/home/home' });
+          var pages = getCurrentPages();
+          if (pages && pages.length > 1) {
+            wx.navigateBack();
+          } else {
+            wx.switchTab({ url: '/pages/home/home' });
+          }
         }, 500);
         return;
       }
       this.setData({
         isRestoring: false,
-        identityError: getApp().globalData.profileError || ''
+        identityError: app.globalData.profileError || ''
       });
     } catch (error) {
       this.setData({
@@ -115,7 +133,12 @@ Page({
         duration: 1500
       });
       setTimeout(function() {
-        wx.switchTab({ url: '/pages/home/home' });
+        var pages = getCurrentPages();
+        if (pages && pages.length > 1) {
+          wx.navigateBack();
+        } else {
+          wx.switchTab({ url: '/pages/home/home' });
+        }
       }, 1500);
     } catch (error) {
       var message = error && error.message ? error.message : '资料保存失败，请稍后再试';

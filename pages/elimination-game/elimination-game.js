@@ -231,5 +231,6 @@ Page({
     clearTimeout(this.hintTimer);
     this.hintTimer = null;
   },
-  noop() {}
+  noop() {},
+  onStickerError() { this.setData({ stickerFailed: true }); }
 });

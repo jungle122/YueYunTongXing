@@ -3,6 +3,11 @@ var userModule = require("../../utils/user.js");
 var learningSyncModule = require("../../utils/learning-sync.js");
 
 var PLAY_MODE_STORAGE_KEY = "audio_play_mode";
+var RECORDINGS_STORAGE_KEY = "audio_recordings_v2";
+var LEGACY_RECORDINGS_KEY = "parent_child_recordings";
+var MAX_TAKES = 5;
+var MAX_RECORD_SECONDS = 60;
+
 var PLAY_MODES = [
   {
     value: "sequence",
@@ -28,6 +33,20 @@ function getPlayMode(mode) {
   return PLAY_MODES.find(function(item) { return item.value === mode; }) || PLAY_MODES[0];
 }
 
+function formatShortClock(seconds) {
+  var total = Math.max(0, Math.floor(Number(seconds) || 0));
+  var minutes = Math.floor(total / 60);
+  var remainSeconds = total % 60;
+  return minutes + ":" + (remainSeconds < 10 ? "0" : "") + remainSeconds;
+}
+
+function removeLocalFile(filePath) {
+  if (!filePath || !wx.getFileSystemManager) return;
+  try {
+    wx.getFileSystemManager().unlink({ filePath: filePath, fail: function() {} });
+  } catch (e) {}
+}
+
 Page({
   data: {
     song: null,
@@ -47,8 +66,12 @@ Page({
     tipsOpen: false,
     recorder: null,
     isRecording: false,
-    showRecordingModal: false,
-    showRecordingComplete: false,
+    recordSeconds: 0,
+    recordTimerText: "",
+    takes: [],
+    selectedTakeId: "",
+    replayTimerText: "",
+    recordNotice: "",
     recordingAudio: null,
     playingRecording: false,
     hasRecording: false,
@@ -103,6 +126,8 @@ Page({
     var visibleProgress = playbackOptions.restoreProgress === false ? 0 : progress;
     var catalog = audioCatalog.getSongs();
     var position = catalog.findIndex(item => item.id === song.id) + 1;
+    var takes = this.loadTakesForSong(song.id);
+    var selectedTakeId = takes.length ? takes[0].id : "";
 
     this.setData({
       song: song,
@@ -116,7 +141,11 @@ Page({
       lyricLines: song.lyrics.map((text, id) => ({ text, id })),
       folio: String(position).padStart(2, "0") + " / " + String(catalog.length).padStart(2, "0"),
       tipsOpen: false,
-      hasRecording: !!this.getRecordingPath(song.id)
+      takes: takes,
+      selectedTakeId: selectedTakeId,
+      hasRecording: takes.length > 0,
+      replayTimerText: takes.length && takes[0].seconds ? formatShortClock(takes[0].seconds) : "",
+      recordNotice: ""
     });
     this.currentSongId = song.id;
     this.initAudio(song, playbackOptions);
@@ -139,6 +168,7 @@ Page({
   },
 
   onUnload() {
+    this.clearRecordTimer();
     this.disposeAudio();
     this.disposeRecordingAudio();
     if (this.data.recorder && this.data.isRecording) {
@@ -240,7 +270,7 @@ Page({
 
   togglePlay() {
     var audio = this.data.audio;
-    if (!audio) return;
+    if (!audio || this.data.isSavingRecording) return;
     if (this.data.isRecording) {
       wx.showToast({ title: "请先结束当前录音", icon: "none" });
       return;
@@ -259,10 +289,12 @@ Page({
   },
 
   playPrevious() {
+    if (this.data.isRecording || this.data.isSavingRecording) return;
     this.openAdjacentSong(-1, true);
   },
 
   playNext() {
+    if (this.data.isRecording || this.data.isSavingRecording) return;
     if (this.data.playMode === "random") {
       this.openRandomSong(true);
       return;
@@ -342,6 +374,7 @@ Page({
   },
 
   switchSong(songId, autoPlay, restoreProgress) {
+    this.clearRecordTimer();
     this.disposeAudio();
     this.disposeRecordingAudio();
     this.currentSongId = songId;
@@ -352,6 +385,7 @@ Page({
   },
 
   handleSliderChange(event) {
+    if (this.data.isRecording || this.data.isSavingRecording) return;
     this.seekTo(Number(event.detail.value) || 0);
   },
 
@@ -384,72 +418,145 @@ Page({
     var self = this;
     var recorder = wx.getRecorderManager();
     recorder.onStop(function(result) {
+      self.clearRecordTimer();
       var filePath = result && result.tempFilePath;
-      self.setData({ isRecording: false, showRecordingModal: false });
+      var durationSec = result && result.duration
+        ? Math.max(1, Math.round(result.duration / 1000))
+        : Math.max(1, self.data.recordSeconds || 1);
+      self.setData({ isRecording: false, recordTimerText: "" });
       if (!filePath || !self.data.song) return;
-      self.setData({ isSavingRecording: true });
-      self.saveRecording(self.data.song.id, filePath);
+      self.setData({ isSavingRecording: true, recordNotice: "正在保存录音…" });
+      self.saveRecording(self.data.song.id, filePath, durationSec);
     });
     recorder.onError(function(error) {
       console.error("录音失败:", error);
-      self.setData({ isRecording: false, showRecordingModal: false, isSavingRecording: false });
-      wx.showToast({ title: "录音失败，请稍后重试", icon: "none" });
+      self.clearRecordTimer();
+      self.setData({
+        isRecording: false,
+        recordTimerText: "",
+        isSavingRecording: false,
+        recordNotice: "无法录音，请允许小程序使用麦克风后重试"
+      });
     });
     this.setData({ recorder: recorder });
   },
 
+  clearRecordTimer() {
+    if (this.recordTimer) {
+      clearInterval(this.recordTimer);
+      this.recordTimer = null;
+    }
+  },
+
+  startRecordTimer() {
+    var self = this;
+    this.clearRecordTimer();
+    this.recordStartedAt = Date.now();
+    this.setData({ recordSeconds: 0, recordTimerText: "0:00" });
+    this.recordTimer = setInterval(function() {
+      var elapsed = Math.min(MAX_RECORD_SECONDS, Math.floor((Date.now() - self.recordStartedAt) / 1000));
+      self.setData({ recordSeconds: elapsed, recordTimerText: formatShortClock(elapsed) });
+      if (elapsed >= MAX_RECORD_SECONDS) {
+        self.stopRecording();
+      }
+    }, 1000);
+  },
+
   toggleRecording() {
-    if (!this.data.recorder) return;
+    if (!this.data.recorder || this.data.isSavingRecording || !this.data.song) return;
     if (this.data.isRecording) {
       this.stopRecording();
       return;
     }
+    if (this.data.takes.length >= MAX_TAKES) {
+      this.setData({ recordNotice: "最多保存 5 条录音" });
+      wx.showToast({ title: "最多保存 5 条录音", icon: "none" });
+      return;
+    }
     if (this.data.audio && this.data.playing) this.data.audio.pause();
     if (this.data.recordingAudio && this.data.playingRecording) this.data.recordingAudio.pause();
-    this.setData({ isRecording: true, showRecordingModal: true });
+    this.setData({ isRecording: true, recordNotice: "" });
+    this.startRecordTimer();
     try {
       var systemInfo = wx.getSystemInfoSync();
       var isIOS = (systemInfo.platform || "").toLowerCase() === "ios";
       this.data.recorder.start({
-        duration: 60000,
+        duration: MAX_RECORD_SECONDS * 1000,
         sampleRate: isIOS ? 44100 : 16000,
         numberOfChannels: 1,
         encodeBitRate: isIOS ? 128000 : 96000,
         format: isIOS ? "aac" : "mp3"
       });
     } catch (e) {
-      this.data.recorder.start({ duration: 60000, sampleRate: 16000, numberOfChannels: 1, encodeBitRate: 96000, format: "mp3" });
+      this.data.recorder.start({
+        duration: MAX_RECORD_SECONDS * 1000,
+        sampleRate: 16000,
+        numberOfChannels: 1,
+        encodeBitRate: 96000,
+        format: "mp3"
+      });
     }
   },
 
   stopRecording() {
     if (!this.data.recorder || !this.data.isRecording) return;
-    try { this.data.recorder.stop(); } catch (e) {
-      this.setData({ isRecording: false, showRecordingModal: false });
+    this.clearRecordTimer();
+    try {
+      this.data.recorder.stop();
+    } catch (e) {
+      this.setData({ isRecording: false, recordTimerText: "" });
     }
   },
 
   noop() {},
 
+  getSelectedTake() {
+    var takes = this.data.takes || [];
+    if (!takes.length) return null;
+    var selectedId = this.data.selectedTakeId;
+    for (var i = 0; i < takes.length; i++) {
+      if (takes[i].id === selectedId) return takes[i];
+    }
+    return takes[0];
+  },
+
   playRecording() {
-    if (!this.data.song || this.data.isRecording) {
-      if (this.data.isRecording) wx.showToast({ title: "请先结束当前录音", icon: "none" });
-      return;
-    }
-    if (this.data.recordingAudio && this.data.playingRecording) {
-      this.data.recordingAudio.pause();
-      return;
-    }
-    var recordingPath = this.getRecordingPath(this.data.song.id);
-    if (!recordingPath) {
+    var take = this.getSelectedTake();
+    if (!take) {
       wx.showToast({ title: "还没有录音，先唱一遍吧", icon: "none" });
       return;
     }
-    if (this.data.audio && this.data.playing) this.data.audio.pause();
-    this.playRecordingFile(recordingPath);
+    this.toggleTakePlayback(take);
   },
 
-  playRecordingFile(filePath) {
+  playTake(event) {
+    var takeId = event && event.currentTarget && event.currentTarget.dataset ? event.currentTarget.dataset.id : "";
+    var take = (this.data.takes || []).find(function(item) { return item.id === takeId; });
+    if (take) this.toggleTakePlayback(take);
+  },
+
+  toggleTakePlayback(take) {
+    if (!this.data.song || this.data.isRecording || this.data.isSavingRecording) {
+      if (this.data.isRecording) wx.showToast({ title: "请先结束当前录音", icon: "none" });
+      return;
+    }
+    if (this.data.selectedTakeId === take.id && this.data.recordingAudio && this.data.playingRecording) {
+      this.data.recordingAudio.pause();
+      return;
+    }
+    if (this.data.audio && this.data.playing) this.data.audio.pause();
+    if (this.data.recordingAudio && this.data.playingRecording) {
+      try { this.data.recordingAudio.stop(); } catch (e) {}
+    }
+    this.setData({
+      selectedTakeId: take.id,
+      replayTimerText: take.seconds ? formatShortClock(take.seconds) : "",
+      recordNotice: ""
+    });
+    this.playRecordingFile(take);
+  },
+
+  playRecordingFile(take) {
     var self = this;
     if (!this.data.recordingAudio) {
       var recordingAudio = wx.createInnerAudioContext();
@@ -458,50 +565,169 @@ Page({
       recordingAudio.onPlay(function() { self.setData({ playingRecording: true }); });
       recordingAudio.onPause(function() { self.setData({ playingRecording: false }); });
       recordingAudio.onStop(function() { self.setData({ playingRecording: false }); });
-      recordingAudio.onEnded(function() { self.setData({ playingRecording: false }); });
+      recordingAudio.onEnded(function() {
+        var current = self.getSelectedTake();
+        self.setData({
+          playingRecording: false,
+          replayTimerText: current && current.seconds ? formatShortClock(current.seconds) : ""
+        });
+      });
+      recordingAudio.onTimeUpdate(function() {
+        if (!self.data.playingRecording) return;
+        var current = self.getSelectedTake();
+        if (!current || !current.seconds) return;
+        var remain = Math.max(0, current.seconds - Math.floor(Number(recordingAudio.currentTime) || 0));
+        self.setData({ replayTimerText: formatShortClock(remain) });
+      });
       recordingAudio.onError(function(error) {
         console.error("回听录音失败:", error);
-        self.setData({ playingRecording: false });
+        self.setData({ playingRecording: false, recordNotice: "回听失败，请重试" });
         wx.showToast({ title: "录音暂时无法播放", icon: "none" });
       });
       this.setData({ recordingAudio: recordingAudio });
     }
-    this.data.recordingAudio.src = filePath;
-    try { this.data.recordingAudio.play(); } catch (e) {
+    this.data.recordingAudio.src = take.path;
+    try {
+      this.data.recordingAudio.play();
+    } catch (e) {
+      this.setData({ playingRecording: false, recordNotice: "回听失败，请重试" });
       wx.showToast({ title: "录音暂时无法播放", icon: "none" });
     }
   },
 
-  saveRecording(songId, filePath) {
-    var self = this;
-    wx.saveFile({
-      tempFilePath: filePath,
-      success: function(result) {
-        var savedPath = result.savedFilePath || filePath;
-        var recordings = wx.getStorageSync("parent_child_recordings") || {};
-        recordings[songId] = savedPath;
-        wx.setStorageSync("parent_child_recordings", recordings);
-        self.setData({
-          hasRecording: true,
-          isSavingRecording: false,
-          showRecordingComplete: true
-        });
-        setTimeout(function() { self.setData({ showRecordingComplete: false }); }, 2000);
-      },
-      fail: function(error) {
-        console.error("保存录音失败:", error);
-        self.setData({ isSavingRecording: false });
-        wx.showToast({ title: "录音保存失败", icon: "none" });
-      }
+  deleteTake(event) {
+    if (this.data.isRecording || this.data.isSavingRecording || !this.data.song) return;
+    var takeId = event && event.currentTarget && event.currentTarget.dataset ? event.currentTarget.dataset.id : "";
+    var currentList = this.data.takes || [];
+    var target = currentList.find(function(item) { return item.id === takeId; });
+    if (!target) return;
+
+    if (this.data.selectedTakeId === takeId && this.data.recordingAudio) {
+      try { this.data.recordingAudio.stop(); } catch (e) {}
+    }
+    removeLocalFile(target.path);
+
+    var nextList = currentList.filter(function(item) { return item.id !== takeId; });
+    this.persistTakesForSong(this.data.song.id, nextList);
+    var nextSelected = this.data.selectedTakeId === takeId
+      ? (nextList.length ? nextList[0].id : "")
+      : this.data.selectedTakeId;
+    var activeTake = nextList.find(function(item) { return item.id === nextSelected; }) || nextList[0] || null;
+    this.setData({
+      takes: nextList,
+      selectedTakeId: activeTake ? activeTake.id : "",
+      hasRecording: nextList.length > 0,
+      playingRecording: this.data.selectedTakeId === takeId ? false : this.data.playingRecording,
+      replayTimerText: activeTake && activeTake.seconds ? formatShortClock(activeTake.seconds) : "",
+      recordNotice: ""
     });
   },
 
-  getRecordingPath(songId) {
+  saveRecording(songId, filePath, durationSec) {
+    var self = this;
+    var existing = this.loadTakesForSong(songId);
+    if (existing.length >= MAX_TAKES) {
+      this.setData({ isSavingRecording: false, recordNotice: "最多保存 5 条录音" });
+      return;
+    }
+
+    var onSaved = function(savedPath) {
+      var list = self.loadTakesForSong(songId);
+      if (list.length >= MAX_TAKES) {
+        removeLocalFile(savedPath);
+        self.setData({ isSavingRecording: false, recordNotice: "最多保存 5 条录音" });
+        return;
+      }
+      var maxNumber = list.reduce(function(max, item) { return Math.max(max, Number(item.number) || 0); }, 0);
+      var take = {
+        id: "take_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        number: maxNumber + 1,
+        path: savedPath,
+        seconds: Math.max(1, durationSec || 1),
+        durationText: formatShortClock(Math.max(1, durationSec || 1)),
+        created: Date.now()
+      };
+      var nextList = [take].concat(list).slice(0, MAX_TAKES);
+      self.persistTakesForSong(songId, nextList);
+      self.setData({
+        takes: nextList,
+        selectedTakeId: take.id,
+        hasRecording: true,
+        isSavingRecording: false,
+        replayTimerText: take.durationText,
+        recordNotice: nextList.length >= MAX_TAKES ? "最多保存 5 条录音" : ""
+      });
+    };
+
+    var onFail = function(error) {
+      console.error("保存录音失败:", error);
+      self.setData({ isSavingRecording: false, recordNotice: "保存失败，请检查存储空间或录音数量" });
+      wx.showToast({ title: "录音保存失败", icon: "none" });
+    };
+
+    if (wx.getFileSystemManager) {
+      wx.getFileSystemManager().saveFile({
+        tempFilePath: filePath,
+        success: function(result) { onSaved(result.savedFilePath || filePath); },
+        fail: onFail
+      });
+    } else {
+      wx.saveFile({
+        tempFilePath: filePath,
+        success: function(result) { onSaved(result.savedFilePath || filePath); },
+        fail: onFail
+      });
+    }
+  },
+
+  loadAllTakesMap() {
+    var map = userModule.getUserStorage(RECORDINGS_STORAGE_KEY, null);
+    if (!map || typeof map !== "object") map = {};
+    return map;
+  },
+
+  loadTakesForSong(songId) {
     try {
-      var recordings = wx.getStorageSync("parent_child_recordings") || {};
-      return recordings[songId] || "";
+      var map = this.loadAllTakesMap();
+      var list = Array.isArray(map[songId]) ? map[songId] : [];
+      if (!list.length) {
+        var legacy = wx.getStorageSync(LEGACY_RECORDINGS_KEY) || {};
+        if (legacy && typeof legacy[songId] === "string" && legacy[songId]) {
+          list = [{
+            id: "legacy_" + songId,
+            number: 1,
+            path: legacy[songId],
+            seconds: 0,
+            durationText: "--:--",
+            created: Date.now()
+          }];
+          map[songId] = list;
+          userModule.setUserStorage(RECORDINGS_STORAGE_KEY, map);
+        }
+      }
+      return list.slice(0, MAX_TAKES).map(function(item, idx) {
+        var sec = Math.max(0, Number(item.seconds) || 0);
+        return {
+          id: item.id || ("take_" + idx),
+          number: Number(item.number) || (list.length - idx),
+          path: item.path || "",
+          seconds: sec,
+          durationText: sec ? formatShortClock(sec) : "--:--",
+          created: Number(item.created) || 0
+        };
+      }).filter(function(item) { return !!item.path; });
     } catch (e) {
-      return "";
+      return [];
+    }
+  },
+
+  persistTakesForSong(songId, list) {
+    try {
+      var map = this.loadAllTakesMap();
+      map[songId] = (list || []).slice(0, MAX_TAKES);
+      userModule.setUserStorage(RECORDINGS_STORAGE_KEY, map);
+    } catch (e) {
+      console.error("写入录音记录失败:", e);
     }
   },
 

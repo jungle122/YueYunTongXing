@@ -7,7 +7,10 @@
   <view class="game-track match-track {{isPreviewing ? 'track-preview' : (timeLeft <= 10 ? 'track-ending' : '')}}" aria-label="剩余时间"><view style="width:{{isPreviewing ? previewCountdown * 10 : timeProgress}}%;"></view></view>
   <view class="match-prompt">
     <text class="board-message message-{{messageClass}}" aria-live="polite">{{messageText}}</text>
-    <button class="settled-music {{musicLoading ? 'settled-music-loading' : ''}}" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicPlaying ? '暂停童谣' : '播放童谣'}}"><image wx:if="{{!musicLoading}}" src="/static/ui/paper/game-music-{{musicPlaying ? 'pause' : 'play'}}.svg" mode="aspectFit"></image></button>
+    <button class="settled-music" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicLoading ? '正在加载童谣' : (musicPlaying ? '暂停童谣' : '播放童谣')}}">
+      <view wx:if="{{musicLoading}}" class="game-audio-spinner" aria-hidden="true" />
+      <image wx:else src="/static/ui/paper/game-music-{{musicPlaying ? 'pause' : 'play'}}.svg" mode="aspectFit" aria-hidden="true"></image>
+    </button>
     <image class="match-mascot" src="/static/ui/paper/alin-games.png" mode="aspectFit" aria-hidden="true"></image>
   </view>
   <view class="match-board" aria-label="童谣卡片">
@@ -25,7 +28,7 @@
 
   <view wx:if="{{showGameOver}}" class="settled-mask">
     <view class="settled-result match-result" role="dialog">
-      <image class="result-art" src="/static/ui/paper/alin-{{gameWon ? 'celebrate' : 'encourage'}}.webp" mode="aspectFit" aria-hidden="true"></image>
+      <image wx:if="{{!stickerFailed}}" class="result-art" src="/static/ui/paper/alin-{{gameWon ? 'celebrate' : 'encourage'}}.png" mode="aspectFit" binderror="onStickerError" aria-hidden="true"></image>
       <text class="result-title">{{gameWon ? '挑战完成' : '时间到'}}</text>
       <text class="result-copy">完成 {{matches}} / 8 组配对</text>
       <text class="result-score">{{score}} 分</text>
