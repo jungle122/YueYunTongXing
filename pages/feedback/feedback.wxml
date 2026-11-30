@@ -3,48 +3,51 @@
     <view class="postcard-top">
       <view class="postcard-address"><text class="postcard-to">致 · 粤韵童谣时光屋</text><text class="postcard-sub">岭南童谣明信片</text><view class="postcard-lines"><view></view><view></view></view></view>
       <view class="postal-corner">
-        <view class="postmark postmark-{{selectedType}}"><text>粤韵信箱</text><text>{{rating ? rating + ' 星' : '寄语'}}</text></view>
+        <view wx:for="{{[stampRevision]}}" wx:key="*this" class="postmark postmark-{{rating}} {{rating ? 'postmark-stamped' : ''}}">
+          <text>{{postmarks[rating][0]}}</text><text class="postmark-message">{{postmarks[rating][1]}}</text>
+        </view>
         <image class="stamp-art" src="/static/ui/paper/feedback-stamp.jpg" mode="aspectFit" aria-hidden="true"></image>
       </view>
     </view>
     <view wx:if="{{postcardSent}}" class="mailbox-banner">明信片已投入粤韵信箱</view>
     <view class="form-row">
-      <text class="form-label">整体体验（选填）</text>
-      <view class="rating-options">
-        <button wx:for="{{ratingOptions}}" wx:key="*this" class="rating-star {{rating >= item ? 'rating-selected' : ''}}" data-value="{{item}}" bindtap="selectRating" disabled="{{isSubmitting}}" aria-label="{{item}}星" aria-pressed="{{rating === item}}">{{rating >= item ? '★' : '☆'}}</button>
+      <view class="rating-heading">
+        <text class="form-label">整体体验（选填）</text>
+        <button wx:if="{{rating}}" class="rating-clear" bindtap="clearRating" disabled="{{isSubmitting}}">清除</button>
       </view>
-      <text class="rating-description">{{rating ? rating + '星 / 5星' : '点按星标，右上角邮戳会随心情变化'}}</text>
-      <button wx:if="{{rating}}" size="mini" bindtap="clearRating" disabled="{{isSubmitting}}">清除</button>
+      <view class="rating-options">
+        <button wx:for="{{ratingOptions}}" wx:key="*this" class="rating-star {{rating >= item ? 'rating-selected' : ''}}" data-value="{{item}}" bindtap="selectRating" disabled="{{isSubmitting}}" aria-label="{{item}}星" aria-pressed="{{rating === item}}"><image src="/static/ui/paper/{{rating >= item ? 'feedback-star-filled' : 'directory-star'}}.svg" mode="aspectFit" aria-hidden="true" /></button>
+      </view>
+      <text class="rating-description">{{postmarks[rating][2]}}</text>
     </view>
     <view class="form-row">
       <text class="form-label">反馈类型</text>
       <view class="type-selector">
-        <view
-          wx:for="{{feedbackTypes}}"
-          wx:key="value"
-          class="type-tag {{selectedType === item.value ? 'type-selected' : ''}}"
-          bindtap="selectType"
-          data-value="{{item.value}}"
-        >
+        <button wx:for="{{feedbackTypes}}" wx:key="value" class="type-tag {{selectedType === item.value ? 'type-selected' : ''}}"
+          bindtap="selectType" data-value="{{item.value}}" disabled="{{isSubmitting}}" aria-pressed="{{selectedType === item.value}}">
+          <image src="/static/ui/paper/feedback-{{item.value}}{{selectedType === item.value ? '-active' : ''}}.svg" mode="aspectFit" aria-hidden="true" />
           <text>{{item.label}}</text>
-        </view>
+        </button>
       </view>
     </view>
 
     <view class="form-row">
       <text class="form-label">写给时光屋的话</text>
-      <textarea
-        class="feedback-textarea"
-        placeholder="请描述写给时光屋的话、问题或想法..."
-        placeholder-style="color:#b8a99a"
-        value="{{feedbackContent}}"
-        bindinput="onContentInput"
-        maxlength="500"
-      />
-      <text class="char-count">{{feedbackContent.length}} / 500</text>
+      <view class="feedback-input-wrap">
+        <textarea
+          class="feedback-textarea"
+          placeholder="请描述写给时光屋的话、问题或想法..."
+          placeholder-style="color:#b8a99a"
+          value="{{feedbackContent}}"
+          bindinput="onContentInput"
+          maxlength="500"
+        />
+        <text class="char-count">{{feedbackContent.length}} / 500</text>
+      </view>
     </view>
 
     <button class="submit-btn {{(!feedbackContent && !rating) || isSubmitting ? 'submit-disabled' : ''}}" disabled="{{(!feedbackContent && !rating) || isSubmitting}}" bindtap="submitFeedback">
+      <image src="/static/ui/paper/paper-send.svg" mode="aspectFit" aria-hidden="true" />
       <text>{{isSubmitting ? '寄出中…' : '寄出明信片'}}</text>
     </button>
   </view>

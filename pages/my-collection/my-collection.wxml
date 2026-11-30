@@ -2,14 +2,22 @@
   <view class="record-tabs">
     <button wx:for="{{filters}}" wx:key="id" class="record-tab {{filter === item.id ? 'record-tab-active' : ''}}" bindtap="changeFilter" data-id="{{item.id}}" aria-pressed="{{filter === item.id}}">{{item.label}} {{counts[item.id] || 0}}</button>
   </view>
-  <text wx:if="{{!visibleFavorites.length}}" class="record-empty">{{favoriteCount ? '这个分类还没有收藏' : '收藏夹还是空的'}}</text>
+  <view wx:if="{{!visibleFavorites.length}}" class="record-empty-card">
+    <image src="/static/ui/paper/alin-yueqin.png" mode="aspectFit" aria-label="怀抱月琴的阿霖" />
+    <text class="record-empty-title">{{favoriteCount ? '这个分类还没有收藏' : '收藏夹还是空的'}}</text>
+    <text class="record-note">收藏喜欢的童谣、视频、文章或绘本后，就能在这里找到。</text>
+    <view class="record-empty-actions">
+      <navigator class="record-empty-link record-empty-primary" url="/pages/audio-learning/audio-learning">去听童谣</navigator>
+      <navigator class="record-empty-link" url="/pages/picture-books/picture-books">看绘本</navigator>
+    </view>
+  </view>
   <view wx:else class="record-list">
     <view wx:for="{{visibleFavorites}}" wx:key="id" class="record-row">
       <view class="collection-open" data-id="{{item.id}}" data-type="{{item.type}}" bindtap="openRecord" hover-class="paper-press" aria-role="button">
         <view class="record-icon type-{{item.type}}"><image src="/static/ui/paper/record-{{item.type === 'pictureBook' ? 'book' : item.type}}.svg" mode="aspectFit" aria-hidden="true"></image></view>
         <view class="record-copy"><text class="record-title">{{item.title}}</text><view class="record-note"><text class="record-pill type-{{item.type}}">{{item.typeName}}</text><text>{{item.dateStr ? item.dateStr + '收藏' : '已收藏'}}</text></view></view>
       </view>
-      <button class="collection-heart" data-id="{{item.id}}" data-type="{{item.type}}" bindtap="removeFavorite" aria-label="取消收藏{{item.title}}">♥</button>
+      <button class="collection-heart" data-id="{{item.id}}" data-type="{{item.type}}" bindtap="removeFavorite" aria-label="取消收藏{{item.title}}"><image src="/static/ui/paper/heart-filled.svg" mode="aspectFit" aria-hidden="true" /></button>
     </view>
   </view>
 </view>

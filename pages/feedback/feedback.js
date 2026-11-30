@@ -1,5 +1,14 @@
 var userModule = require('../../utils/user.js');
 
+var POSTMARKS = [
+  ['粤韵信箱', '寄语', '点按星标，右上角邮戳会随心情变化'],
+  ['1 星回执', '细心改', '1 星 · 需改进'],
+  ['2 星回执', '再打磨', '2 星 · 一般'],
+  ['3 星回执', '续加油', '3 星 · 还不错'],
+  ['4 星好评', '很喜欢', '4 星 · 很满意'],
+  ['5 星满分', '真棒呀', '5 星 · 非常喜欢']
+];
+
 Page({
   data: {
     feedbackTypes: [
@@ -10,6 +19,8 @@ Page({
     ],
     selectedType: 'suggestion',
     rating: 0,
+    postmarks: POSTMARKS,
+    stampRevision: 0,
     ratingOptions: [1, 2, 3, 4, 5],
     feedbackContent: '',
     postcardSent: false,
@@ -44,7 +55,7 @@ Page({
 
   selectType: function(e) {
     var value = e.currentTarget.dataset.value;
-    this.setData({ selectedType: value });
+    if (!this.data.isSubmitting) this.setData({ selectedType: value, postcardSent: false });
   },
 
   onContentInput: function(e) {
@@ -52,7 +63,9 @@ Page({
   },
 
   selectRating: function(e) {
-    if (!this.data.isSubmitting) this.setData({ rating: Number(e.currentTarget.dataset.value) });
+    if (this.data.isSubmitting) return;
+    var rating = Number(e.currentTarget.dataset.value);
+    this.setData({ rating: rating, postcardSent: false, stampRevision: this.data.stampRevision + 1 });
   },
 
   clearRating: function() {

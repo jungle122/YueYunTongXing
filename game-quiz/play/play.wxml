@@ -1,21 +1,27 @@
 <view wx:if="{{title}}" class="paper-page quiz-page">
   <view class="quiz-header"><text class="quiz-score">{{score}} 分</text></view>
-  <view wx:if="{{finished}}" class="quiz-stage quiz-{{color}} quiz-{{kind}}">
-    <text class="paper-card-title">{{correct === total ? '全部答对' : '挑战完成'}}</text>
-    <text>答对 {{correct}} / {{total}} 题</text>
-    <button class="quiz-button quiz-primary" bindtap="startRound">再玩一次</button>
-    <navigator class="quiz-button" open-type="switchTab" url="/pages/games/games">返回游戏乐园</navigator>
+  <view wx:if="{{finished}}" class="quiz-result">
+    <image class="quiz-result-art" src="/static/ui/paper/alin-yueqin.png" mode="aspectFit" aria-label="怀抱月琴的阿霖" />
+    <text class="paper-card-title">{{resultTitle}}</text>
+    <view class="quiz-metrics">
+      <view><text class="quiz-metric-value">{{score}}</text><text>本局得分</text></view>
+      <view><text class="quiz-metric-value">{{correct}} / {{total}}</text><text>答对题数</text></view>
+    </view>
+    <view class="quiz-result-actions">
+      <button class="quiz-button quiz-primary" bindtap="startRound">再来一局</button>
+      <navigator class="quiz-button" open-type="switchTab" url="/pages/games/games">返回</navigator>
+    </view>
   </view>
   <block wx:else>
     <view class="quiz-progress"><text>第 {{index + 1}} / {{total}} 题</text><text>已答对 {{correct}} 题</text></view>
     <progress class="quiz-progress-bar" percent="{{(index + 1) * 100 / total}}" activeColor="{{color === 'gold' ? '#a94736' : (color === 'green' ? '#68805b' : '#5f8ba5')}}" backgroundColor="#e7dcc6" stroke-width="4" />
     <view class="quiz-stage quiz-{{color}} quiz-{{kind}}">
       <block wx:if="{{kind === 'guess-song'}}">
-        <button class="clip-button" bindtap="toggleClip" disabled="{{answered}}" aria-label="{{clipPlaying || clipBusy ? '停止播放' : '播放童谣片段'}}"><image src="/static/ui/paper/player-headphones.svg" mode="aspectFit"></image></button>
+        <button class="clip-button {{clipPlaying || clipBusy ? 'clip-button-active' : ''}}" bindtap="toggleClip" aria-label="{{clipPlaying || clipBusy ? '暂停播放' : '播放童谣片段'}}"><image src="/static/ui/paper/player-{{clipPlaying || clipBusy ? 'pause' : 'headphones'}}.svg" mode="aspectFit"></image></button>
         <text wx:if="{{clipError}}" class="quiz-error">{{clipError}}</text>
         <text wx:else>{{clipPlaying ? '正在播放童谣片段…' : (clipBusy ? '正在加载片段…' : '点击聆听童谣片段')}}</text>
         <text class="quiz-stage-sub">支持反复重播 · 听清旋律再作答</text>
-        <view class="quiz-wave" aria-hidden="true"><view></view><view></view><view></view><view></view></view>
+        <view class="quiz-wave {{clipPlaying ? 'quiz-wave-playing' : ''}}" aria-hidden="true"><view></view><view></view><view></view><view></view></view>
       </block>
       <block wx:else>
         <text wx:if="{{song}}" class="quiz-song">出自《{{song}}》</text>
@@ -36,7 +42,8 @@
       </button>
     </view>
     <view wx:if="{{answered}}" class="quiz-answer">
-      <text>{{feedback}}</text>
+      <text class="quiz-feedback">{{feedback}}</text>
+      <text wx:if="{{kind === 'translate' && hint}}" class="quiz-example">日常例句：{{hint}}</text>
       <button class="quiz-button quiz-primary" bindtap="next">{{index + 1 === total ? '查看成绩' : '下一题'}}</button>
     </view>
   </block>

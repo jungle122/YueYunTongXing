@@ -36,3 +36,14 @@
 .book-dock .book-action[disabled] { background:#f1e9da; color:#9c876e; border-color:#dccdb4; opacity:1; }
 .book-finish .book-action { min-height:35px; min-width:35px; padding:0 10px; border-width:1px; border-radius:999px; font-size:14px; }
 @media(max-width:345px) { .books-page { padding-left:16px; padding-right:16px; } .book-chip-title { font-size:13px; } }
+
+.book-stage { padding:8px; border:1px solid #dccdb4; border-radius:14px; background:#f7f2e8; }
+.book-stage .book-page-image { border-radius:9px; }
+.book-caption { background:#fdf3cf; }
+.book-dock .book-prev { border-color:#dccdb4; background:#f3ebdb; }
+.book-dock image { width:21px; height:21px; }
+.book-prev image { transform:rotate(180deg); }
+.book-finish { flex-wrap:wrap; gap:7px; }
+.book-finish .book-action { gap:4px; }
+.book-finish image { width:15px; height:15px; flex:none; }
+.book-finish .book-listen { border-color:#dec995; background:#fdf3cf; }

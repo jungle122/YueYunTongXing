@@ -2,52 +2,9 @@
   min-height: 100vh;
   padding: 40rpx 28rpx 60rpx;
   box-sizing: border-box;
-  background:
-    radial-gradient(circle at 90% 8%, rgba(244, 190, 80, 0.25), transparent 26%),
-    radial-gradient(circle at 5% 45%, rgba(224, 126, 98, 0.12), transparent 22%),
-    #fff7e8;
+  background: #fffdf5;
   position: relative;
   overflow: hidden;
-}
-
-.login-decoration {
-  position: absolute;
-  pointer-events: none;
-  opacity: 0.5;
-}
-
-.login-cloud-1 {
-  top: 60rpx;
-  right: 30rpx;
-  width: 120rpx;
-  height: 50rpx;
-  border-radius: 50rpx;
-  background: rgba(255, 255, 255, 0.6);
-}
-
-.login-cloud-2 {
-  top: 140rpx;
-  left: 20rpx;
-  width: 80rpx;
-  height: 36rpx;
-  border-radius: 36rpx;
-  background: rgba(255, 255, 255, 0.4);
-}
-
-.login-flower-1 {
-  top: 100rpx;
-  left: 50rpx;
-  font-size: 40rpx;
-  color: #cf684b;
-  opacity: 0.2;
-}
-
-.login-flower-2 {
-  bottom: 200rpx;
-  right: 40rpx;
-  font-size: 50rpx;
-  color: #e8a87c;
-  opacity: 0.2;
 }
 
 .login-hero {
@@ -58,11 +15,11 @@
 .hero-badge {
   display: inline-block;
   padding: 8rpx 20rpx;
-  border: 2rpx solid #cf684b;
+  border: 2rpx solid #a94736;
   border-radius: 20rpx;
   font-size: 20rpx;
   font-weight: 700;
-  color: #cf684b;
+  color: #a94736;
   letter-spacing: 2rpx;
 }
 
@@ -85,7 +42,7 @@
 .login-card {
   margin-top: 20rpx;
   padding: 36rpx 28rpx;
-  border: 2rpx solid #ecd2aa;
+  border: 2rpx solid #dccdb4;
   border-radius: 34rpx;
   background: #fffdf5;
   box-shadow: 0 14rpx 36rpx rgba(104, 66, 43, 0.1);
@@ -100,11 +57,11 @@
 
 .card-seal {
   padding: 6rpx 12rpx;
-  border: 2rpx solid #cf684b;
+  border: 2rpx solid #a94736;
   border-radius: 10rpx;
   font-size: 18rpx;
   font-weight: 750;
-  color: #cf684b;
+  color: #a94736;
 }
 
 .card-title {
@@ -130,7 +87,7 @@
   display: flex;
   align-items: center;
   padding: 18rpx 20rpx;
-  border: 2rpx solid #e6cba8;
+  border: 2rpx solid #dccdb4;
   border-radius: 18rpx;
   background: #fff9ed;
 }
@@ -178,7 +135,7 @@
 .identity-loading-card {
   margin-top: 80rpx;
   padding: 70rpx 30rpx;
-  border: 2rpx solid #ecd2aa;
+  border: 2rpx solid #dccdb4;
   border-radius: 34rpx;
   background: #fffdf5;
   box-shadow: 0 14rpx 36rpx rgba(104, 66, 43, 0.1);
@@ -232,7 +189,7 @@
 }
 
 .sticker-selected {
-  border-color: #cf684b;
+  border-color: #a94736;
   background: rgba(207, 104, 75, 0.08);
   transform: scale(1.05);
 }
@@ -318,8 +275,8 @@
   justify-content: center;
   height: 90rpx;
   border-radius: 45rpx;
-  background: linear-gradient(135deg, #cf684b, #e8a87c);
-  box-shadow: 0 10rpx 24rpx rgba(207, 104, 75, 0.25);
+  background: #a94736;
+  box-shadow: none;
 }
 
 .login-btn-disabled {

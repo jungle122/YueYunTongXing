@@ -10,18 +10,18 @@
     </view>
     <view class="book-reader">
       <view class="books-heading"><text class="book-reader-title">{{currentTitle}}</text><text>{{currentPageIndex + 1}} / {{totalPages}}</text></view>
-      <image src="{{currentPagePath}}" mode="widthFix" class="book-page-image" binderror="onImageError" aria-label="{{currentTitle}}第{{currentPageIndex + 1}}页" />
+      <view class="book-stage"><image src="{{currentPagePath}}" mode="widthFix" class="book-page-image" binderror="onImageError" aria-label="{{currentTitle}}第{{currentPageIndex + 1}}页" /></view>
       <text wx:if="{{currentSubtitle}}" class="book-caption">{{currentSubtitle}}</text>
       <view class="book-dock">
-        <button class="book-action" disabled="{{isFirstPage}}" bindtap="previousPage" aria-label="上一页">‹</button>
-        <slider class="book-slider" min="0" max="{{totalPages > 1 ? totalPages - 1 : 1}}" value="{{currentPageIndex}}" disabled="{{totalPages <= 1}}" bindchange="seekPage" block-size="16" activeColor="#68805b" backgroundColor="#e5d5bc" aria-label="选择页码" />
-        <button class="book-action" disabled="{{isLastPage}}" bindtap="nextPage" aria-label="下一页">›</button>
+        <button class="book-action book-prev" disabled="{{isFirstPage}}" bindtap="previousPage" aria-label="上一页"><image src="/static/ui/paper/directory-chevron.svg" mode="aspectFit" aria-hidden="true" /></button>
+        <slider class="book-slider" min="0" max="{{totalPages > 1 ? totalPages - 1 : 1}}" value="{{currentPageIndex}}" disabled="{{totalPages <= 1}}" bindchange="seekPage" block-size="16" activeColor="#6f98b0" backgroundColor="#e5d5bc" aria-label="选择页码" />
+        <button class="book-action" disabled="{{isLastPage}}" bindtap="nextPage" aria-label="下一页"><image src="/static/ui/paper/{{isLastPage ? 'directory-chevron' : 'paper-chevron-light'}}.svg" mode="aspectFit" aria-hidden="true" /></button>
       </view>
       <view class="book-finish">
-        <button class="book-action" bindtap="toggleCollect" aria-label="{{bookCollected ? '取消收藏' : '收藏绘本'}}">{{bookCollected ? '★' : '☆'}}</button>
-        <button class="book-action" bindtap="reread">重读</button>
-        <button class="book-action" bindtap="nextBook" disabled="{{displayBooks.length < 2}}">下一册</button>
-        <navigator wx:if="{{songId}}" class="book-action" url="/pages/audio-player/audio-player?itemId={{songId}}">听歌</navigator>
+        <button class="book-action" bindtap="toggleCollect" aria-label="{{bookCollected ? '取消收藏' : '收藏绘本'}}"><image src="/static/ui/paper/{{bookCollected ? 'directory-star-selected' : 'directory-star'}}.svg" mode="aspectFit" aria-hidden="true" /></button>
+        <button class="book-action" bindtap="reread"><image src="/static/ui/paper/paper-refresh.svg" mode="aspectFit" aria-hidden="true" /><text>重读</text></button>
+        <button class="book-action" bindtap="nextBook" disabled="{{displayBooks.length < 2}}"><image src="/static/ui/paper/arrow-right.svg" mode="aspectFit" aria-hidden="true" /><text>下一册</text></button>
+        <navigator wx:if="{{songId}}" class="book-action book-listen" url="/pages/audio-player/audio-player?itemId={{songId}}"><image src="/static/ui/paper/paper-music.svg" mode="aspectFit" aria-hidden="true" /><text>听歌</text></navigator>
       </view>
     </view>
   </block>

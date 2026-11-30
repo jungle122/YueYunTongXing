@@ -8,6 +8,7 @@ Page({
     unlockedCount: 0,
     activeBadge: null,
     checkinStreak: 0,
+    checkinAnimated: false,
     totalCheckins: 0,
     todayCheckedIn: false,
     calendarDays: [],
@@ -165,9 +166,13 @@ Page({
     var user = userModule.getCurrentUser();
     if (user) userModule.updateCurrentUser({ checkinDays: checkins.length });
 
-    wx.showToast({ title: '打卡成功！', icon: 'success' });
+    this.setData({ checkinAnimated: true });
     this.loadCheckinData();
     this.loadAchievements();
+  },
+
+  finishCheckinAnimation: function() {
+    this.setData({ checkinAnimated: false });
   },
 
   calculateStreak: function(checkins) {

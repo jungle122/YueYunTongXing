@@ -4,9 +4,9 @@ const { shuffle } = require("../../pages/games/game-catalog.js");
 const { addPoints } = require("../../utils/game-scores.js");
 
 const GAMES = {
-  "guess-song": { title: "听音识曲", questions: SONG_QUESTIONS, color: "gold" },
-  "guess-item": { title: "物品猜猜看", questions: ITEM_QUESTIONS, color: "green" },
-  translate: { title: "粤语译一译", questions: CANTONESE_QUESTIONS, limit: 5, color: "blue" }
+  "guess-song": { title: "听音识曲", questions: SONG_QUESTIONS, color: "gold", threshold: 4, titles: ["多听几遍更熟悉", "听音小达人", "满分粤韵金耳朵"] },
+  "guess-item": { title: "物品猜猜看", questions: ITEM_QUESTIONS, color: "green", threshold: 4, titles: ["再来认认童谣物品", "识物小能手", "满分辨物小状元"] },
+  translate: { title: "粤语译一译", questions: CANTONESE_QUESTIONS, limit: 5, color: "blue", threshold: 3, titles: ["多看例句记得更牢", "粤语翻译小能手", "满分粤语通"] }
 };
 const LETTERS = ["A", "B", "C", "D"];
 const POINTS = 10;
@@ -15,7 +15,7 @@ const CLIP_SECONDS = 15;
 Page({
   data: {
     kind: "", color: "", title: "", index: 0, total: 0, score: 0, correct: 0,
-    options: [], answered: false, finished: false, hintOpen: false,
+    resultTitle: "", options: [], answered: false, finished: false, hintOpen: false,
     clipPlaying: false, clipBusy: false, clipError: "", imageError: false,
     word: "", hint: "", song: "", feedback: ""
   },
@@ -81,7 +81,7 @@ Page({
       score: this.data.score + (correct ? POINTS : 0),
       correct: this.data.correct + (correct ? 1 : 0),
       feedback: correct ? "答对了（+10 分）" : "正确答案是「" + correctOption.label + "」",
-      hintOpen: !!this.data.hint
+      hintOpen: false
     });
     if (correct) addPoints(this.data.kind, POINTS);
     this.audioEffects.playEffect(correct ? "correct" : "wrong");
@@ -91,7 +91,8 @@ Page({
     if (!this.data.answered || this.data.finished) return;
     if (this.data.index + 1 >= this.deck.length) {
       this.releaseClip();
-      this.setData({ finished: true });
+      const level = this.data.correct === this.data.total ? 2 : Number(this.data.correct >= this.game.threshold);
+      this.setData({ finished: true, resultTitle: this.game.titles[level], clipPlaying: false, clipBusy: false });
       this.audioEffects.playEffect("complete");
     } else {
       this.setData({ index: this.data.index + 1 });
@@ -112,7 +113,7 @@ Page({
       this.stopClip();
       return;
     }
-    if (!this.deck || this.data.kind !== "guess-song" || this.data.answered) return;
+    if (!this.deck || this.data.kind !== "guess-song" || this.data.finished) return;
     const token = this.clipRequest = (this.clipRequest || 0) + 1;
     const retry = !!this.data.clipError;
     const songId = this.deck[this.data.index].id;

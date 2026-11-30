@@ -18,3 +18,11 @@
 .record-icon.type-pictureBook,.record-pill.type-pictureBook { background:#e3eff5; border-color:#a4c2d5; }
 .record-pill { display:inline-block; padding:1px 6px; margin-right:3px; border-radius:7px; background:#fdf3cf; font-size:12px; }
 @media(max-width:345px) { .records-page { padding-left:16px; padding-right:16px; } .record-tab { padding:0 7px; font-size:12px; } }
+
+.record-empty-card { display:flex; flex-direction:column; align-items:center; gap:8px; padding:20px 14px; border:1px dashed #dccdb4; border-radius:14px; background:#f9f2e1; text-align:center; }
+.record-empty-card image { width:82px; height:82px; }
+.record-empty-title { color:#49352d; font-size:19px; }
+.record-empty-card .record-note { max-width:260px; }
+.record-empty-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; }
+.record-empty-link { display:grid; place-items:center; min-height:42px; padding:0 12px; margin-top:5px; border:1px solid #dccdb4; border-radius:10px; background:#fffdf5; color:#49352d; font-size:14px; }
+.record-empty-primary { border-color:#a94736; background:#a94736; color:#fffdf5; }

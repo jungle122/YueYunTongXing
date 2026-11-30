@@ -14,7 +14,6 @@ Page({
     favoritesOnly: false,
     hasPreviousVideo: false,
     hasNextVideo: false,
-    currentPlaying: null,
     playing: false,
     favorites: {},
     showToast: false,
@@ -133,9 +132,7 @@ Page({
     var displayVideos = self.data.videos.map(function(v, index) {
       var d = JSON.parse(JSON.stringify(v));
       d.categoryLabel = CATEGORIES.find(category => category.id === d.category).label;
-      d.isPlaying = self.data.currentPlaying === v.id && self.data.playing;
-      d.playIcon = d.isPlaying ? "❚❚" : "▶";
-      d.playLabel = d.isPlaying ? "播放中" : "观看作品";
+      d.isPlaying = self.data.currentVideo?.id === v.id && self.data.playing;
       d.isLiked = !!self.data.favorites[v.id];
       d.favoriteLabel = d.isLiked ? "已收藏" : "收藏";
       d.orderText = index < 9 ? "0" + (index + 1) : String(index + 1);
@@ -146,7 +143,7 @@ Page({
     const visible = displayVideos.filter(video =>
       (this.data.activeCategory === "all" || video.category === this.data.activeCategory) &&
       (!this.data.favoritesOnly || video.isLiked));
-    const index = visible.findIndex(video => video.id === this.data.currentPlaying);
+    const index = visible.findIndex(video => video.id === this.data.currentVideo?.id);
     const categoryCounts = { all: displayVideos.length };
     for (const video of displayVideos) {
       categoryCounts[video.category] = (categoryCounts[video.category] || 0) + 1;
@@ -163,7 +160,7 @@ Page({
   },
   openAdjacentVideo(event) {
     const visible = this.data.displayVideos;
-    const index = visible.findIndex(video => video.id === this.data.currentPlaying);
+    const index = visible.findIndex(video => video.id === this.data.currentVideo?.id);
     const target = index >= 0 && visible[index + Number(event.currentTarget.dataset.step)];
     if (target) this.openVideo(target);
   },
@@ -178,25 +175,16 @@ Page({
       wx.showToast({ title: this.data.mediaLoadError || "视频正在加载，请稍后重试", icon: "none" });
       return;
     }
-    if (this.data.currentPlaying === video.id && this.data.playing) {
-      this.setData({ playing: false });
-      this.refreshDisplayVideos();
-      return;
-    }
-    if (this.data.currentPlaying === video.id && !this.data.playing) {
-      this.setData({ playing: true });
-      this.refreshDisplayVideos();
-      return;
-    }
+    if (this.data.currentVideo?.id === video.id) return;
     this.clearPlayerLoadTimer();
-    this.setData({ currentPlaying: video.id, playing: true, currentVideo: video, showPlayer: true, videoSrc: video.src || "", videoId: "video-" + video.id, playerLoading: true, playerLoadSlow: false, playerLoadError: "" });
+    this.setData({ playing: false, currentVideo: video, showPlayer: true, videoSrc: video.src || "", videoId: "video-" + video.id, playerLoading: true, playerLoadSlow: false, playerLoadError: "" });
     this.startPlayerLoadTimer();
     this.refreshDisplayVideos();
     this.recordLearningHistory("video", video.title, video.id);
   },
   closePlayer() {
     this.clearPlayerLoadTimer();
-    this.setData({ showPlayer: false, currentVideo: null, playing: false, currentPlaying: null, videoPlayDuration: 0, playerLoading: false, playerLoadSlow: false, playerLoadError: "" });
+    this.setData({ showPlayer: false, currentVideo: null, playing: false, videoPlayDuration: 0, playerLoading: false, playerLoadSlow: false, playerLoadError: "" });
     this.refreshDisplayVideos();
   },
   onVideoPlay() {

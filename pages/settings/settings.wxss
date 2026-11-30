@@ -2,37 +2,9 @@
   min-height: 100vh;
   padding: 28rpx 28rpx 80rpx;
   box-sizing: border-box;
-  background:
-    radial-gradient(circle at 94% 4%, rgba(244, 190, 80, 0.22), transparent 26%),
-    radial-gradient(circle at 2% 42%, rgba(224, 126, 98, 0.1), transparent 20%),
-    #fff7e8;
+  background: #fffdf5;
   position: relative;
   overflow: hidden;
-}
-
-.settings-decoration {
-  position: absolute;
-  pointer-events: none;
-}
-
-.settings-cloud-1 {
-  top: 50rpx;
-  right: 30rpx;
-  width: 100rpx;
-  height: 40rpx;
-  border-radius: 40rpx;
-  background: rgba(255, 255, 255, 0.5);
-  opacity: 0.6;
-}
-
-.settings-cloud-2 {
-  top: 120rpx;
-  left: 20rpx;
-  width: 70rpx;
-  height: 30rpx;
-  border-radius: 30rpx;
-  background: rgba(255, 255, 255, 0.4);
-  opacity: 0.5;
 }
 
 .settings-header {
@@ -55,7 +27,7 @@
 
 .back-arrow {
   font-size: 30rpx;
-  color: #cf684b;
+  color: #a94736;
   font-weight: 700;
 }
 
@@ -78,7 +50,7 @@
 
 .settings-section {
   padding: 28rpx;
-  border: 2rpx solid #ead5b5;
+  border: 2rpx solid #dccdb4;
   border-radius: 28rpx;
   background: #fffdf5;
   box-shadow: 0 10rpx 24rpx rgba(104, 66, 43, 0.08);
@@ -117,7 +89,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #ffe8c2, #ffd7a8);
+  background: #fdf3cf;
 }
 
 .avatar-emoji-large {
@@ -165,7 +137,7 @@
 }
 
 .choice-selected {
-  border-color: #cf684b;
+  border-color: #a94736;
   background: rgba(207, 104, 75, 0.08);
 }
 
@@ -195,7 +167,7 @@
   content: '';
   flex: 1;
   height: 2rpx;
-  background: #ead5b5;
+  background: #dccdb4;
 }
 
 .divider-text {
@@ -263,7 +235,7 @@
   display: flex;
   align-items: center;
   padding: 18rpx 20rpx;
-  border: 2rpx solid #e6cba8;
+  border: 2rpx solid #dccdb4;
   border-radius: 18rpx;
   background: #fff9ed;
 }
@@ -287,8 +259,8 @@
   justify-content: center;
   height: 90rpx;
   border-radius: 45rpx;
-  background: linear-gradient(135deg, #cf684b, #e8a87c);
-  box-shadow: 0 10rpx 24rpx rgba(207, 104, 75, 0.25);
+  background: #a94736;
+  box-shadow: none;
 }
 
 .save-btn-press {
@@ -310,7 +282,7 @@
 .account-note {
   margin-top: 18rpx;
   padding: 20rpx 24rpx;
-  border: 2rpx solid #ead5b5;
+  border: 2rpx solid #dccdb4;
   border-radius: 20rpx;
   background: rgba(255, 253, 245, 0.8);
   text-align: center;

@@ -1,9 +1,4 @@
 <view class="paper-page login-page">
-  <view class="login-decoration login-cloud-1"></view>
-  <view class="login-decoration login-cloud-2"></view>
-  <view class="login-decoration login-flower-1">✿</view>
-  <view class="login-decoration login-flower-2">❀</view>
-
   <view class="login-hero">
     <view class="hero-badge">粤语童谣时光屋</view>
     <text class="hero-title">建立你的学习角色</text>

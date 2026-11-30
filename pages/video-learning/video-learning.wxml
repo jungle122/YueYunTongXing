@@ -5,21 +5,31 @@
         <button wx:for="{{categories}}" wx:key="id" class="video-filter {{activeCategory === item.id ? 'video-filter-active' : ''}}" data-id="{{item.id}}" bindtap="changeCategory" aria-pressed="{{activeCategory === item.id}}">{{item.label}} {{categoryCounts[item.id] || 0}}</button>
       </view>
     </scroll-view>
-    <button class="video-heart-filter {{favoritesOnly ? 'video-heart-active' : ''}}" bindtap="toggleFavoriteFilter" aria-label="只看已收藏视频" aria-pressed="{{favoritesOnly}}">♡ {{favoriteCount}}</button>
+    <button class="video-heart-filter {{favoritesOnly ? 'video-heart-active' : ''}}" bindtap="toggleFavoriteFilter" aria-label="只看已收藏视频" aria-pressed="{{favoritesOnly}}"><image class="video-heart-icon" src="/static/ui/paper/heart{{favoritesOnly ? '-filled' : ''}}.svg" mode="aspectFit" aria-hidden="true" /><text>{{favoriteCount}}</text></button>
   </view>
   <text wx:if="{{mediaLoading}}" class="library-note">正在加载视频…</text>
   <view wx:elif="{{mediaLoadError}}" class="library-note media-error-note"><text>{{mediaLoadError}}</text> <text class="media-retry-link" bindtap="loadVideoMedia">重新加载</text></view>
   <view class="video-list">
-    <view wx:for="{{displayVideos}}" wx:for-item="v" wx:key="id" class="video-row">
+    <view wx:for="{{displayVideos}}" wx:for-item="v" wx:key="id" class="video-row {{v.isPlaying ? 'video-row-playing' : ''}}">
       <view class="video-link" bindtap="playVideo" data-id="{{v.id}}" hover-class="paper-press" aria-role="button" aria-label="观看{{v.title}}">
-        <image wx:if="{{v.poster}}" class="video-thumb" src="{{v.poster}}" mode="aspectFill" lazy-load />
-        <view wx:else class="video-thumb video-thumb-placeholder" aria-hidden="true">▷</view>
-        <view class="video-row-copy"><text class="video-row-title">{{v.title}}</text><text class="video-row-meta video-label-{{v.category}}">{{v.categoryLabel}}</text></view>
+        <view class="video-thumb">
+          <image wx:if="{{v.poster}}" class="video-poster" src="{{v.poster}}" mode="aspectFill" lazy-load />
+          <view class="video-play-mark {{v.isPlaying ? 'video-play-mark-active' : ''}}" aria-hidden="true">
+            <view wx:if="{{v.isPlaying}}" class="video-wave"><view></view><view></view><view></view><view></view></view>
+            <image wx:else src="/static/ui/paper/player-play.svg" mode="aspectFit" />
+          </view>
+        </view>
+        <view class="video-row-copy"><text class="video-row-title">{{v.title}}</text><text class="video-row-meta video-label-{{v.category}}">{{v.isPlaying ? '播放中' : v.categoryLabel}}</text></view>
       </view>
-      <button class="video-favorite {{v.isLiked ? 'video-filter-active' : ''}}" bindtap="toggleFavorite" data-id="{{v.id}}" aria-label="{{v.favoriteLabel}}{{v.title}}">{{v.isLiked ? '♥' : '♡'}}</button>
+      <button class="video-favorite {{v.isLiked ? 'video-filter-active' : ''}}" bindtap="toggleFavorite" data-id="{{v.id}}" aria-label="{{v.favoriteLabel}}{{v.title}}"><image class="video-heart-icon" src="/static/ui/paper/heart{{v.isLiked ? '-filled' : ''}}.svg" mode="aspectFit" aria-hidden="true" /></button>
     </view>
   </view>
-  <text wx:if="{{!displayVideos.length}}" class="library-note">{{favoritesOnly ? '当前分类暂无收藏' : '当前分类暂无视频'}}</text>
+  <view wx:if="{{!mediaLoading && !mediaLoadError && !displayVideos.length}}" class="video-empty">
+    <image src="/static/ui/paper/{{favoritesOnly ? 'heart' : 'record-video'}}.svg" mode="aspectFit" aria-hidden="true" />
+    <text class="video-empty-title">{{favoritesOnly ? '当前分类暂无收藏' : '当前分类暂无视频'}}</text>
+    <text wx:if="{{favoritesOnly}}">点按喜欢的视频旁的心形，即可收藏。</text>
+    <button wx:if="{{favoritesOnly}}" class="video-filter" bindtap="toggleFavoriteFilter">查看视频</button>
+  </view>
 
   <view wx:if="{{showToast}}" class="favorite-toast {{toastType}}">
     <text class="toast-icon">{{toastIcon}}</text>
@@ -84,13 +94,13 @@
 
       <view class="player-footer">
         <view class="player-switch">
-          <button class="video-filter" bindtap="openAdjacentVideo" data-step="-1" disabled="{{!hasPreviousVideo}}" aria-label="上一部">‹</button>
-          <button class="video-filter {{favorites[currentVideo.id] ? 'video-filter-active' : ''}}" bindtap="toggleFavorite" data-id="{{currentVideo.id}}" aria-label="{{favorites[currentVideo.id] ? '取消收藏' : '收藏'}}">{{favorites[currentVideo.id] ? '♥' : '♡'}}</button>
-          <button class="video-filter" bindtap="openAdjacentVideo" data-step="1" disabled="{{!hasNextVideo}}" aria-label="下一部">›</button>
+          <button class="video-filter" bindtap="openAdjacentVideo" data-step="-1" disabled="{{!hasPreviousVideo}}" aria-label="上一部"><image class="video-prev-icon" src="/static/ui/paper/directory-chevron.svg" mode="aspectFit" aria-hidden="true" /></button>
+          <button class="video-filter {{favorites[currentVideo.id] ? 'player-favorite-active' : ''}}" bindtap="toggleFavorite" data-id="{{currentVideo.id}}" aria-label="{{favorites[currentVideo.id] ? '取消收藏' : '收藏'}}"><image class="video-heart-icon" src="/static/ui/paper/heart{{favorites[currentVideo.id] ? '-filled' : ''}}.svg" mode="aspectFit" aria-hidden="true" /></button>
+          <button class="video-filter" bindtap="openAdjacentVideo" data-step="1" disabled="{{!hasNextVideo}}" aria-label="下一部"><image src="/static/ui/paper/directory-chevron.svg" mode="aspectFit" aria-hidden="true" /></button>
         </view>
         <view class="video-bridges">
-          <navigator wx:if="{{currentVideo.relatedBookId}}" class="video-bridge" url="/pages/picture-books/picture-books?itemId={{currentVideo.relatedBookId}}">绘本</navigator>
-          <navigator wx:if="{{currentVideo.relatedSongId}}" class="video-bridge" url="/pages/audio-player/audio-player?itemId={{currentVideo.relatedSongId}}">听歌</navigator>
+          <navigator wx:if="{{currentVideo.relatedBookId}}" class="video-bridge video-related" url="/pages/picture-books/picture-books?itemId={{currentVideo.relatedBookId}}"><image src="/static/ui/paper/record-book.svg" mode="aspectFit" aria-hidden="true" /><text>绘本</text></navigator>
+          <navigator wx:if="{{currentVideo.relatedSongId}}" class="video-bridge" url="/pages/audio-player/audio-player?itemId={{currentVideo.relatedSongId}}"><image src="/static/ui/paper/paper-music.svg" mode="aspectFit" aria-hidden="true" /><text>听歌</text></navigator>
           <button wx:if="{{currentVideo.src}}" class="video-bridge" bindtap="enterFullscreen" aria-label="全屏观看">⛶</button>
         </view>
       </view>

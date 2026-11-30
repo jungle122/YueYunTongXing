@@ -89,3 +89,28 @@
 .video-bridge { display:grid; place-items:center; height:34px; padding:0 8px; margin:0; border:1px solid #dccdb4; border-radius:10px; background:#f7f2e8; color:#765f54; font-size:13px; }
 .video-bridge::after { border:0; }
 @media(max-width:345px) { .video-page { padding-left:16px; padding-right:16px; } .video-thumb { width:101px; height:70px; } }
+
+.video-heart-filter,.video-favorite,.player-switch .video-filter,.video-bridge { display:flex; align-items:center; justify-content:center; gap:4px; }
+.video-heart-icon,.player-switch image { width:18px; height:18px; }
+.video-thumb { position:relative; overflow:hidden; }
+.video-poster { display:block; width:100%; height:100%; }
+.video-play-mark { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:grid; place-items:center; width:32px; height:32px; border:1px solid #fffdf5aa; border-radius:50%; background:#49352daa; }
+.video-play-mark image { width:15px; height:15px; }
+.video-row-playing { border-color:#b76d57; background:#f8e8db; }
+.video-play-mark-active { background:#a94736; }
+.video-wave { display:flex; align-items:center; gap:2px; height:16px; }
+.video-wave view { width:2px; height:7px; border-radius:2px; background:#fffdf5; animation:video-wave .55s ease-in-out infinite alternate; }
+.video-wave view:nth-child(even) { animation-delay:-.27s; }
+@keyframes video-wave { from { transform:scaleY(.55); } to { transform:scaleY(1.8); } }
+@media (prefers-reduced-motion:reduce) { .video-wave view { animation:none; } .video-wave view:nth-child(even) { height:11px; } }
+.video-empty { display:flex; flex-direction:column; align-items:center; gap:9px; padding:24px 12px; border:1px dashed #dccdb4; border-radius:14px; background:#f9f2e1; text-align:center; color:#765f54; font-size:14px; }
+.video-empty image { width:36px; height:36px; }
+.video-empty-title { color:#49352d; font-size:18px; }
+.player-footer { border-top:1px solid #e6dac4; background:#f9f2e1; }
+.player-switch .video-filter { width:37px; min-height:37px; background:#fffdf5; }
+.player-switch .player-favorite-active { border-color:#c9a084; background:#f4dfd1; }
+.video-prev-icon { transform:rotate(180deg); }
+.video-bridges { flex-wrap:wrap; }
+.video-bridge { border-radius:999px; }
+.video-related { background:#fdf3cf; border-color:#dec995; color:#49352d; }
+.video-related image { width:14px; height:14px; }

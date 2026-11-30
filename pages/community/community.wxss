@@ -536,8 +536,6 @@
 .badge-ratio { position:absolute; top:7px; right:7px; color:#765f54; font-size:11px; }
 .badge-mask { position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; background:#49352d65; }
 .badge-dialog { position:relative; width:79%; display:flex; align-items:center; flex-direction:column; gap:9px; padding:19px; border:1px solid #dccdb4; border-radius:15px; background:#fffdf5; color:#49352d; box-sizing:border-box; }
-.badge-dialog image { width:55px; height:55px; }
-.badge-dialog progress { width:90%; }
 .badge-close { position:absolute; top:8px; right:8px; margin:0; padding:0 8px; background:transparent; color:#765f54; font-size:23px; }
 .badge-close::after { border:0; }
 .badge-summary { display:block; background:#f7f2e8; border-color:#dccdb4; }
@@ -550,3 +548,25 @@
 .achievement-icon { border-radius:13px; }
 .badge-state { display:inline-block; padding:2px 9px; border-radius:999px; background:#ece1ce; }
 .achievement-unlocked .badge-state { background:#a94736; color:#fffdf5; }
+
+.checkin-btn,.publish-btn,.feed-refresh { display:flex; align-items:center; justify-content:center; gap:5px; }
+.checkin-btn image,.publish-btn image,.feed-refresh image { flex:none; width:16px; height:16px; }
+.checkin-btn[disabled] image,.publish-btn[disabled] image { filter:brightness(.53); }
+.feed-refresh { margin:0; padding:4px 8px; border:1px solid #dccdb4; border-radius:999px; background:#fffdf5; line-height:1.4; }
+.feed-refresh::after,.badge-close::after,.badge-dialog-ok::after { border:0; }
+.calendar-just-stamped { animation:checkin-stamp .4s ease-out; }
+@keyframes checkin-stamp { 0% { transform:translateY(-9px) rotate(-18deg) scale(1.45); opacity:0; } 68% { transform:rotate(7deg) scale(.9); } 100% { transform:scale(1); opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .calendar-just-stamped { animation-duration:.01s; } }
+.badge-dialog { width:calc(100% - 44px); max-width:350px; gap:10px; background:#f9f2e1; text-align:center; }
+.badge-dialog-header { display:flex; align-items:center; justify-content:space-between; width:100%; }
+.badge-dialog-tag,.badge-dialog-progress-label text:last-child { padding:3px 9px; border:1px solid #dec995; border-radius:999px; background:#fdf3cf; font-size:12px; }
+.badge-dialog-header .badge-close { position:static; display:grid; place-items:center; width:30px; height:30px; margin:0; padding:0; border:1px solid #dccdb4; border-radius:50%; background:#fffdf5; }
+.badge-close image { width:15px; height:15px; }
+.badge-dialog-art { display:flex; align-items:center; justify-content:center; gap:12px; }
+.badge-dialog-art image { width:68px; height:68px; }
+.badge-dialog-desc,.badge-dialog-progress-label { color:#765f54; font-size:14px; }
+.badge-dialog-progress { width:100%; padding:10px 12px; box-sizing:border-box; border:1px solid #dccdb4; border-radius:12px; background:#fffdf5; }
+.badge-dialog-progress-label { display:flex; align-items:center; justify-content:space-between; }
+.badge-dialog-track { height:8px; margin-top:8px; overflow:hidden; border-radius:999px; background:#e7dcc6; }
+.badge-dialog-track view { height:100%; border-radius:999px; background:#a94736; }
+.badge-dialog-ok { width:100%; margin:4px 0 0; min-height:42px; border-radius:10px; background:#a94736; color:#fffdf5; font-size:16px; }
