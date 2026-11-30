@@ -1,160 +1,31 @@
-<view class="home-page">
-  <view class="sky-decoration sky-dot-one"></view>
-  <view class="sky-decoration sky-dot-two"></view>
-
-  <view
-    class="recent-card"
-    bindtap="handleRecentLearning"
-    hover-class="recent-card-press"
-    hover-stay-time="120"
-    aria-role="button"
-    aria-label="{{hasRecentLearning ? '继续最近学习' : '开始第一次学习'}}"
-  >
-    <view class="bookmark-ribbon" aria-hidden="true"></view>
-    <view class="recent-copy">
-      <text wx:if="{{hasRecentLearning}}" class="recent-label">最近学习</text>
-      <text class="recent-title">{{hasRecentLearning ? recentLearning.title : "开启第一次粤语学习"}}</text>
-      <text class="recent-meta">{{hasRecentLearning ? recentLearning.metaText : "从童谣、绘本和文化科普认识乡音"}}</text>
-    </view>
-    <alin-3d wx:if="{{alinImageSrc}}" three-view-image="{{alinImageSrc}}"></alin-3d>
-  </view>
-
-  <view class="storybook-heading">
-    <text class="storybook-title">粤韵故事书</text>
-  </view>
-
-  <view class="book-stage">
-    <view class="book-cover"></view>
-    <view class="page-stack page-stack-left"></view>
-    <view class="page-stack page-stack-right"></view>
-
-    <view class="open-book">
-      <view class="book-page left-page">
-        <view
-          class="book-entry entry-learn"
-          bindtap="navigateToModule"
-          data-url="/pages/learn/learn"
-          hover-class="entry-press"
-          hover-stay-time="120"
-          aria-role="button"
-          aria-label="第一章，学习天地"
-        >
-          <view class="entry-topline">
-            <text class="entry-number">第一章</text>
-            <text class="entry-corner">壹</text>
-          </view>
-          <image
-            class="entry-watermark"
-            src="/static/tabbar/learn-active.png"
-            mode="aspectFit"
-            aria-hidden="true"
-          ></image>
-          <text class="entry-title">学习天地</text>
-          <text class="entry-description">童谣跟读 · 文化科普</text>
-        </view>
-
-        <view
-          class="book-entry entry-original"
-          bindtap="navigateToModule"
-          data-url="/pages/original/original"
-          hover-class="entry-press"
-          hover-stay-time="120"
-          aria-role="button"
-          aria-label="第三章，原创剧场"
-        >
-          <view class="entry-topline">
-            <text class="entry-number">第三章</text>
-            <text class="entry-corner">叁</text>
-          </view>
-          <image
-            class="entry-watermark"
-            src="/static/tabbar/original-active.png"
-            mode="aspectFit"
-            aria-hidden="true"
-          ></image>
-          <text class="entry-title">原创剧场</text>
-          <text class="entry-description">原创视频 · 趣味绘本</text>
-        </view>
-      </view>
-
-      <view class="book-spine" aria-hidden="true">
-        <view class="spine-highlight"></view>
-      </view>
-
-      <view class="book-page right-page">
-        <view
-          class="book-entry entry-game"
-          bindtap="navigateToModule"
-          data-url="/pages/games/games"
-          hover-class="entry-press"
-          hover-stay-time="120"
-          aria-role="button"
-          aria-label="第二章，游戏乐园"
-        >
-          <view class="entry-topline">
-            <text class="entry-number">第二章</text>
-            <text class="entry-corner">贰</text>
-          </view>
-          <image
-            class="entry-watermark"
-            src="/static/tabbar/games-active.png"
-            mode="aspectFit"
-            aria-hidden="true"
-          ></image>
-          <text class="entry-title">游戏乐园</text>
-          <text class="entry-description">趣味闯关 · 快乐练习</text>
-        </view>
-
-        <view
-          class="book-entry entry-profile"
-          bindtap="navigateToModule"
-          data-url="/pages/profile/profile"
-          hover-class="entry-press"
-          hover-stay-time="120"
-          aria-role="button"
-          aria-label="第四章，我的成长"
-        >
-          <view class="entry-topline">
-            <text class="entry-number">第四章</text>
-            <text class="entry-corner">肆</text>
-          </view>
-          <image
-            class="entry-watermark"
-            src="/static/tabbar/profile-active.png"
-            mode="aspectFit"
-            aria-hidden="true"
-          ></image>
-          <text class="entry-title">我的成长</text>
-          <text class="entry-description">收藏记录 · 学习足迹</text>
-        </view>
-      </view>
-    </view>
-
-    <view class="book-mark book-mark-one"></view>
-    <view class="book-mark book-mark-two"></view>
-  </view>
-
-  <view class="extra-entries">
-    <view
-      class="extra-entry extra-community"
-      bindtap="goToCommunity"
-      hover-class="entry-press"
-      hover-stay-time="120"
-      aria-role="button"
-      aria-label="互动社区"
-    >
-      <image class="extra-icon" src="/static/ui/home/互动社区.jpg" mode="aspectFit" />
-      <view class="extra-copy">
-        <text class="extra-title">互动社区</text>
-        <text class="extra-desc">打卡排行 · 成就徽章</text>
-      </view>
-      <text class="feature-arrow">›</text>
+<view class="paper-page home-page">
+  <view class="material-scene">
+    <image class="material-art" src="/static/ui/paper/moon-alin.png" mode="aspectFit" aria-label="阿霖角色素材"></image>
+    <view class="material-copy">
+      <view class="material-heading"><text>粤语童谣</text><text>时光屋</text></view>
+      <navigator class="material-action" url="/pages/learn/learn" open-type="switchTab" hover-class="paper-press">
+        <image src="/static/ui/paper/home-play.svg" mode="aspectFit" aria-hidden="true"></image><text>开始学习</text>
+      </navigator>
     </view>
   </view>
 
-  <view class="closing-note">
-    <text class="closing-flower">✿</text>
-    <text>每天翻一页，让乡音陪着长大</text>
-    <text class="closing-flower">✿</text>
+  <view class="book-frame">
+    <view class="stitch-column" aria-hidden="true"><image src="/static/ui/paper/binding.svg" mode="scaleToFill"></image></view>
+    <view class="book-grid">
+      <view wx:for="{{chapters}}" wx:key="url" class="chapter-link chapter-{{index}}" data-url="{{item.url}}" bindtap="navigateToModule" hover-class="paper-press" aria-role="button">
+        <text class="chapter-no">{{item.chapter}}</text>
+        <text class="chapter-name">{{item.title}}</text>
+        <text class="chapter-summary">{{item.description}}</text>
+        <image class="chapter-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"></image>
+      </view>
+    </view>
+  </view>
+
+  <view class="paper-menu extra-community">
+    <view class="paper-menu-row" bindtap="goToCommunity" hover-class="paper-press" aria-role="button">
+      <view class="paper-menu-icon paper-menu-yellow"><image src="/static/ui/paper/profile-feedback.svg" mode="aspectFit" aria-hidden="true" /></view>
+      <view class="record-copy"><text class="paper-menu-label community-entry-title">互动社区</text><text class="record-note">打卡排行、成就徽章</text></view>
+      <text class="paper-menu-arrow" aria-hidden="true">›</text>
+    </view>
   </view>
 </view>

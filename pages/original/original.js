@@ -1,10 +1,13 @@
 const MANUAL_GROUP_ID = "manual-2-4-1";
+const videoGate = require("../../utils/original-video");
+
 Page({
   data: {
     isPageEntering: false,
     manualOpening: false
   },
   onShow() {
+    videoGate.showOriginalEntry(this);
     this.playEntryAnimation();
   },
   playEntryAnimation() {
@@ -12,8 +15,10 @@ Page({
       this.setData({ isPageEntering: true });
     });
   },
+  onHide() { videoGate.invalidate(this); },
+  onUnload() { videoGate.invalidate(this); },
   goVideo() {
-    wx.navigateTo({ url: "/pages/video-learning/video-learning" });
+    return videoGate.navigate(this);
   },
   goBook() {
     wx.navigateTo({ url: "/pages/picture-books/picture-books" });

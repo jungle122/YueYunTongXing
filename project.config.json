@@ -91,6 +91,34 @@
         "type": "file"
       },
       {
+        "value": "static/ui/alin.png",
+        "type": "file"
+      },
+      {
+        "value": "static/ui/home",
+        "type": "folder"
+      },
+      {
+        "value": "static/ui/learn",
+        "type": "folder"
+      },
+      {
+        "value": "static/ui/profile",
+        "type": "folder"
+      },
+      {
+        "value": "static/ui/original",
+        "type": "folder"
+      },
+      {
+        "value": "static/ui/text-science",
+        "type": "folder"
+      },
+      {
+        "value": "static/ui/games",
+        "type": "folder"
+      },
+      {
         "value": "static/头像图片A.webp",
         "type": "file"
       },

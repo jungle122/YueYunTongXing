@@ -9,6 +9,7 @@ var LEGACY_LEARNING_KEYS = [
   'learningHistory',
   'audio_likes',
   'audio_progress',
+  'audio_completion',
   'video_favorites',
   'text_science_collections',
   'text_science_read_progress',

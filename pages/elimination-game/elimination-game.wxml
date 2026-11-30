@@ -1,79 +1,40 @@
-<view class="elimination-game-page">
-  <view class="game-shell">
-    <view class="game-overview">
-      <view class="overview-copy">
-        <text class="overview-kicker">童谣词语配对</text>
-        <text class="overview-title">翻牌记忆</text>
-      </view>
-      <view class="overview-stats">
-        <view class="overview-stat"><text class="stat-number">{{score}}</text><text class="stat-label">得分</text></view>
-        <view class="stat-divider"></view>
-        <view class="overview-stat"><text class="stat-number">{{matches}}/8</text><text class="stat-label">配对</text></view>
-      </view>
-    </view>
-
-    <view class="timer-card {{10 >= timeLeft ? 'timer-danger' : ''}}">
-      <view class="timer-copy">
-        <text class="timer-label">剩余时间</text>
-        <text class="timer-value">{{timeLeft}} 秒</text>
-      </view>
-      <view class="timer-track"><view class="timer-fill" style="width:{{timeProgress}}%"></view></view>
-    </view>
-
-    <view wx:if="{{musicLoading}}" class="game-audio-loading-hint" aria-live="polite">音乐正在加载中，不影响继续游戏</view>
-
-    <view class="message-card {{messageClass}}">
-      <view class="message-symbol">{{messageClass === 'success' ? '✓' : (messageClass === 'error' ? '×' : 'i')}}</view>
-      <text class="message-text">{{messageText}}</text>
-    </view>
-
-    <view class="board-card">
-      <view class="board-heading">
-        <text class="board-title">童谣卡片桌</text>
-        <text class="board-hint" wx:if="{{isPreviewing}}">记住卡片位置！{{previewCountdown}}秒</text>
-        <text class="board-hint" wx:else>一次翻开两张</text>
-      </view>
-
-      <view class="game-board">
-        <view
-          wx:for="{{gameBoard}}"
-          wx:for-item="cell"
-          wx:for-index="idx"
-          wx:key="index"
-          class="game-cell {{cell.flipped || isPreviewing ? 'flipped' : ''}} {{cell.matched ? 'matched' : ''}} {{cell.selected ? 'selected' : ''}} {{isPreviewing ? 'previewing' : ''}} {{!cell.flipped && !cell.matched && !cell.selected ? 'face-down' : ''}}"
-          bindtap="selectCell"
-          data-index="{{idx}}"
-        >
-          <view class="cell-face cell-back">
-            <text class="back-pattern">🎵</text>
-          </view>
-          <view class="cell-face cell-front">
-            <text class="cell-corner">{{idx + 1}}</text>
-            <text class="cell-word">{{cell.word}}</text>
-            <text wx:if="{{cell.selected}}" class="selected-mark">✓</text>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <view class="controls">
-      <button class="game-btn new-game-btn" bindtap="startNewGame"><text class="btn-icon">↻</text><text>重新开局</text></button>
-      <button class="game-btn hint-btn" bindtap="showHint" disabled="{{!isGameActive || isPreviewing}}"><text class="btn-icon">💡</text><text>给我提示</text></button>
-    </view>
+<view class="paper-page match-shell">
+  <view class="match-metrics">
+    <view><text>{{isPreviewing ? '记忆时间' : '剩余时间'}}</text><text class="match-value">{{isPreviewing ? previewCountdown : timeLeft}}<text class="match-unit"> 秒</text></text></view>
+    <view><text>配对</text><text class="match-value">{{matches}}<text class="match-unit"> / 8</text></text></view>
+    <view><text>得分</text><text class="match-value">{{score}}</text></view>
+  </view>
+  <view class="game-track match-track {{isPreviewing ? 'track-preview' : (timeLeft <= 10 ? 'track-ending' : '')}}" aria-label="剩余时间"><view style="width:{{isPreviewing ? previewCountdown * 10 : timeProgress}}%;"></view></view>
+  <view class="match-prompt">
+    <text class="board-message message-{{messageClass}}" aria-live="polite">{{messageText}}</text>
+    <button class="settled-music" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicLoading ? '正在加载童谣' : (musicPlaying ? '暂停童谣' : '播放童谣')}}">
+      <view wx:if="{{musicLoading}}" class="game-audio-spinner" aria-hidden="true" />
+      <image wx:else src="/static/ui/paper/game-music-{{musicPlaying ? 'pause' : 'play'}}.svg" mode="aspectFit" aria-hidden="true"></image>
+    </button>
+    <image class="match-mascot" src="/static/ui/paper/alin-games.png" mode="aspectFit" aria-hidden="true"></image>
+  </view>
+  <view class="match-board" aria-label="童谣卡片">
+    <button wx:for="{{gameBoard}}" wx:key="index" class="match-card {{item.matched ? 'matched' : (isPreviewing ? 'preview' : (item.selected ? 'selected' : (item.flipped ? 'hint' : 'back')))}}" bindtap="selectCell" data-index="{{index}}" aria-disabled="{{!isGameActive || selectedCells.length === 2 || item.flipped || item.matched}}" aria-label="卡片 {{index + 1}}，{{isPreviewing || item.flipped || item.matched ? item.word : '未翻开'}}">
+      <text class="card-position" aria-hidden="true">{{index + 1}}</text>
+      <text wx:if="{{isPreviewing || item.flipped || item.matched}}" class="card-word">{{item.word}}</text>
+      <image wx:else class="card-note" src="/static/ui/paper/game-match-note.svg" mode="aspectFit" aria-hidden="true"></image>
+      <image wx:if="{{item.matched}}" class="card-check" src="/static/ui/paper/game-check.svg" mode="aspectFit" aria-hidden="true"></image>
+    </button>
+  </view>
+  <view class="match-actions">
+    <button class="match-hint {{!isGameActive || hintActive || selectedCells.length === 2 ? 'match-hint-idle' : ''}}" bindtap="showHint" aria-disabled="{{!isGameActive || hintActive || selectedCells.length === 2}}"><image src="/static/ui/paper/game-hint-{{!isGameActive || hintActive || selectedCells.length === 2 ? 'muted' : 'light'}}.svg" mode="aspectFit" aria-hidden="true"></image>给我提示</button>
+    <button class="match-restart" bindtap="startNewGame">重新开局</button>
   </view>
 
-  <view wx:if="{{showGameOver}}" class="modal">
-    <view class="modal-card game-over-card" catchtap="noop">
-      <view class="modal-symbol {{gameWon ? 'win-symbol' : 'time-symbol'}}">{{gameWon ? '★' : '⌛'}}</view>
-      <text class="modal-title">{{gameWon ? '挑战完成' : '时间到'}}</text>
-      <text class="modal-text">{{gameWon ? '8 组童谣词语全部配对成功' : '本轮完成了 ' + matches + ' 组配对'}}</text>
-      <text class="final-score">{{score}} 分</text>
-      <view class="result-summary">
-        <view class="result-item"><text class="result-number">{{matches}}/8</text><text class="result-label">完成配对</text></view>
-        <view class="result-divider"></view>
-        <view class="result-item"><text class="result-number">{{timeLeft}}</text><text class="result-label">剩余秒数</text></view>
-      </view>
-      <button class="modal-btn" bindtap="startNewGame">再玩一次</button>
+  <view wx:if="{{showGameOver}}" class="settled-mask">
+    <view class="settled-result match-result" role="dialog">
+      <image wx:if="{{!stickerFailed}}" class="result-art" src="/static/ui/paper/alin-{{gameWon ? 'celebrate' : 'encourage'}}.png" mode="aspectFit" binderror="onStickerError" aria-hidden="true"></image>
+      <text class="result-title">{{gameWon ? '挑战完成' : '时间到'}}</text>
+      <text class="result-copy">完成 {{matches}} / 8 组配对</text>
+      <text class="result-score">{{score}} 分</text>
+      <text class="result-time">剩余 {{timeLeft}} 秒</text>
+      <button class="primary result-action" bindtap="startNewGame">再玩一次</button>
+      <navigator class="result-back" open-type="switchTab" url="/pages/games/games">返回游戏乐园</navigator>
     </view>
   </view>
 </view>

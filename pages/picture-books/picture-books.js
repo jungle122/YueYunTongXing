@@ -1,5 +1,8 @@
 const MEDIA_TYPE = 'pictureBook';
+const user = require('../../utils/user.js');
+const learningSync = require('../../utils/learning-sync.js');
 const TEMP_URL_REFRESH_INTERVAL = 90 * 60 * 1000;
+const BOOK_SONGS = { yueguang: 'song18', dangdang: 'song20', qiqi: 'song23' };
 const BOOK_SUBTITLES = {
   yueguang: {
     1: '月光光，照地堂',
@@ -36,10 +39,13 @@ Page({
     currentPageIndex: 0,
     imageKey: 0,
     currentBook: null,
+    songId: '',
+    bookCollected: false,
     currentPagePath: '',
     totalPages: 0,
     currentTitle: '',
     currentSubtitle: '',
+    hasBookSubtitles: false,
     isLastPage: false,
     isFirstPage: true,
     displayBooks: [],
@@ -47,7 +53,8 @@ Page({
     loadError: ''
   },
 
-  onLoad() {
+  onLoad(options) {
+    this.pendingBookId = options && options.itemId || '';
     this.loadMedia();
   },
 
@@ -85,10 +92,11 @@ Page({
         throw new Error('暂时没有可用的绘本资源');
       }
 
-      var currentBookId = this.data.currentBookId;
+      var currentBookId = this.pendingBookId || this.data.currentBookId;
       var currentBookExists = books.some(function(book) {
         return book.id === currentBookId;
       });
+      this.pendingBookId = '';
 
       this.lastLoadedAt = Date.now();
       this.setData({
@@ -113,8 +121,13 @@ Page({
 
   normalizeBooks(groups) {
     return groups.map(function(group) {
-      var pages = (group.items || []).map(function(item) {
-        return item.url;
+      var pages = (group.items || []).map(function(item, idx) {
+        var pageNumber = Number(item && item.pageNumber);
+        if (!Number.isInteger(pageNumber) || pageNumber <= 0) {
+          var match = item && item.id ? /(\d+)$/.exec(String(item.id)) : null;
+          pageNumber = match ? Number(match[1]) : (idx + 1);
+        }
+        return item && item.url ? { url: item.url, pageNumber: pageNumber } : null;
       }).filter(Boolean);
 
       return {
@@ -140,31 +153,47 @@ Page({
     return this.data.books[0] || null;
   },
 
-  getCurrentPagePath() {
+  getCurrentPageEntry() {
     var book = this.getCurrentBook();
-    if (!book || !book.pages || this.data.currentPageIndex >= book.pages.length) return '';
-    return typeof book.pages[this.data.currentPageIndex] === 'string'
-      ? book.pages[this.data.currentPageIndex]
-      : '';
+    if (!book || !book.pages || this.data.currentPageIndex >= book.pages.length) return null;
+    var entry = book.pages[this.data.currentPageIndex];
+    if (typeof entry === 'string') return { url: entry, pageNumber: this.data.currentPageIndex + 1 };
+    return entry && entry.url ? entry : null;
+  },
+
+  getCurrentPagePath() {
+    var entry = this.getCurrentPageEntry();
+    return entry ? entry.url : '';
   },
   getCurrentSubtitle() {
     var book = this.getCurrentBook();
     if (!book || !book.subtitles) return '';
-    var subtitle = book.subtitles[this.data.currentPageIndex + 1];
+    var entry = this.getCurrentPageEntry();
+    var pageNumber = entry ? entry.pageNumber : (this.data.currentPageIndex + 1);
+    var subtitle = book.subtitles[pageNumber];
     return subtitle || '';
   },
   refreshCurrentBook() {
     var book = this.getCurrentBook();
     if (!book) return;
 
+    var readMap = user.getUserStorage('picture_books_read', {}) || {};
+    if (!readMap[book.id]) {
+      readMap[book.id] = true;
+      user.setUserStorage('picture_books_read', readMap);
+    }
+
     var currentPageIndex = Math.min(this.data.currentPageIndex, book.pages.length - 1);
     this.setData({ currentPageIndex: currentPageIndex });
     this.setData({
       currentBook: book,
+      songId: BOOK_SONGS[book.id] || '',
+      bookCollected: !!user.getUserStorage('picture_book_favorites', {})[book.id],
       currentTitle: book.title,
       totalPages: book.pages.length,
       currentPagePath: this.getCurrentPagePath(),
       currentSubtitle: this.getCurrentSubtitle(),
+      hasBookSubtitles: Boolean(book.subtitles),
       isFirstPage: currentPageIndex === 0,
       isLastPage: currentPageIndex >= book.pages.length - 1
     });
@@ -186,13 +215,46 @@ Page({
   },
 
   selectBook(e) {
-    var bookId = e.currentTarget.dataset.bookid;
+    this.openBook(e.currentTarget.dataset.bookid);
+  },
+
+  openBook(bookId) {
+    if (!this.data.books.some(book => book.id === bookId)) return;
     this.setData({
       currentBookId: bookId,
       currentPageIndex: 0,
       imageKey: this.data.imageKey + 1
     });
     this.refreshCurrentBook();
+  },
+
+  seekPage(event) {
+    var pageIndex = Number(event.detail.value);
+    if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= this.data.totalPages) return;
+    this.setData({ currentPageIndex: pageIndex, imageKey: this.data.imageKey + 1 });
+    this.refreshCurrentBook();
+  },
+
+  reread() {
+    this.openBook(this.data.currentBookId);
+  },
+
+  toggleCollect() {
+    const book = this.getCurrentBook();
+    if (!book) return;
+    const favorites = user.getUserStorage('picture_book_favorites', {});
+    if (favorites[book.id]) delete favorites[book.id];
+    else favorites[book.id] = { title: book.title, favoritedAt: new Date().toISOString() };
+    user.setUserStorage('picture_book_favorites', favorites);
+    learningSync.markDirty();
+    this.setData({ bookCollected: !!favorites[book.id] });
+  },
+
+  nextBook() {
+    var books = this.data.books;
+    if (!books.length) return;
+    var index = books.findIndex(book => book.id === this.data.currentBookId);
+    this.openBook(books[(index + 1) % books.length].id);
   },
 
   previousPage() {

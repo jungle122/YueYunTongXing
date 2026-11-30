@@ -1,88 +1,49 @@
-<view class="picture-puzzle-page">
-  <view wx:if="{{isLoading}}" class="state-card">
-    <text class="state-title">正在准备绘本拼图</text>
-    <text class="state-message">从小程序现有绘本中挑选本轮画面</text>
+<view class="paper-page picture-shell">
+  <view wx:if="{{isLoading || loadError}}" class="load-state" aria-live="polite">
+    <text>{{loadError || '正在准备绘本拼图'}}</text>
+    <button wx:if="{{loadError}}" class="primary" bindtap="retryLoad">重新加载</button>
   </view>
-
-  <view wx:elif="{{loadError}}" class="state-card">
-    <text class="state-title">绘本拼图暂时无法开始</text>
-    <text class="state-message">{{loadError}}</text>
-    <button class="state-button" bindtap="retryLoad">重新加载</button>
-  </view>
-
-  <view wx:else class="game-shell">
-    <view class="game-overview">
-      <view class="overview-copy">
-        <text class="overview-kicker">绘本拼图 · 3×3</text>
-        <text class="overview-title">第 {{currentRound + 1}} 关</text>
-      </view>
-      <view class="overview-stats">
-        <view class="overview-stat"><text class="stat-number">{{correctCount}}/9</text><text class="stat-label">已归位</text></view>
-        <view class="stat-divider"></view>
-        <view class="overview-stat"><text class="stat-number">{{score}}</text><text class="stat-label">得分</text></view>
+  <view wx:else>
+    <view class="game-stats">
+      <text class="game-stat-value">第 {{currentRound + 1}} / {{rounds.length}} 关</text>
+      <text>归位 <text class="game-stat-value">{{correctCount}} / 9</text></text>
+      <text>得分 <text class="game-stat-value">{{score}}</text></text>
+    </view>
+    <view class="game-track" aria-label="当前关卡"><view style="width:{{(currentRound + 1) * 100 / rounds.length}}%;"></view></view>
+    <view class="story-heading">
+      <view><text class="story-title">《{{currentGame.bookTitle}}》</text><text class="instruction" aria-live="polite">{{promptText}}</text></view>
+      <button class="settled-music" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicLoading ? '正在加载童谣' : (musicPlaying ? '暂停童谣' : '播放童谣')}}">
+        <view wx:if="{{musicLoading}}" class="game-audio-spinner" aria-hidden="true" />
+        <image wx:else src="/static/ui/paper/game-music-{{musicPlaying ? 'pause' : 'play'}}.svg" mode="aspectFit" aria-hidden="true"></image>
+      </button>
+      <image class="story-mascot" src="/static/ui/paper/alin-games.png" mode="aspectFit" aria-hidden="true"></image>
+    </view>
+    <view class="picture-mat" style="{{previewStyle}}">
+      <image wx:if="{{phase !== 'puzzle'}}" class="whole-picture" src="{{currentGame.imageUrl}}" mode="aspectFit" data-id="{{currentGame.id}}" bindload="onPreviewLoad" binderror="onImageError" aria-label="《{{currentGame.bookTitle}}》绘本内页"></image>
+      <view wx:else class="puzzle-board" aria-label="九块拼图">
+        <view wx:for="{{boardSlots}}" wx:key="index" class="puzzle-tile {{item.selected ? 'puzzle-selected' : ''}}" bindtap="placeTile" data-index="{{index}}" aria-role="button" aria-pressed="{{item.selected}}" aria-label="拼图第 {{index + 1}} 格">
+          <image class="tile-image" src="{{item.tile.imageUrl}}" style="{{item.tile.boardImageStyle}}" mode="scaleToFill" binderror="onImageError" aria-hidden="true"></image>
+          <view class="tile-edge" aria-hidden="true"></view>
+        </view>
       </view>
     </view>
-
-    <view class="round-progress" aria-label="当前第{{currentRound + 1}}关，共{{rounds.length}}关">
-      <view wx:for="{{rounds}}" wx:for-item="round" wx:for-index="roundIndex" wx:key="id" class="round-dot {{currentRound >= roundIndex ? 'round-dot-active' : ''}}"></view>
-    </view>
-
-    <view class="story-card">
-      <view class="story-heading">
-        <view>
-          <text class="story-label">本关绘本</text>
-          <text class="story-title">{{currentGame.bookTitle}}</text>
-        </view>
-        <text wx:if="{{phase === 'preview'}}" class="countdown">{{previewCountdown}}</text>
-      </view>
-      <text class="instruction">{{promptText}}</text>
-      <view wx:if="{{musicLoading}}" class="game-audio-loading-hint story-audio-loading" aria-live="polite">音乐正在加载中，不影响继续拼图</view>
-
-      <view wx:if="{{phase === 'preview'}}" class="preview-wrap" style="{{previewStyle}}">
-        <image class="preview-image" src="{{currentGame.imageUrl}}" mode="scaleToFill" binderror="onImageError" />
-        <button class="preview-skip" bindtap="skipPreview">我记住了</button>
-      </view>
-
-      <block wx:else>
-        <view class="puzzle-board" style="{{boardStyle}}">
-          <view
-            wx:for="{{boardSlots}}"
-            wx:for-item="slot"
-            wx:for-index="slotIndex"
-            wx:key="index"
-            class="board-slot slot-filled {{slot.selected ? 'slot-selected' : ''}}"
-            style="{{slotStyle}}"
-            data-index="{{slotIndex}}"
-            bindtap="placeTile"
-            aria-role="button"
-            aria-label="拼图第{{slotIndex + 1}}格{{slot.selected ? '，已选中' : ''}}"
-          >
-            <view class="tile-window" style="{{slotStyle}}">
-              <image class="tile-image" src="{{slot.tile.imageUrl}}" mode="scaleToFill" style="{{slot.tile.boardImageStyle}}" />
-            </view>
-          </view>
-        </view>
-
-        <view wx:if="{{phase === 'roundComplete'}}" class="round-complete-panel">
-          <view class="round-complete-mark">✓</view>
-          <view class="round-complete-copy">
-            <text class="round-complete-title">完整画面拼好啦</text>
-            <text class="round-complete-score">本关 +100 分</text>
-          </view>
-          <button class="round-complete-button" bindtap="nextRound">{{currentRound + 1 >= rounds.length ? '查看成绩' : '下一幅'}}</button>
-        </view>
-
+    <view class="round-action">
+      <block wx:if="{{phase === 'preview'}}">
+        <button class="primary" bindtap="skipPreview" disabled="{{!previewReady}}">我记住了</button><text class="round-countdown">{{previewCountdown}} 秒</text>
+      </block>
+      <block wx:elif="{{phase === 'roundComplete'}}">
+        <text>本关 +35 分</text><button class="primary" bindtap="nextRound">{{currentRound + 1 < rounds.length ? '下一幅' : '查看成绩'}}</button>
       </block>
     </view>
   </view>
-
-  <view wx:if="{{showGameOver}}" class="modal">
-    <view class="modal-card" catchtap="noop">
-      <view class="modal-symbol trophy-symbol">★</view>
-      <text class="modal-title">绘本拼图完成</text>
-      <text class="modal-text">本轮 {{rounds.length}} 幅绘本都回到正确位置了</text>
-      <text class="final-score">{{score}} 分</text>
-      <button class="modal-btn" bindtap="restartGame">再玩一次</button>
+  <view wx:if="{{showGameOver}}" class="settled-mask">
+    <view class="settled-result picture-result" role="dialog">
+      <image wx:if="{{!stickerFailed}}" class="result-art" src="/static/ui/paper/alin-celebrate.png" mode="aspectFit" binderror="onStickerError" aria-hidden="true"></image>
+      <text class="result-title">绘本拼图完成</text>
+      <text class="result-copy">三幅绘本都拼好啦</text>
+      <text class="result-score">{{score}} 分</text>
+      <button class="primary result-action" bindtap="restartGame">再玩一次</button>
+      <navigator class="result-back" open-type="switchTab" url="/pages/games/games">返回游戏乐园</navigator>
     </view>
   </view>
 </view>

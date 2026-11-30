@@ -141,6 +141,7 @@ Page({
         avatarType: this.data.avatarType,
         communityAvatarFileID: reusableAvatarFileID
       });
+      wx.removeStorageSync('profileSignedOut');
       if (!currentUser) await learningSyncModule.restore();
       getApp().globalData.profileError = '';
       this.setData({ isLoggedIn: true, identityError: '' });

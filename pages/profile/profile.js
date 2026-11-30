@@ -1,4 +1,7 @@
 var userModule = require('../../utils/user.js');
+var learningSync = require('../../utils/learning-sync.js');
+var gameScores = require('../../utils/game-scores.js');
+var favoritesUtil = require('../../utils/favorites.js');
 
 Page({
   data: {
@@ -14,13 +17,31 @@ Page({
     }
   },
   onLoad() {
+    this.pageVisible = true;
     this.checkLoginStatus();
     this.loadStats();
+    this.refreshAfterProfileReady();
   },
   onShow() {
+    this.pageVisible = true;
     this.playEntryAnimation();
     this.checkLoginStatus();
     this.loadStats();
+    this.refreshAfterProfileReady();
+  },
+  onHide() { this.pageVisible = false; },
+  onUnload() { this.pageVisible = false; },
+  refreshAfterProfileReady() {
+    var app = typeof getApp === 'function' ? getApp() : null;
+    var ready = app && app.globalData && app.globalData.profileReady;
+    if (!ready || typeof ready.then !== 'function') return;
+    var self = this;
+    ready.then(function() {
+      if (self.pageVisible) {
+        self.checkLoginStatus();
+        self.loadStats();
+      }
+    }).catch(function() {});
   },
   playEntryAnimation() {
     this.setData({ isPageEntering: false }, () => {
@@ -44,6 +65,20 @@ Page({
   },
   goToFeedback() {
     wx.navigateTo({ url: "/pages/feedback/feedback" });
+  },
+  requestLogout() {
+    wx.showModal({
+      title: "退出登录",
+      content: "退出当前体验账号？",
+      success: async ({ confirm }) => {
+        if (!confirm) return;
+        await Promise.allSettled([learningSync.syncNow(), gameScores.syncScores()]);
+        wx.setStorageSync("profileSignedOut", true);
+        userModule.logout();
+        this.checkLoginStatus();
+        this.loadStats();
+      }
+    });
   },
   checkLoginStatus() {
     var user = userModule.getCurrentUser();
@@ -69,11 +104,7 @@ Page({
         learningDaysSet.add(date);
       }
     });
-    var favoriteGroups = ["audio_likes", "video_favorites", "text_science_collections", "picture_book_favorites"];
-    var favCount = favoriteGroups.reduce(function(total, storageKey) {
-      var group = userModule.getUserStorage(storageKey, {});
-      return total + Object.keys(group).filter(function(key) { return !!group[key]; }).length;
-    }, 0);
+    var favCount = favoritesUtil.getValidFavoriteCount();
     var currentStreak = this.calculateStreak(historyList);
     this.setData({
       "stats.learningDays": learningDaysSet.size,

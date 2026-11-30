@@ -1,4 +1,5 @@
 {
   "navigationBarTitleText": "音频学习",
-  "usingComponents": {}
+  "usingComponents": {},
+  "navigationBarBackgroundColor": "#FFFDF5"
 }

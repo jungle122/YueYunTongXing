@@ -1,9 +1,9 @@
 ﻿var articles = [
   {
     id: "cantonese-history",
-    bgImagePath: "/static/ui/text-science/历史起源.jpg",
+
     icon: "卷",
-    iconImage: "/static/ui/text-science/历史起源.jpg",
+
     themeClass: "theme-history",
     sectionName: "童谣故事",
     title: "粤语童谣的历史起源",
@@ -16,9 +16,9 @@
   },
   {
     id: "festival-rhymes",
-    bgImagePath: "/static/ui/text-science/节日童谣.jpg",
+
     icon: "灯",
-    iconImage: "/static/ui/text-science/节日童谣.jpg",
+
     themeClass: "theme-festival",
     sectionName: "节日民俗",
     title: "传统节日的粤语童谣",
@@ -31,9 +31,9 @@
   },
   {
     id: "language-features",
-    bgImagePath: "/static/ui/text-science/语言特色.jpg",
+
     icon: "声",
-    iconImage: "/static/ui/text-science/语言特色.jpg",
+
     themeClass: "theme-language",
     sectionName: "语言奥秘",
     title: "粤语童谣的语言特色",
@@ -46,9 +46,9 @@
   },
   {
     id: "modern-development",
-    bgImagePath: "/static/ui/text-science/现代发展.jpg",
+
     icon: "新",
-    iconImage: "/static/ui/text-science/现代发展.jpg",
+
     themeClass: "theme-modern",
     sectionName: "今日传承",
     title: "现代粤语童谣的发展",

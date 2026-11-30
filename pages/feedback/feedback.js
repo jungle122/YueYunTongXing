@@ -1,17 +1,29 @@
 var userModule = require('../../utils/user.js');
 
+var POSTMARKS = [
+  ['粤韵信箱', '寄语', '点按星标，右上角邮戳会随心情变化'],
+  ['1 星回执', '细心改', '1 星 · 需改进'],
+  ['2 星回执', '再打磨', '2 星 · 一般'],
+  ['3 星回执', '续加油', '3 星 · 还不错'],
+  ['4 星好评', '很喜欢', '4 星 · 很满意'],
+  ['5 星满分', '真棒呀', '5 星 · 非常喜欢']
+];
+
 Page({
   data: {
     feedbackTypes: [
-      { value: 'suggestion', label: '建议', icon: '💡' },
-      { value: 'bug', label: '问题', icon: '🐛' },
-      { value: 'praise', label: '表扬', icon: '🌟' },
-      { value: 'other', label: '其他', icon: '📌' }
+      { value: 'suggestion', label: '建议' },
+      { value: 'bug', label: '问题' },
+      { value: 'praise', label: '表扬' },
+      { value: 'other', label: '其他' }
     ],
     selectedType: 'suggestion',
     rating: 0,
+    postmarks: POSTMARKS,
+    stampRevision: 0,
     ratingOptions: [1, 2, 3, 4, 5],
     feedbackContent: '',
+    postcardSent: false,
     isSubmitting: false,
     feedbackHistory: [],
     historyLoading: false,
@@ -22,9 +34,13 @@ Page({
     if (this.checkLogin()) {
       this.loadFeedbackHistory();
     } else {
-      this.historyRequest = {};
+      this.historyRequest = null;
       this.setData({ feedbackHistory: [], historyLoading: false, historyError: '' });
     }
+  },
+
+  onUnload: function() {
+    this.historyRequest = null;
   },
 
   checkLogin: function() {
@@ -51,15 +67,17 @@ Page({
 
   selectType: function(e) {
     var value = e.currentTarget.dataset.value;
-    this.setData({ selectedType: value });
+    if (!this.data.isSubmitting) this.setData({ selectedType: value, postcardSent: false });
   },
 
   onContentInput: function(e) {
-    this.setData({ feedbackContent: e.detail.value });
+    this.setData({ feedbackContent: e.detail.value, postcardSent: false });
   },
 
   selectRating: function(e) {
-    if (!this.data.isSubmitting) this.setData({ rating: Number(e.currentTarget.dataset.value) });
+    if (this.data.isSubmitting) return;
+    var rating = Number(e.currentTarget.dataset.value);
+    this.setData({ rating: rating, postcardSent: false, stampRevision: this.data.stampRevision + 1 });
   },
 
   clearRating: function() {
@@ -75,7 +93,11 @@ Page({
   },
 
   loadFeedbackHistory: async function() {
-    if (!wx.cloud || !userModule.isLoggedIn()) return;
+    if (!userModule.isLoggedIn()) return;
+    if (!wx.cloud) {
+      this.setData({ historyError: '当前版本暂不支持云服务' });
+      return;
+    }
     var request = {};
     this.historyRequest = request;
     this.setData({ historyLoading: true, historyError: '' });
@@ -140,8 +162,10 @@ Page({
       if (!result.ok) {
         submitErrorMessage = result.message || '提交失败，请稍后再试';
       } else {
+        var refreshHistory = this.data.historyLoading || this.data.historyError || !result.feedback || !result.feedback.id;
         var updates = {
           feedbackContent: '',
+          postcardSent: true,
           selectedType: 'suggestion',
           rating: 0,
           historyLoading: false,
@@ -153,8 +177,9 @@ Page({
             return item.id !== newest.id;
           })).slice(0, 50);
         }
-        this.historyRequest = {};
+        this.historyRequest = null;
         this.setData(updates);
+        if (refreshHistory) this.loadFeedbackHistory();
         submitted = true;
       }
     } catch (error) {

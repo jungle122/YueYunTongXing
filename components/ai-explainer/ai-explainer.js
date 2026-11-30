@@ -20,6 +20,10 @@ Component({
     toggle: function() { this.setData({ expanded: !this.data.expanded }); },
     inputQuestion: function(event) { this.setData({ question: event.detail.value }); },
     chooseQuestion: function(event) { if (!this.data.busy) this.setData({ question: event.currentTarget.dataset.question }); },
+    resetQuestion: function() {
+      if (this.data.busy) return;
+      this.setData({ question: '', answer: '', sourceTitle: '', error: '' });
+    },
     ask: async function() {
       var question = this.data.question.trim();
       if (this.data.busy) return;

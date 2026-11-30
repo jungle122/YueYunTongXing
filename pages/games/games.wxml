@@ -1,94 +1,56 @@
-<view class="hub-page games-page {{isPageEntering ? 'page-enter-active' : ''}}">
-  <view class="page-intro games-hero">
-    <text class="chapter-seal">第二章</text>
-    <text class="intro-title">今天想挑战哪一关？</text>
-    <text class="intro-description">每局都很轻巧，在玩耍中复习童谣和粤语表达。</text>
-    <text class="hero-ornament">★</text>
+<page-meta page-style="{{showScores ? 'overflow: hidden;' : ''}}"></page-meta>
+<view class="paper-page games-page">
+  <view class="paper-heading">
+    <view><text class="paper-title">游戏乐园</text><text class="paper-chapter">第二章</text></view>
+    <image class="paper-mascot" src="/static/ui/paper/alin-games.png" mode="aspectFit" aria-label="阿霖玩拼图"></image>
   </view>
-
-  <text class="section-caption">选择游戏</text>
-  <view class="feature-list">
-    <view class="feature-card chain-card" bindtap="startChain" hover-class="soft-press" hover-stay-time="120" aria-role="button" aria-label="开始童谣接龙">
-      <view class="feature-main">
-        <image class="feature-symbol chain-symbol" src="/static/ui/games/童谣接龙.jpg" mode="aspectFit" />
-        <view class="feature-copy">
-          <text class="feature-title">童谣接龙</text>
-          <text class="feature-description">根据上一句接出下一句，练习记忆和表达。</text>
-        </view>
-        <text class="feature-arrow">›</text>
-      </view>
-      <view class="game-meta">
-        <view class="difficulty-row">
-          <text class="meta-label">难度</text>
-          <view class="difficulty-dots" aria-label="难度三颗星">
-            <view class="difficulty-dot active-dot"></view>
-            <view class="difficulty-dot active-dot"></view>
-            <view class="difficulty-dot active-dot"></view>
-          </view>
-        </view>
+  <view class="game-total">
+    <view class="score-side">
+      <view class="trophy-mark" aria-hidden="true"><image src="/static/ui/paper/games-trophy.svg" mode="aspectFit"></image></view>
+      <view class="score-copy">
+        <text class="game-total-title">累计积分</text>
+        <view class="score-figures"><text class="game-total-value">{{total}} 分</text><text wx:if="{{myRank}}" class="game-rank-pill">第 {{myRank}} 名</text></view>
       </view>
     </view>
-
-    <view class="feature-card match-card" bindtap="startElimination" hover-class="soft-press" hover-stay-time="120" aria-role="button" aria-label="开始童谣消消乐">
-      <view class="feature-main">
-        <image class="feature-symbol match-symbol" src="/static/ui/games/童谣消消乐.jpg" mode="aspectFit" />
-        <view class="feature-copy">
-          <text class="feature-title">童谣消消乐</text>
-          <text class="feature-description">配对相同词语，在游戏里熟悉童谣词汇。</text>
-        </view>
-        <text class="feature-arrow">›</text>
-      </view>
-      <view class="game-meta">
-        <view class="difficulty-row">
-          <text class="meta-label">难度</text>
-          <view class="difficulty-dots" aria-label="难度两颗星">
-            <view class="difficulty-dot active-dot"></view>
-            <view class="difficulty-dot active-dot"></view>
-            <view class="difficulty-dot"></view>
-          </view>
-        </view>
-      </view>
+    <button class="game-score-button" bindtap="showScores"><text>排行榜</text><image src="/static/ui/paper/leaderboard-chevron.svg" mode="aspectFit" aria-hidden="true"></image></button>
+  </view>
+  <view class="game-grid">
+    <view wx:for="{{games}}" wx:key="id" class="game-entry game-{{item.id}}" bindtap="openGame" data-id="{{item.id}}" hover-class="paper-press" aria-role="button">
+      <view class="game-entry-copy"><text class="game-entry-title">{{item.title}}</text><text class="game-description">{{item.description}}</text></view>
+      <image class="game-entry-art" src="/static/ui/paper/entry-{{item.id}}.jpg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="game-footer"><text>{{item.detail}}</text><image class="paper-entry-arrow" src="/static/ui/paper/arrow-right.svg" mode="aspectFit" aria-hidden="true"></image></view>
     </view>
-
-    <view class="feature-card puzzle-card" bindtap="startPuzzle" hover-class="soft-press" hover-stay-time="120" aria-role="button" aria-label="开始歌词挑战">
-      <view class="feature-main">
-        <image class="feature-symbol puzzle-symbol" src="/static/ui/games/童谣拼图.jpg" mode="aspectFit" />
-        <view class="feature-copy">
-          <text class="feature-title">歌词挑战</text>
-          <text class="feature-description">逐字寻找或排列整句，用两种难度熟悉歌词。</text>
-        </view>
-        <text class="feature-arrow">›</text>
+  </view>
+  <view wx:if="{{showScores}}" class="game-sheet-mask" bindtap="hideScores">
+    <view class="game-score-sheet" catchtap="noop" aria-role="dialog" aria-label="游戏积分排行榜">
+      <view class="game-score-heading">
+        <view><text class="game-score-title">游戏积分排行榜</text><text class="game-score-sub">{{myRank ? '当前第 ' + myRank + ' 名 · ' : ''}}累计 {{total}} 分</text></view>
+        <button class="game-close" bindtap="hideScores" aria-label="关闭排行榜"><image src="/static/ui/paper/leaderboard-close.svg" mode="aspectFit" aria-hidden="true"></image></button>
       </view>
-      <view class="game-meta">
-        <view class="difficulty-row">
-          <text class="meta-label">难度</text>
-          <view class="difficulty-dots" aria-label="难度两颗星">
-            <view class="difficulty-dot active-dot"></view>
-            <view class="difficulty-dot active-dot"></view>
-            <view class="difficulty-dot"></view>
+      <scroll-view wx:if="{{leaders.length}}" class="game-score-list" style="height:{{leaders.length < 7 ? leaders.length * 59 + 2 : 391}}px" scroll-y aria-label="积分排名">
+        <view wx:for="{{leaders}}" wx:key="id" class="game-score-row rank-{{item.rank}} {{item.isMe ? 'is-me' : ''}}">
+          <text class="leader-rank">{{item.rank}}</text>
+          <text wx:if="{{item.isEmoji}}" class="leader-avatar leader-emoji" aria-hidden="true">{{item.avatar}}</text>
+          <image wx:else class="leader-avatar" src="{{item.avatar}}" mode="aspectFill" aria-hidden="true"></image>
+          <view class="leader-info">
+            <view class="leader-name-line"><text class="leader-name nickname-text">{{item.name}}</text><text wx:if="{{item.isMe}}" class="leader-me">我</text></view>
+            <text class="leader-tag">{{item.tag}}</text>
           </view>
+          <text class="leader-score">{{item.score}} 分</text>
         </view>
+      </scroll-view>
+      <view wx:else class="leaderboard-state" aria-live="polite">
+        <text wx:if="{{leaderboardState === 'loading'}}">正在加载排行榜</text>
+        <text wx:elif="{{leaderboardState === 'empty'}}">还没有玩家上榜</text>
+        <navigator wx:elif="{{leaderboardState === 'signedOut'}}" url="/pages/login/login" class="leaderboard-action">登录后查看排行榜</navigator>
+        <block wx:else><text>排行榜暂时无法加载</text><button class="leaderboard-action" bindtap="refreshScores">重试</button></block>
       </view>
-    </view>
-
-    <view class="feature-card picture-puzzle-card" bindtap="startPicturePuzzle" hover-class="soft-press" hover-stay-time="120" aria-role="button" aria-label="开始绘本拼图">
-      <view class="feature-main">
-        <image class="feature-symbol picture-puzzle-symbol" src="/static/ui/games/picture-puzzle.png" mode="aspectFit" />
-        <view class="feature-copy">
-          <text class="feature-title">绘本拼图</text>
-          <text class="feature-description">挑战3本绘本的3×3拼图，边听童谣边还原完整画面。</text>
+      <view class="score-breakdown">
+        <text class="score-breakdown-title">我的各游戏累计积分</text>
+        <view class="score-chips">
+          <view wx:for="{{games}}" wx:key="id" class="score-chip {{item.points ? 'has-score' : ''}}"><text>{{item.title}}</text><text class="chip-points">{{item.points}}</text></view>
         </view>
-        <text class="feature-arrow">›</text>
-      </view>
-      <view class="game-meta">
-        <view class="difficulty-row">
-          <text class="meta-label">难度</text>
-          <view class="difficulty-dots" aria-label="难度两颗星">
-            <view class="difficulty-dot active-dot"></view>
-            <view class="difficulty-dot active-dot"></view>
-            <view class="difficulty-dot"></view>
-          </view>
-        </view>
+        <text wx:if="{{scoreStatus}}" class="score-sync-note">{{scoreStatus}}</text>
       </view>
     </view>
   </view>

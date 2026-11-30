@@ -4,6 +4,7 @@ var DATA_KEYS = [
   'learningHistory',
   'audio_likes',
   'audio_progress',
+  'audio_completion',
   'video_favorites',
   'text_science_collections',
   'text_science_read_progress',
@@ -13,6 +14,7 @@ var DATA_KEYS = [
 ];
 var syncTimer = null;
 var syncPromise = null;
+var pendingRevision = 0;
 
 function getDefaultValue(key) {
   if (key === 'learningHistory' || key === 'checkins') return [];
@@ -30,6 +32,7 @@ function collectSnapshot() {
 
 function applySnapshot(snapshot) {
   DATA_KEYS.forEach(function(key) {
+    if (key === "audio_completion" && !Object.prototype.hasOwnProperty.call(snapshot || {}, key)) return;
     var value = snapshot && Object.prototype.hasOwnProperty.call(snapshot, key)
       ? snapshot[key]
       : getDefaultValue(key);
@@ -87,10 +90,16 @@ function getDirtyKey() {
 
 async function syncNow() {
   if (!userModule.isLoggedIn()) return;
-  if (syncPromise) return syncPromise;
+  if (syncPromise) {
+    await syncPromise;
+    if (wx.getStorageSync(getDirtyKey())) return syncNow();
+    return;
+  }
+  var dirtyKey = getDirtyKey();
+  var revision = pendingRevision;
   syncPromise = callCloud({ action: 'save', snapshot: collectSnapshot() })
     .then(function() {
-      wx.setStorageSync(getDirtyKey(), false);
+      if (revision === pendingRevision) wx.setStorageSync(dirtyKey, false);
     })
     .finally(function() {
       syncPromise = null;
@@ -100,6 +109,7 @@ async function syncNow() {
 
 function markDirty() {
   if (!userModule.isLoggedIn()) return;
+  pendingRevision++;
   wx.setStorageSync(getDirtyKey(), true);
   if (syncTimer) clearTimeout(syncTimer);
   syncTimer = setTimeout(function() {
@@ -118,7 +128,10 @@ async function restore() {
     await syncNow();
     return;
   }
+  var revision = pendingRevision;
+  var dirtyKey = getDirtyKey();
   var result = await callCloud({ action: 'get' });
+  if (revision !== pendingRevision || dirtyKey !== getDirtyKey()) return;
   if (result.exists) {
     applySnapshot(result.snapshot || {});
   } else if (hasLocalData(localSnapshot)) {
@@ -126,7 +139,28 @@ async function restore() {
   }
 }
 
+function confirmClearProgress(scope, label, refresh) {
+  const progressKeys = scope === "audio"
+    ? ["audio_progress", "audio_completion"]
+    : ["text_science_read_progress"];
+  const dirtyKey = getDirtyKey();
+  wx.showModal({
+    title: "清除学习进度",
+    content: "清除当前账号的" + label + "进度？清除后将从头开始统计，收藏和学习记录会保留。",
+    confirmText: "清除",
+    confirmColor: "#a94736",
+    success(result) {
+      if (!result.confirm || getDirtyKey() !== dirtyKey) return;
+      progressKeys.forEach(key => userModule.setUserStorage(key, {}));
+      markDirty();
+      refresh();
+      wx.showToast({ title: "学习进度已清除", icon: "success" });
+    }
+  });
+}
+
 module.exports = {
+  confirmClearProgress: confirmClearProgress,
   DATA_KEYS: DATA_KEYS,
   restore: restore,
   syncNow: syncNow,

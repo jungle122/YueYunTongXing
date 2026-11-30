@@ -1,32 +1,28 @@
 var userModule = require('../../utils/user.js');
 var communityModule = require('../../utils/community.js');
 var learningSyncModule = require('../../utils/learning-sync.js');
+var achievementsUtil = require('../../utils/achievements.js');
 
 Page({
   data: {
+    section: 'growth',
+    unlockedCount: 0,
+    unlockedSeriesCount: 0,
+    unlockedTierCount: 0,
+    totalTierCount: 40,
+    activeBadge: null,
     checkinStreak: 0,
+    checkinAnimated: false,
     totalCheckins: 0,
     todayCheckedIn: false,
     calendarDays: [],
-    achievements: [
-      { id: 'first_learn', name: '初学者', desc: '完成第一次学习', icon: '🌱', unlocked: false },
-      { id: 'checkin_3', name: '三日坚持', desc: '连续打卡3天', icon: '🔥', unlocked: false },
-      { id: 'checkin_7', name: '一周达人', desc: '连续打卡7天', icon: '⭐', unlocked: false },
-      { id: 'checkin_30', name: '月度之星', desc: '连续打卡30天', icon: '🏆', unlocked: false },
-      { id: 'study_60', name: '小时学者', desc: '累计学习60分钟', icon: '📚', unlocked: false },
-      { id: 'study_300', name: '粤语大师', desc: '累计学习300分钟', icon: '👑', unlocked: false },
-      { id: 'first_message', name: '分享达人', desc: '发布第一条成长分享', icon: '💬', unlocked: false },
-      { id: 'collect_5', name: '收藏家', desc: '收藏5个内容', icon: '💎', unlocked: false }
-    ],
+    achievements: [],
     todayStudySeconds: 0,
     todayStudyText: '今天还没有学习记录',
     templateGroups: [],
-    templateGroupLabels: [],
     currentTemplateOptions: [],
-    selectedGroupIndex: -1,
-    selectedGroupLabel: '',
+    selectedGroupIndex: 0,
     selectedTemplateIndex: -1,
-    selectedTemplateLabel: '',
     selectedTemplateId: '',
     selectedTemplateText: '',
     posts: [],
@@ -36,6 +32,11 @@ Page({
     nextCursor: '',
     hasMorePosts: false,
     isPublishing: false
+  },
+
+  changeSection: function(event) {
+    var section = event.currentTarget.dataset.section;
+    if (section === 'growth' || section === 'badges') this.setData({ section: section });
   },
 
   onLoad: function() {
@@ -88,7 +89,7 @@ Page({
     }
 
     var selectedGroupIndex = this.data.selectedGroupIndex;
-    if (selectedGroupIndex < 0 || selectedGroupIndex >= templateGroups.length) selectedGroupIndex = -1;
+    if (selectedGroupIndex < 0 || selectedGroupIndex >= templateGroups.length) selectedGroupIndex = 0;
     var currentTemplates = selectedGroupIndex >= 0 ? templateGroups[selectedGroupIndex].templates : [];
     var selectedTemplateIndex = -1;
     if (this.data.selectedTemplateId) {
@@ -99,6 +100,7 @@ Page({
         }
       }
     }
+    if (selectedTemplateIndex < 0) selectedTemplateIndex = currentTemplates.findIndex(template => !template.disabled);
     var selectedTemplate = selectedTemplateIndex >= 0 ? currentTemplates[selectedTemplateIndex] : null;
     var selectedTemplateText = selectedTemplate
       ? communityModule.renderTemplate(selectedTemplate.id, stats.todaySeconds)
@@ -107,12 +109,9 @@ Page({
       todayStudySeconds: stats.todaySeconds,
       todayStudyText: todayStudyText,
       templateGroups: templateGroups,
-      templateGroupLabels: templateGroups.map(function(group) { return group.icon + ' ' + group.title; }),
       currentTemplateOptions: this.formatTemplateOptions(currentTemplates),
       selectedGroupIndex: selectedGroupIndex,
-      selectedGroupLabel: selectedGroupIndex >= 0 ? templateGroups[selectedGroupIndex].icon + ' ' + templateGroups[selectedGroupIndex].title : '',
       selectedTemplateIndex: selectedTemplateIndex,
-      selectedTemplateLabel: selectedTemplate ? selectedTemplate.text : '',
       selectedTemplateId: selectedTemplate ? selectedTemplate.id : '',
       selectedTemplateText: selectedTemplateText
     });
@@ -156,9 +155,13 @@ Page({
     var user = userModule.getCurrentUser();
     if (user) userModule.updateCurrentUser({ checkinDays: checkins.length });
 
-    wx.showToast({ title: '打卡成功！', icon: 'success' });
+    this.setData({ checkinAnimated: true });
     this.loadCheckinData();
     this.loadAchievements();
+  },
+
+  finishCheckinAnimation: function() {
+    this.setData({ checkinAnimated: false });
   },
 
   calculateStreak: function(checkins) {
@@ -182,13 +185,15 @@ Page({
     var days = [];
     var now = new Date();
     var today = this.getTodayStr();
-    for (var i = 6; i >= 0; i -= 1) {
-      var date = new Date(now);
-      date.setDate(date.getDate() - i);
+    var first = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
+    for (var i = 0; i < 7; i += 1) {
+      var date = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
       var dateStr = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
       days.push({
         date: dateStr,
         day: date.getDate(),
+        weekday: dateStr === today ? '今' : '一二三四五六日'[i],
+        stamp: '听读童唱悦学粤'[i],
         checked: checkins.indexOf(dateStr) >= 0,
         today: dateStr === today
       });
@@ -196,55 +201,44 @@ Page({
     return days;
   },
 
-  // === 本机成就系统 ===
+  // === 本机成就系统（Steam 风格多星进阶） ===
   loadAchievements: function() {
     if (!userModule.getCurrentUser()) return;
-
-    var checkins = userModule.getUserStorage('checkins', []);
-    var streak = this.calculateStreak(checkins);
-    var totalMinutes = communityModule.getLearningStats().totalMinutes;
-    var postsSent = userModule.getUserStorage('community_posts_sent', 0);
-    var favoriteGroups = ['audio_likes', 'video_favorites', 'text_science_collections', 'picture_book_favorites'];
-    var favCount = favoriteGroups.reduce(function(total, storageKey) {
-      var group = userModule.getUserStorage(storageKey, {});
-      return total + Object.keys(group).filter(function(key) { return !!group[key]; }).length;
-    }, 0);
-
-    var achievements = this.data.achievements.map(function(item) {
-      var unlocked = false;
-      switch (item.id) {
-        case 'first_learn': unlocked = totalMinutes > 0 || checkins.length > 0; break;
-        case 'checkin_3': unlocked = streak >= 3; break;
-        case 'checkin_7': unlocked = streak >= 7; break;
-        case 'checkin_30': unlocked = streak >= 30; break;
-        case 'study_60': unlocked = totalMinutes >= 60; break;
-        case 'study_300': unlocked = totalMinutes >= 300; break;
-        case 'first_message': unlocked = postsSent > 0; break;
-        case 'collect_5': unlocked = favCount >= 5; break;
-      }
-      return { id: item.id, name: item.name, desc: item.desc, icon: item.icon, unlocked: unlocked };
+    var summary = achievementsUtil.evaluateAchievements();
+    var activeBadge = this.data.activeBadge;
+    var nextActive = activeBadge
+      ? (summary.items.find(function(item) { return item.id === activeBadge.id; }) || null)
+      : null;
+    this.setData({
+      achievements: summary.items,
+      unlockedCount: summary.unlockedSeriesCount,
+      unlockedSeriesCount: summary.unlockedSeriesCount,
+      unlockedTierCount: summary.unlockedTierCount,
+      totalTierCount: summary.totalTierCount,
+      activeBadge: nextActive
     });
-    this.setData({ achievements: achievements });
   },
+
+  showBadge: function(event) {
+    var id = event && event.currentTarget && event.currentTarget.dataset ? event.currentTarget.dataset.id : '';
+    var badge = this.data.achievements.find(function(item) { return item.id === id; });
+    if (badge) this.setData({ activeBadge: badge });
+  },
+
+  hideBadge: function() { this.setData({ activeBadge: null }); },
+  noop: function() {},
 
   // === 云端成长分享 ===
   onTemplateGroupChange: function(event) {
-    var groupIndex = Number(event.detail.value);
+    var groupIndex = Number(event.currentTarget.dataset.index);
     var group = this.data.templateGroups[groupIndex];
     if (!group) return;
-    this.setData({
-      selectedGroupIndex: groupIndex,
-      selectedGroupLabel: group.icon + ' ' + group.title,
-      currentTemplateOptions: this.formatTemplateOptions(group.templates),
-      selectedTemplateIndex: -1,
-      selectedTemplateLabel: '',
-      selectedTemplateId: '',
-      selectedTemplateText: ''
-    });
+    this.setData({ selectedGroupIndex: groupIndex, selectedTemplateId: '' });
+    this.refreshStudyData();
   },
 
   onTemplateChange: function(event) {
-    var templateIndex = Number(event.detail.value);
+    var templateIndex = Number(event.currentTarget.dataset.index);
     var option = this.data.currentTemplateOptions[templateIndex];
     if (!option) return;
     if (option.disabled) {
@@ -253,7 +247,6 @@ Page({
     }
     this.setData({
       selectedTemplateIndex: templateIndex,
-      selectedTemplateLabel: option.text,
       selectedTemplateId: option.id,
       selectedTemplateText: communityModule.renderTemplate(option.id, this.data.todayStudySeconds)
     });
@@ -298,7 +291,6 @@ Page({
       learningSyncModule.markDirty();
       this.setData({
         selectedTemplateIndex: -1,
-        selectedTemplateLabel: '',
         selectedTemplateId: '',
         selectedTemplateText: ''
       });

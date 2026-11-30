@@ -1,200 +1,83 @@
-<view class="puzzle-game-page">
-  <view wx:if="{{!selectedMode}}" class="mode-shell">
-    <view class="mode-hero">
-      <text class="mode-kicker">歌词挑战</text>
-      <text class="mode-title">选择一种歌词挑战</text>
-      <text class="mode-description">从逐字寻找开始，或者挑战整句排序。</text>
-      <text class="mode-hero-ornament">字</text>
+<view class="paper-page lyrics-shell">
+  <view wx:if="{{!selectedMode}}">
+    <view class="mode-heading"><text class="mode-title">选择玩法</text><image class="mode-mascot" src="/static/ui/paper/alin-games.png" mode="aspectFit" aria-hidden="true"></image></view>
+    <view class="mode-entry" bindtap="chooseMode" data-mode="tap" hover-class="paper-press" aria-role="button">
+      <image class="mode-icon" src="/static/ui/paper/game-tap.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view><text class="mode-label">歌词点字</text><text class="entry-detail">按顺序点出每个字</text></view>
+      <image class="mode-arrow" src="/static/ui/paper/directory-chevron.svg" mode="aspectFit" aria-hidden="true"></image>
     </view>
-    <text class="mode-section-caption">选择玩法</text>
-    <view class="mode-list">
-      <view class="mode-card tap-mode" data-mode="tap" bindtap="chooseMode" hover-class="mode-pressed" hover-stay-time="120" aria-role="button" aria-label="开始歌词点字简单模式">
-        <view class="mode-card-main">
-          <image class="mode-symbol" src="/static/ui/games/lyric-tap.png" mode="aspectFit" />
-          <view class="mode-card-copy">
-            <text class="mode-card-title">歌词点字</text>
-            <text class="mode-card-description">听童谣，按歌词顺序点出打乱的字。</text>
-          </view>
-          <text class="mode-card-arrow">›</text>
-        </view>
-        <view class="mode-card-meta">
-          <text class="mode-meta-label">难度</text>
-          <view class="mode-difficulty" aria-label="难度一颗星">
-            <view class="mode-dot mode-dot-active"></view><view class="mode-dot"></view><view class="mode-dot"></view>
-          </view>
-        </view>
-      </view>
-      <view class="mode-card sort-mode" data-mode="sort" bindtap="chooseMode" hover-class="mode-pressed" hover-stay-time="120" aria-role="button" aria-label="开始整句排序进阶模式">
-        <view class="mode-card-main">
-          <image class="mode-symbol" src="/static/ui/games/lyric-sort.png" mode="aspectFit" />
-          <view class="mode-card-copy">
-            <text class="mode-card-title">整句排序</text>
-            <text class="mode-card-description">把打乱的歌词句子放回原本顺序。</text>
-          </view>
-          <text class="mode-card-arrow">›</text>
-        </view>
-        <view class="mode-card-meta">
-          <text class="mode-meta-label">难度</text>
-          <view class="mode-difficulty" aria-label="难度两颗星">
-            <view class="mode-dot mode-dot-active"></view><view class="mode-dot mode-dot-active"></view><view class="mode-dot"></view>
-          </view>
-        </view>
-      </view>
+    <view class="mode-entry sort-entry" bindtap="chooseMode" data-mode="sort" hover-class="paper-press" aria-role="button">
+      <image class="mode-icon" src="/static/ui/paper/game-sort.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view><text class="mode-label">整句排序</text><text class="entry-detail">把歌词放回原来的顺序</text></view>
+      <image class="mode-arrow" src="/static/ui/paper/directory-chevron.svg" mode="aspectFit" aria-hidden="true"></image>
     </view>
   </view>
 
-  <view wx:else class="game-shell">
-    <view class="game-overview">
-      <view class="overview-copy">
-        <text class="overview-kicker">{{selectedMode === 'tap' ? '歌词点字 · 简单' : '整句排序 · 进阶'}}</text>
-        <text class="overview-title">第 {{currentPuzzle + 1}} 关</text>
-      </view>
-      <view class="overview-stats">
-        <view class="overview-stat"><text class="stat-number">{{score}}</text><text class="stat-label">得分</text></view>
-        <view class="stat-divider"></view>
-        <view class="overview-stat"><text class="stat-number">{{elapsedTime}}</text><text class="stat-label">秒</text></view>
-      </view>
+  <view wx:else>
+    <view class="game-stats">
+      <text class="game-stat-value">第 {{currentPuzzle < 3 ? currentPuzzle + 1 : 3}} / 3 关</text>
+      <text>得分 <text class="game-stat-value">{{score}}</text></text>
+      <text>用时 <text class="game-stat-value">{{elapsedTime}}</text> 秒</text>
     </view>
-
-    <view class="game-toolbar">
-      <button class="back-mode-btn" bindtap="backToModes">‹ 换个玩法</button>
-      <view class="round-progress" aria-label="当前第{{currentPuzzle + 1}}关">
-        <view wx:for="{{selectedMode === 'tap' ? tapChallenges : selectedPuzzles}}" wx:for-item="puzzle" wx:for-index="roundIndex" wx:key="songId" class="round-dot {{currentPuzzle >= roundIndex ? 'round-dot-active' : ''}}"></view>
+    <view class="game-track" aria-label="当前关卡"><view style="width:{{(currentPuzzle < 3 ? currentPuzzle + 1 : 3) * 100 / 3}}%;"></view></view>
+    <view class="song-heading">
+      <view>
+        <text class="song-title">《{{currentPuzzleData.songTitle}}》</text>
+        <text class="song-step">{{selectedMode === 'tap' ? '第 ' + (currentPhraseIndex < currentPuzzleData.phrases.length ? currentPhraseIndex + 1 : currentPuzzleData.phrases.length) + ' / ' + currentPuzzleData.phrases.length + ' 句' : '先选一句，再点右边的位置'}}</text>
       </view>
-    </view>
-
-    <view class="game-music-player">
-      <button class="game-music-toggle" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicPlaying ? '暂停童谣' : '播放童谣'}}">
-        <view wx:if="{{musicPlaying}}" class="game-music-pause"><view></view><view></view></view>
-        <view wx:else class="game-music-play"></view>
+      <button class="settled-music" bindtap="toggleMusic" disabled="{{!musicAvailable}}" aria-label="{{musicLoading ? '正在加载童谣' : (musicPlaying ? '暂停童谣' : '播放童谣')}}">
+        <view wx:if="{{musicLoading}}" class="game-audio-spinner" aria-hidden="true" />
+        <image wx:else src="/static/ui/paper/game-music-{{musicPlaying ? 'pause' : 'play'}}.svg" mode="aspectFit" aria-hidden="true"></image>
       </button>
-      <view class="game-music-main">
-        <view class="game-music-heading">
-          <text class="game-music-title">{{currentPuzzleData.songTitle || '本关童谣'}}</text>
-          <text class="game-music-status">{{musicLoading ? '加载中' : (musicAvailable ? (musicPlaying ? '播放中' : '已暂停') : '暂无配乐')}}</text>
-        </view>
-        <slider class="game-music-slider" min="0" max="{{musicDuration || 1}}" step="1" value="{{musicCurrentTime}}" disabled="{{!musicAvailable}}" activeColor="#6f9d71" backgroundColor="#e2dfcf" block-color="#fffaf0" block-size="16" bindchanging="onMusicProgressChanging" bindchange="onMusicProgressChange" aria-label="童谣播放进度" />
-        <view class="game-music-time"><text>{{musicCurrentTimeText}}</text><text>{{musicDurationText}}</text></view>
-      </view>
+      <image class="song-mascot" src="/static/ui/paper/alin-games.png" mode="aspectFit" aria-hidden="true"></image>
     </view>
 
-    <view wx:if="{{selectedMode === 'tap'}}" class="puzzle-card tap-card">
-      <view class="puzzle-heading">
-        <text class="puzzle-kicker">第 {{currentPhraseIndex + 1}} 句 / 共 {{currentPuzzleData.phrases.length}} 句</text>
-        <text class="puzzle-title">{{currentPuzzleData.title}}</text>
+    <view wx:if="{{selectedMode === 'tap'}}">
+      <view class="target-line" aria-label="本句点字进度">
+        <text wx:for="{{targetCharacters}}" wx:key="id" class="target-cell target-{{item.state}}" aria-label="{{item.text || '第 ' + (index + 1) + ' 字待填'}}">{{item.text}}</text>
       </view>
-
-      <view class="tap-guide">
-        <text class="tap-guide-label">已经点出的歌词</text>
-        <view class="target-characters">
-          <text wx:for="{{targetCharacters}}" wx:for-item="character" wx:key="id" class="target-character target-{{character.state}}">{{character.text || '　'}}</text>
-        </view>
-        <text class="tap-prompt">{{tapPrompt}}</text>
+      <text class="tap-feedback {{tapPrompt === '这个字不在这里，再试一次' ? 'tap-wrong' : ''}}" aria-live="polite">{{tapPrompt}}</text>
+      <view class="characters" aria-label="待选字">
+        <button wx:for="{{characterCards}}" wx:key="id" class="character {{item.used ? 'used' : (item.id === wrongCharacterId ? 'wrong' : (index === tapHintIndex ? 'hint' : ''))}}" bindtap="selectCharacter" data-index="{{index}}" aria-disabled="{{item.used || isPhraseComplete}}">{{item.text}}</button>
       </view>
-
-      <view class="character-board">
-        <view
-          wx:for="{{characterCards}}"
-          wx:for-item="card"
-          wx:for-index="cardIndex"
-          wx:key="id"
-          class="character-card {{card.used ? 'character-used' : ''}} {{wrongCharacterId === card.id ? 'character-wrong' : ''}}"
-          data-index="{{cardIndex}}"
-          bindtap="selectCharacter"
-          aria-role="button"
-          aria-label="{{card.used ? '已完成' : '选择'}}{{card.text}}"
-        >{{card.text}}</view>
-      </view>
-
-      <text class="game-note">点错不扣分，可以继续听童谣再试</text>
+      <button class="secondary hint-button tap-hint" bindtap="showTapHint" disabled="{{isPhraseComplete}}"><image src="/static/ui/paper/game-hint.svg" mode="aspectFit" aria-hidden="true"></image>给我提示</button>
     </view>
-
-    <view wx:else class="puzzle-card">
-      <view class="puzzle-heading">
-        <text class="puzzle-kicker">先选句子，再放进对应位置</text>
-        <text class="puzzle-title">{{currentPuzzleData.title}}</text>
-      </view>
-
-      <view class="slot-section">
-        <view class="section-heading"><text class="section-title">童谣顺序</text><text class="section-hint">点已放句子可取回</text></view>
-        <view class="puzzle-slots">
-          <view
-            wx:for="{{puzzleSlots}}"
-            wx:for-item="slot"
-            wx:for-index="idx"
-            wx:key="position"
-            class="puzzle-slot {{slot.content ? 'slot-filled' : ''}} {{slot.placed ? 'slot-placed' : ''}} {{sortHintSlotIndex === idx ? 'slot-hint-target' : ''}} {{sortHintSourceSlotIndex === idx ? 'slot-hint-source' : ''}}"
-            data-position="{{idx}}"
-            bindtap="placePiece"
-            aria-role="button"
-            aria-label="第{{idx + 1}}句，{{slot.content || slot.placeholder}}{{slot.content ? '，点击取回或替换' : ''}}"
-          >
-            <text class="slot-number">{{idx + 1}}</text>
-            <text class="slot-content">{{slot.content || slot.placeholder}}</text>
-          </view>
+    <view wx:else>
+      <view class="sort-board">
+        <view>
+          <text class="bank-heading">待选句子</text>
+          <scroll-view class="line-bank" style="height:{{bankHeight}}px;" scroll-y scroll-into-view="{{hintPieceId}}" aria-label="待选句子">
+            <button wx:for="{{availablePieces}}" wx:key="index" id="piece-{{index}}" class="line-piece {{item.used ? 'used' : (item.selected ? 'selected' : (index === sortHintPieceIndex ? 'hint' : ''))}}" bindtap="selectPiece" data-index="{{index}}" aria-disabled="{{item.used}}">{{item.text}}</button>
+          </scroll-view>
+        </view>
+        <view>
+          <text class="bank-heading">歌词顺序</text>
+          <scroll-view class="line-bank" style="height:{{bankHeight}}px;" scroll-y scroll-into-view="{{hintSlotId}}" aria-label="歌词顺序">
+            <button wx:for="{{puzzleSlots}}" wx:key="position" id="slot-{{index}}" class="line-slot {{item.locked ? 'locked' : (index === sortHintSlotIndex || index === sortHintSourceSlotIndex ? 'hint' : (item.content ? 'filled' : ''))}}" bindtap="placePiece" data-position="{{index}}" aria-disabled="{{item.locked || (!item.content && selectedPieceIndex < 0)}}">
+              <text class="slot-index">{{index + 1}}</text><text>{{item.content || '待放入'}}</text><image wx:if="{{item.locked}}" class="slot-check" src="/static/ui/paper/game-check.svg" mode="aspectFit" aria-hidden="true"></image>
+            </button>
+          </scroll-view>
         </view>
       </view>
-
-      <view class="piece-section">
-        <view class="section-heading"><text class="section-title">待选句子</text><text class="section-hint">先点选一张</text></view>
-        <view class="pieces-area">
-          <view
-            wx:for="{{availablePieces}}"
-            wx:for-item="piece"
-            wx:for-index="idx"
-            wx:key="index"
-            class="puzzle-piece {{piece.selected ? 'piece-selected' : ''}} {{piece.used ? 'piece-used' : ''}} {{sortHintPieceIndex === idx ? 'piece-hint' : ''}}"
-            data-piece="{{piece}}"
-            data-index="{{idx}}"
-            bindtap="selectPiece"
-            aria-role="button"
-            aria-label="{{piece.used ? '已使用' : '选择'}}{{piece.text}}"
-          >
-            <text class="piece-text">{{piece.text}}</text>
-            <text wx:if="{{piece.selected}}" class="piece-status">已选</text>
-            <text wx:if="{{piece.used}}" class="piece-status used-status">已放入</text>
-          </view>
-        </view>
+      <text class="sort-feedback" aria-live="polite">{{sortHintText}}</text>
+      <button class="primary" bindtap="checkAnswer">检查顺序</button>
+      <view class="game-actions">
+        <button class="secondary hint-button" bindtap="showSortHint"><image src="/static/ui/paper/game-hint.svg" mode="aspectFit" aria-hidden="true"></image>给我提示</button>
+        <button class="secondary" bindtap="resetPuzzle">重新排列</button>
+        <button class="secondary" bindtap="nextPuzzle">跳过本题</button>
       </view>
-
-      <view wx:if="{{sortHintText}}" class="sort-hint-message">{{sortHintText}}</view>
-
-      <view class="game-controls">
-        <button class="control-btn primary-btn" bindtap="checkAnswer"><text class="button-icon">✓</text><text>检查顺序</text></button>
-        <button class="control-btn hint-control-btn" bindtap="showSortHint"><text class="button-icon">◇</text><text>提示</text></button>
-        <button class="control-btn reset-btn" bindtap="resetPuzzle"><text class="button-icon">↻</text><text>重新排列</text></button>
-      </view>
-      <button class="skip-btn" bindtap="nextPuzzle">跳过本题</button>
     </view>
   </view>
 
-  <view wx:if="{{showResultModal}}" class="modal" bindtap="nextPuzzle">
-    <view class="modal-card correct-card" catchtap="noop">
-      <view class="modal-symbol correct-symbol">✓</view>
-      <text class="modal-title">{{selectedMode === 'tap' ? '歌词点完啦' : '顺序正确'}}</text>
-      <text class="modal-text">{{selectedMode === 'tap' ? '这一关的歌词都按顺序找到了' : '完整童谣已经拼好啦'}}</text>
-      <text class="score-reward">+100 分</text>
-      <button class="modal-btn" bindtap="nextPuzzle">{{currentPuzzle + 1 >= (selectedMode === 'tap' ? tapChallenges.length : selectedPuzzles.length) ? '查看成绩' : '下一题'}}</button>
-    </view>
-  </view>
-
-  <view wx:if="{{showWrongModal}}" class="modal" bindtap="closeWrongModal">
-    <view class="modal-card wrong-card" catchtap="noop">
-      <view class="modal-symbol wrong-symbol">×</view>
-      <text class="modal-title">顺序还不对</text>
-      <text class="modal-text">当前排列会保留。关闭后点已放入的句子取回，也可以选择新句子直接替换</text>
-      <button class="modal-btn" bindtap="closeWrongModal">继续调整</button>
-    </view>
-  </view>
-
-  <view wx:if="{{showGameOverModal}}" class="modal" bindtap="noop">
-    <view class="modal-card game-over-card" catchtap="noop">
-      <view class="modal-symbol trophy-symbol">★</view>
-      <text class="modal-title">挑战完成</text>
-      <text class="modal-text">本轮 {{selectedMode === 'tap' ? tapChallenges.length : selectedPuzzles.length}} 首童谣都挑战结束了</text>
-      <text class="final-score">{{score}} 分</text>
-      <button class="modal-btn" bindtap="restartGame">再玩一次</button>
-      <button class="modal-secondary" bindtap="backToModes">换个玩法</button>
+  <view wx:if="{{showGameOverModal || showResultModal}}" class="settled-mask">
+    <view class="settled-result" role="dialog">
+      <image wx:if="{{!stickerFailed}}" class="result-art" src="/static/ui/paper/alin-celebrate.png" mode="aspectFit" binderror="onStickerError" aria-hidden="true"></image>
+      <text class="result-title">{{showGameOverModal ? '挑战完成' : (selectedMode === 'tap' ? '歌词点完啦' : '顺序正确')}}</text>
+      <text class="result-copy">{{showGameOverModal ? '已结束 3 关，用时 ' + elapsedTime + ' 秒' : '第 ' + (currentPuzzle + 1) + ' 关完成'}}</text>
+      <text class="result-score">{{showGameOverModal ? score + ' 分' : '+35 分'}}</text>
+      <button wx:if="{{showGameOverModal}}" class="primary result-action" bindtap="restartGame">再玩一次</button>
+      <button wx:else class="primary result-action" bindtap="nextPuzzle">{{currentPuzzle >= 2 ? '查看成绩' : '下一题'}}</button>
+      <button wx:if="{{showGameOverModal}}" class="result-back" bindtap="backToModes">换个玩法</button>
     </view>
   </view>
 </view>

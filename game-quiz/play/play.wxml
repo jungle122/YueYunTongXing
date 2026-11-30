@@ -1,0 +1,61 @@
+<view wx:if="{{title}}" class="paper-page quiz-page">
+  <view class="quiz-stats">
+    <text class="quiz-stat-value">第 {{index + 1}} / {{total}} 题</text>
+    <text>得分 <text class="quiz-stat-value">{{score}}</text></text>
+    <text>答对 <text class="quiz-stat-value">{{correct}}</text> 题</text>
+  </view>
+  <view class="quiz-track" aria-hidden="true">
+    <view class="quiz-track-fill quiz-fill-{{color}}" style="width:{{(index + 1) * 100 / total}}%;"></view>
+  </view>
+  <view class="quiz-stage quiz-{{color}} quiz-{{kind}}">
+    <block wx:if="{{kind === 'guess-song'}}">
+      <button class="clip-button {{clipPlaying || clipBusy ? 'clip-button-active' : ''}}" bindtap="toggleClip" aria-label="{{clipBusy ? '取消加载童谣片段' : (clipPlaying ? '暂停播放' : '播放童谣片段')}}">
+        <view wx:if="{{clipBusy}}" class="game-audio-spinner" aria-hidden="true" />
+        <image wx:else src="/static/ui/paper/player-{{clipPlaying ? 'pause' : 'headphones'}}.svg" mode="aspectFit" aria-hidden="true" />
+      </button>
+      <text wx:if="{{clipError}}" class="quiz-error">{{clipError}}</text>
+      <text wx:else>{{clipPlaying ? '正在播放童谣片段…' : (clipBusy ? '正在加载片段…' : '点击聆听童谣片段')}}</text>
+      <text class="quiz-stage-sub">支持反复重播 · 听清旋律再作答</text>
+      <view class="quiz-wave {{clipPlaying ? 'quiz-wave-playing' : ''}}" aria-hidden="true"><view></view><view></view><view></view><view></view></view>
+    </block>
+    <block wx:else>
+      <text wx:if="{{song}}" class="quiz-song">出自《{{song}}》</text>
+      <text wx:if="{{kind === 'translate'}}" class="quiz-stage-sub">选出对应的普通话意思</text>
+      <text class="quiz-word">{{word}}</text>
+      <text wx:if="{{kind === 'guess-item'}}" class="quiz-stage-sub">找出图中对应的物品或场景</text>
+      <view wx:if="{{kind === 'translate' && hint}}" class="quiz-hint-slot">
+        <text wx:if="{{hintRevealed || answered}}" class="quiz-example">日常例句：{{hint}}</text>
+        <button wx:else class="quiz-button quiz-hint-button" bindtap="revealHint">
+          <image src="/static/ui/paper/game-hint.svg" mode="aspectFit" aria-hidden="true" />
+          <text>提示</text>
+        </button>
+      </view>
+    </block>
+  </view>
+  <text wx:if="{{imageError}}" class="quiz-error">图片加载失败，可重新进入游戏重试。</text>
+  <view class="quiz-options {{kind === 'guess-item' ? 'quiz-images' : ''}}">
+    <button wx:for="{{options}}" wx:key="id" class="quiz-option {{item.result}}" data-index="{{item.id}}" bindtap="choose" disabled="{{answered || imageError}}" aria-label="{{item.picture && !answered ? '图片选项 ' + item.letter : item.letter + ' ' + item.label}}">
+      <view class="quiz-letter"><text>{{item.letter}}</text></view>
+      <image wx:if="{{item.picture}}" src="{{item.picture}}" mode="aspectFit" binderror="markImageError" />
+      <text wx:if="{{!item.picture || answered}}" class="quiz-label">{{item.label}}</text>
+      <text wx:if="{{item.result}}" class="quiz-mark" aria-hidden="true">{{item.result === 'right' ? '✓' : '×'}}</text>
+    </button>
+  </view>
+  <view wx:if="{{answered && !finished}}" class="quiz-answer">
+    <text wx:if="{{feedback}}" class="quiz-feedback">{{feedback}}</text>
+    <button class="quiz-button quiz-primary" bindtap="next">{{index + 1 === total ? '查看成绩' : '下一题'}}</button>
+  </view>
+
+  <view wx:if="{{finished}}" class="settled-mask">
+    <view class="settled-result quiz-settled-result" role="dialog">
+      <image wx:if="{{!stickerFailed}}" class="result-art" src="/static/ui/paper/alin-{{resultPassed ? 'celebrate' : 'encourage'}}.png" mode="aspectFit" binderror="onStickerError" aria-hidden="true" />
+      <text class="result-title">挑战完成</text>
+      <text class="result-copy">{{resultTitle}}</text>
+      <text class="result-score">{{score}} 分</text>
+      <text class="result-sub">答对 {{correct}} / {{total}} 题</text>
+      <button class="primary result-action" bindtap="startRound">再玩一次</button>
+      <navigator class="result-back" open-type="switchTab" url="/pages/games/games">返回游戏乐园</navigator>
+    </view>
+  </view>
+</view>
+<view wx:else class="paper-page"><text class="paper-title">未找到游戏</text><navigator open-type="switchTab" url="/pages/games/games">返回游戏乐园</navigator></view>
