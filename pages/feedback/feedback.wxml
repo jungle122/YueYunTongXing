@@ -51,4 +51,25 @@
       <text>{{isSubmitting ? '寄出中…' : '寄出明信片'}}</text>
     </button>
   </view>
+  <view class="history-heading">
+    <text class="section-caption">我的反馈记录</text>
+    <button class="history-refresh" bindtap="loadFeedbackHistory" disabled="{{historyLoading}}"><image src="/static/ui/paper/paper-refresh.svg" mode="aspectFit" aria-hidden="true" /><text>刷新</text></button>
+  </view>
+  <view class="feedback-history">
+    <text class="history-hint" wx:if="{{historyError}}">{{historyError}}</text>
+    <text class="history-hint" wx:elif="{{historyLoading && !feedbackHistory.length}}">正在读取反馈…</text>
+    <text class="history-hint" wx:elif="{{!feedbackHistory.length}}">还没有寄出过明信片</text>
+    <view class="history-item" wx:for="{{feedbackHistory}}" wx:key="id">
+      <view class="history-meta">
+        <text>{{item.typeLabel}}{{item.rating ? ' · ' + item.rating + ' / 5 星' : ''}}</text>
+        <text>{{item.timeText}}</text>
+      </view>
+      <text class="history-body">{{item.content || '仅提交评分'}}</text>
+      <view class="history-reply" wx:if="{{item.reply}}">
+        <text class="history-reply-label">团队回复</text>
+        <text class="history-body">{{item.reply}}</text>
+      </view>
+      <text class="history-hint" wx:else>等待回复</text>
+    </view>
+  </view>
 </view>

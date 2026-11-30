@@ -17,7 +17,7 @@ function escapeHtml(value) {
   return value.replace(/[&<>"']/g, character => entities[character]);
 }
 
-function feedbackCard(record) {
+function feedbackCard(record, editor, replyForm) {
   const date = new Date(record.createdAt?.$date ?? record.createdAt ?? NaN);
   const time = Number.isFinite(date.getTime())
     ? `<time datetime="${date.toISOString()}">${formatTime.format(date)}</time>`
@@ -26,13 +26,31 @@ function feedbackCard(record) {
     ? `${record.rating} / 5 星` : '未评分';
   const content = typeof record.content === 'string' && record.content.trim()
     ? escapeHtml(record.content) : '<span class="muted">未填写正文</span>';
+  const existingReply = typeof record.reply === 'string' && record.reply.trim();
+  let tools = '';
+  if (editor && existingReply) {
+    tools = `<div class="reply"><strong>已回复</strong><p>${escapeHtml(record.reply)}</p></div>`;
+  } else if (replyForm && typeof record._id === 'string') {
+    const form = replyForm(record._id);
+    const id = escapeHtml(record._id);
+    if (form) tools = `<form action="/manage/" method="post">
+      <input type="hidden" name="id" value="${id}">
+      <input type="hidden" name="expiresAt" value="${form.expiresAt}">
+      <input type="hidden" name="signature" value="${form.signature}">
+      <label for="reply-${id}">给用户的回复</label>
+      <textarea id="reply-${id}" name="reply" rows="3" maxlength="500" required></textarea>
+      <button type="submit">发送回复</button>
+    </form>`;
+  }
   return `<article>
     <div class="meta"><strong>${types.get(record.type) || '其他'}</strong>${time}<span>${rating}</span></div>
-    <p>${content}</p>
+    <p>${content}</p>${tools}
   </article>`;
 }
 
-module.exports = function render(records, { page, before, hasNext }) {
+module.exports = function render(records, { page, before, hasNext, editor = false, replied = false, replyForm = null }) {
+  const root = editor ? '/manage/' : '/';
+  const title = editor ? '回复反馈' : '建议反馈';
   return `<!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -52,14 +70,19 @@ section{margin:1.5rem 0}
 article p{margin:.85rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
 a{color:#174d3a;text-underline-offset:.16em;padding:.5rem 0}
 a:focus-visible{outline:2px solid #174d3a;outline-offset:.25rem}
+.reply,form{margin-top:1rem;padding:1rem;border-radius:.65rem;background:#eaf3ee}
+form label{display:block;font-weight:600}
+textarea{display:block;width:100%;margin:.6rem 0;padding:.65rem;border:1px solid #88a99b;border-radius:.4rem;font:inherit;color:inherit;resize:vertical}
+button{padding:.55rem .85rem;border:0;border-radius:.4rem;background:#174d3a;color:#fff;font:inherit;cursor:pointer}
 </style></head>
 <body><main>
-<header><div><div class="muted">粤韵童行</div><h1>建议反馈</h1></div><a href="/">查看最新反馈</a></header>
-<section aria-label="反馈列表">${records.length ? records.map(feedbackCard).join('') : '<p class="empty">暂无反馈</p>'}</section>
+<header><div><div class="muted">粤韵童行</div><h1>${title}</h1></div><a href="${root}">查看最新反馈</a></header>
+${replied ? '<p class="reply" role="status">回复已发送，用户可在小程序内查看。</p>' : ''}
+<section aria-label="反馈列表">${records.length ? records.map(record => feedbackCard(record, editor, replyForm)).join('') : '<p class="empty">暂无反馈</p>'}</section>
 ${page > 1 || hasNext ? `<nav aria-label="分页">
-  ${page > 1 ? `<a href="/?page=${page - 1}&amp;before=${before}">上一页</a>` : '<span></span>'}
+  ${page > 1 ? `<a href="${root}?page=${page - 1}&amp;before=${before}">上一页</a>` : '<span></span>'}
   <span>第 ${page} 页</span>
-  ${hasNext ? `<a href="/?page=${page + 1}&amp;before=${before}">下一页</a>` : '<span></span>'}
+  ${hasNext ? `<a href="${root}?page=${page + 1}&amp;before=${before}">下一页</a>` : '<span></span>'}
 </nav>` : ''}
 </main></body></html>`;
 };

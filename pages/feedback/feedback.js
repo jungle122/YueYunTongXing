@@ -24,11 +24,23 @@ Page({
     ratingOptions: [1, 2, 3, 4, 5],
     feedbackContent: '',
     postcardSent: false,
-    isSubmitting: false
+    isSubmitting: false,
+    feedbackHistory: [],
+    historyLoading: false,
+    historyError: ''
   },
 
   onShow: function() {
-    this.checkLogin();
+    if (this.checkLogin()) {
+      this.loadFeedbackHistory();
+    } else {
+      this.historyRequest = null;
+      this.setData({ feedbackHistory: [], historyLoading: false, historyError: '' });
+    }
+  },
+
+  onUnload: function() {
+    this.historyRequest = null;
   },
 
   checkLogin: function() {
@@ -70,6 +82,42 @@ Page({
 
   clearRating: function() {
     if (!this.data.isSubmitting) this.setData({ rating: 0 });
+  },
+
+  feedbackCard: function(item) {
+    var type = this.data.feedbackTypes.find(function(option) { return option.value === item.type; });
+    var date = new Date(item.createdAt);
+    var timeText = item.createdAt && !isNaN(date.getTime())
+      ? [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('/') : '';
+    return Object.assign({}, item, { typeLabel: type ? type.label : '其他', timeText: timeText });
+  },
+
+  loadFeedbackHistory: async function() {
+    if (!userModule.isLoggedIn()) return;
+    if (!wx.cloud) {
+      this.setData({ historyError: '当前版本暂不支持云服务' });
+      return;
+    }
+    var request = {};
+    this.historyRequest = request;
+    this.setData({ historyLoading: true, historyError: '' });
+    try {
+      var response = await wx.cloud.callFunction({
+        name: 'submitFeedback',
+        data: { action: 'listMine' }
+      });
+      var result = response.result || {};
+      if (this.historyRequest !== request) return;
+      if (result.ok && Array.isArray(result.feedbacks)) {
+        this.setData({ feedbackHistory: result.feedbacks.map(this.feedbackCard, this) });
+      } else {
+        this.setData({ historyError: '暂时无法读取反馈记录' });
+      }
+    } catch (error) {
+      if (this.historyRequest === request) this.setData({ historyError: '暂时无法读取反馈记录' });
+    } finally {
+      if (this.historyRequest === request) this.setData({ historyLoading: false });
+    }
   },
 
   submitFeedback: async function() {
@@ -114,12 +162,24 @@ Page({
       if (!result.ok) {
         submitErrorMessage = result.message || '提交失败，请稍后再试';
       } else {
-        this.setData({
+        var refreshHistory = this.data.historyLoading || this.data.historyError || !result.feedback || !result.feedback.id;
+        var updates = {
           feedbackContent: '',
           postcardSent: true,
           selectedType: 'suggestion',
-          rating: 0
-        });
+          rating: 0,
+          historyLoading: false,
+          historyError: ''
+        };
+        if (result.feedback && result.feedback.id) {
+          var newest = this.feedbackCard(result.feedback);
+          updates.feedbackHistory = [newest].concat(this.data.feedbackHistory.filter(function(item) {
+            return item.id !== newest.id;
+          })).slice(0, 50);
+        }
+        this.historyRequest = null;
+        this.setData(updates);
+        if (refreshHistory) this.loadFeedbackHistory();
         submitted = true;
       }
     } catch (error) {

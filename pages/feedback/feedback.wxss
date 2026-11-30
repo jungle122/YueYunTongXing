@@ -48,3 +48,17 @@
 .postmark-stamped { animation:feedback-stamp .32s ease-out; }
 @keyframes feedback-stamp { 0% { transform:translateY(-10px) rotate(-20deg) scale(1.17); opacity:0; } 65% { transform:rotate(-9deg) scale(.94); } 100% { transform:rotate(-12deg); opacity:1; } }
 @media (prefers-reduced-motion:reduce) { .postmark-stamped { animation:none; } }
+
+.history-heading { display: flex; align-items: center; justify-content: space-between; margin-top: 32rpx; }
+.history-heading .section-caption { color:#49352d; font-size:18px; }
+.history-refresh { display:flex; align-items:center; gap:4px; margin:0; padding:4px 8px; border:1px solid #dccdb4; border-radius:999px; background:#fffdf5; color:#634b40; font-size:13px; line-height:1.4; }
+.history-refresh::after { border:0; }
+.history-refresh image { width:15px; height:15px; }
+.feedback-history { margin-top: 12rpx; padding: 4rpx 24rpx; border: 1px solid #dccdb4; border-radius: 12px; background: #fffdf5; }
+.history-item { padding: 22rpx 0; border-bottom: 2rpx dashed #eadbc4; }
+.history-item:last-child { border-bottom: 0; }
+.history-meta { display: flex; justify-content: space-between; gap: 12rpx; color: #765f54; font-size: 24rpx; }
+.history-body { display: block; margin-top: 10rpx; font-size: 26rpx; color: #49352d; white-space: pre-wrap; word-break: break-word; }
+.history-hint { display: block; padding: 16rpx 0; color: #765f54; font-size: 24rpx; }
+.history-reply { margin-top: 14rpx; padding: 14rpx 18rpx; border-radius: 14rpx; background: #f8efe0; }
+.history-reply-label { color: #765f54; font-size: 24rpx; font-weight: 700; }
