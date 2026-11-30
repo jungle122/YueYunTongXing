@@ -42,7 +42,7 @@
     <button wx:if="{{gameOver}}" class="primary" bindtap="restartGame">再玩一次</button>
     <button wx:else class="primary" bindtap="nextRound">{{currentRound + 1 >= selectedGames.length ? '查看成绩' : '下一题'}}</button>
   </view>
-  <text class="game-note">答对 +10 分 · 连胜有加分</text>
+  <text class="game-note">答对 +5 分 · 连胜最高再 +5 分</text>
 
   <view wx:if="{{showGameOverModal || showResultModal || showWrongModal || showHintModal}}" class="settled-mask" bindtap="{{showGameOverModal ? 'noop' : 'closeFeedback'}}">
     <view class="settled-result {{showGameOverModal ? 'chain-gameover' : 'chain-result'}} {{showResultModal || showWrongModal ? 'chain-result-sticker' : ''}}" catchtap="noop" role="dialog">

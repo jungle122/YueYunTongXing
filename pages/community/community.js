@@ -20,12 +20,9 @@ Page({
     todayStudySeconds: 0,
     todayStudyText: '今天还没有学习记录',
     templateGroups: [],
-    templateGroupLabels: [],
     currentTemplateOptions: [],
     selectedGroupIndex: 0,
-    selectedGroupLabel: '',
     selectedTemplateIndex: -1,
-    selectedTemplateLabel: '',
     selectedTemplateId: '',
     selectedTemplateText: '',
     posts: [],
@@ -112,12 +109,9 @@ Page({
       todayStudySeconds: stats.todaySeconds,
       todayStudyText: todayStudyText,
       templateGroups: templateGroups,
-      templateGroupLabels: templateGroups.map(function(group) { return group.icon + ' ' + group.title; }),
       currentTemplateOptions: this.formatTemplateOptions(currentTemplates),
       selectedGroupIndex: selectedGroupIndex,
-      selectedGroupLabel: selectedGroupIndex >= 0 ? templateGroups[selectedGroupIndex].icon + ' ' + templateGroups[selectedGroupIndex].title : '',
       selectedTemplateIndex: selectedTemplateIndex,
-      selectedTemplateLabel: selectedTemplate ? selectedTemplate.text : '',
       selectedTemplateId: selectedTemplate ? selectedTemplate.id : '',
       selectedTemplateText: selectedTemplateText
     });
@@ -253,7 +247,6 @@ Page({
     }
     this.setData({
       selectedTemplateIndex: templateIndex,
-      selectedTemplateLabel: option.text,
       selectedTemplateId: option.id,
       selectedTemplateText: communityModule.renderTemplate(option.id, this.data.todayStudySeconds)
     });
@@ -298,7 +291,6 @@ Page({
       learningSyncModule.markDirty();
       this.setData({
         selectedTemplateIndex: -1,
-        selectedTemplateLabel: '',
         selectedTemplateId: '',
         selectedTemplateText: ''
       });

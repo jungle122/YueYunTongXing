@@ -9,6 +9,7 @@ const ALLOWED_KEYS = [
   'learningHistory',
   'audio_likes',
   'audio_progress',
+  'audio_completion',
   'video_favorites',
   'text_science_collections',
   'text_science_read_progress',
@@ -68,9 +69,11 @@ exports.main = async function(event) {
     }
 
     if (existing) {
-      await db.collection(COLLECTION).doc(existing._id).update({
-        data: { snapshot: snapshot, updatedAt: db.serverDate() }
+      const update = { updatedAt: db.serverDate() };
+      Object.keys(snapshot).forEach(function(key) {
+        update['snapshot.' + key] = db.command.set(snapshot[key]);
       });
+      await db.collection(COLLECTION).doc(existing._id).update({ data: update });
     } else {
       await db.collection(COLLECTION).add({
         data: {

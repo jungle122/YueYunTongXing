@@ -45,3 +45,6 @@
 .collect-button { width:36px; height:42px; display:flex; align-items:center; justify-content:center; padding:0; }
 .collect-button image { width:23px; height:23px; }
 @media(max-width:345px) { .reader-content, .reading-dock { padding-left:16px; padding-right:16px; } }
+
+.reader-complete { flex:none; margin:0; padding:0 10px; font-size:13px; line-height:32px; color:#a94736; background:#f6e8d7; }
+.reader-complete::after { border:0; }

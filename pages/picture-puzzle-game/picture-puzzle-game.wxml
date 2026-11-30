@@ -32,7 +32,7 @@
         <button class="primary" bindtap="skipPreview" disabled="{{!previewReady}}">我记住了</button><text class="round-countdown">{{previewCountdown}} 秒</text>
       </block>
       <block wx:elif="{{phase === 'roundComplete'}}">
-        <text>本关 +100 分</text><button class="primary" bindtap="nextRound">{{currentRound + 1 < rounds.length ? '下一幅' : '查看成绩'}}</button>
+        <text>本关 +35 分</text><button class="primary" bindtap="nextRound">{{currentRound + 1 < rounds.length ? '下一幅' : '查看成绩'}}</button>
       </block>
     </view>
   </view>

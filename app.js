@@ -2,6 +2,7 @@ var userModule = require('./utils/user.js');
 var cloudUserModule = require('./utils/cloud-user.js');
 var learningSyncModule = require('./utils/learning-sync.js');
 var gameScores = require('./utils/game-scores.js');
+var videoGate = require('./utils/original-video.js');
 
 App({
   globalData: {
@@ -55,9 +56,13 @@ App({
       return localUser || null;
     }
   },
-  onShow: function() { console.log("App Show"); },
+  onShow: function() {
+    console.log("App Show");
+    if (wx.cloud) videoGate.prefetchEntryStatus();
+  },
   onHide: function() {
     console.log("App Hide");
+    videoGate.clearPrefetch();
     learningSyncModule.syncNow().catch(function(error) {
       console.error('退出前同步学习数据失败:', error);
     });

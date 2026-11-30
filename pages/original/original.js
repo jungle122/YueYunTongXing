@@ -7,7 +7,7 @@ Page({
     manualOpening: false
   },
   onShow() {
-    videoGate.check(this, true);
+    videoGate.showOriginalEntry(this);
     this.playEntryAnimation();
   },
   playEntryAnimation() {

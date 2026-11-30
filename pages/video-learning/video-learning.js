@@ -288,19 +288,6 @@ Page({
   onVideoFullscreenChange(e) {
     if (!e || !e.detail) return;
   },
-  enterFullscreen() {
-    if (!this.data.currentVideo) return;
-    try {
-      var ctx = wx.createVideoContext("video-" + this.data.currentVideo.id);
-      if (ctx && ctx.requestFullScreen) { ctx.requestFullScreen({ direction: this.data.currentVideo.fullscreenDirection || 0 }); }
-    } catch(err) { console.error("进入全屏失败:", err); }
-  },
-  async togglePlayback() {
-    if (!this.data.currentVideo) return;
-    const ctx = wx.createVideoContext(this.data.videoId, this);
-    if (this.data.playing) ctx.pause();
-    else if (await this.checkAccess()) ctx.play();
-  },
   retryVideo() {
     const video = this.data.currentVideo;
     this.closePlayer();

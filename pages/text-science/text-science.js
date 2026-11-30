@@ -8,6 +8,10 @@ Page({
     completed: 0
   },
 
+  clearProgress() {
+    learningSync.confirmClearProgress("article", "文字科普", () => this.refreshArticles());
+  },
+
   onLoad(options) {
     this.pendingArticleId = options && options.itemId ? decodeURIComponent(options.itemId) : "";
     this.refreshArticles();

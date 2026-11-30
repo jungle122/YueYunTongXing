@@ -1,5 +1,6 @@
 var audioCatalog = require("../audio-learning/audio-catalog.js");
 var userModule = require("../../utils/user.js");
+const audioProgress = require("../../utils/audio-progress");
 var learningSyncModule = require("../../utils/learning-sync.js");
 
 var PLAY_MODE_STORAGE_KEY = "audio_play_mode";
@@ -186,6 +187,16 @@ Page({
     audio._restoredPosition = !shouldRestoreProgress;
     audio._autoPlayPending = shouldAutoPlay;
     audio._isDisposing = false;
+    const saved = audioProgress.load().completion[song.id];
+    this.listenedThrough = Math.max(0, Number(saved?.listenedThrough) || 0);
+    this.playbackPosition = 0;
+    this.seekTarget = null;
+
+    audio.onSeeked(function() {
+      if (self.data.audio !== audio || audio._isDisposing) return;
+      self.playbackPosition = Number(audio.currentTime) || 0;
+      self.seekTarget = null;
+    });
 
     audio.onCanplay(function() {
       setTimeout(function() {
@@ -198,7 +209,7 @@ Page({
         });
         if (!audio._restoredPosition && duration > 0 && self.data.progress > 0 && self.data.progress < 100) {
           audio._restoredPosition = true;
-          try { audio.seek(duration * self.data.progress / 100); } catch (e) {}
+          try { self.seekAudio(duration * self.data.progress / 100); } catch (e) {}
         }
         if (audio._autoPlayPending) {
           audio._autoPlayPending = false;
@@ -232,7 +243,10 @@ Page({
     audio.onEnded(function() {
       if (audio._isDisposing) return;
       self.commitListeningDuration();
-      self.persistProgress(100);
+      const duration = Number(audio.duration) || self.data.duration;
+      const completed = self.seekTarget === null && duration > 0 &&
+        self.listenedThrough > 0 && duration - self.listenedThrough <= 1;
+      self.persistProgress(0, completed);
       self.setData({
         playing: false,
         isLoading: false,
@@ -247,7 +261,13 @@ Page({
       if (audio._isDisposing || self.data.audio !== audio) return;
       var duration = Number(audio.duration) || self.data.duration || 0;
       var currentTime = Number(audio.currentTime) || 0;
-      var progress = duration > 0 ? Math.min(100, Math.round(currentTime / duration * 100)) : 0;
+      if (self.seekTarget === null && self.data.playing) {
+        if (self.playbackPosition <= self.listenedThrough && currentTime >= self.playbackPosition) {
+          self.listenedThrough = Math.max(self.listenedThrough, currentTime);
+        }
+        self.playbackPosition = currentTime;
+      }
+      var progress = duration > 0 ? Math.min(99, Math.floor(currentTime / duration * 100)) : 0;
       self.setData({
         currentTime: currentTime,
         duration: duration,
@@ -326,7 +346,7 @@ Page({
       if (!audio) return;
       this.setData({ currentTime: 0, currentTimeText: "00:00", progress: 0, isLoading: true });
       try {
-        audio.seek(0);
+        this.seekAudio(0);
         audio.play();
       } catch (e) {
         this.setData({ isLoading: false });
@@ -391,9 +411,9 @@ Page({
 
   seekTo(seconds) {
     if (!this.data.audio) return;
-    try { this.data.audio.seek(seconds); } catch (e) {}
+    try { this.seekAudio(seconds); } catch (e) { return; }
     var duration = this.data.duration || 0;
-    var progress = duration > 0 ? Math.min(100, Math.round(seconds / duration * 100)) : 0;
+    var progress = duration > 0 ? Math.min(99, Math.floor(seconds / duration * 100)) : 0;
     this.setData({
       currentTime: seconds,
       currentTimeText: this.formatTime(seconds),
@@ -748,11 +768,27 @@ Page({
     this.setData({ audio: null, playing: false, isLoading: false });
   },
 
-  persistProgress(progress) {
+  seekAudio(seconds) {
+    this.seekTarget = seconds;
+    try {
+      this.data.audio.seek(seconds);
+    } catch (error) {
+      this.seekTarget = null;
+      throw error;
+    }
+  },
+
+  persistProgress(progress, completed = false) {
     if (!this.data.song) return;
-    var progressMap = userModule.getUserStorage("audio_progress", {});
-    progressMap[this.data.song.id] = Math.max(0, Math.min(100, Math.round(progress || 0)));
-    userModule.setUserStorage("audio_progress", progressMap);
+    const id = this.data.song.id;
+    const { positions, completion } = audioProgress.load();
+    completion[id] = {
+      completed: completed || audioProgress.isCompleted(id, positions, completion),
+      listenedThrough: Math.max(this.listenedThrough || 0, completion[id]?.listenedThrough || 0)
+    };
+    positions[id] = progress >= 100 ? 0 : Math.max(0, Math.floor(progress || 0));
+    userModule.setUserStorage("audio_completion", completion);
+    userModule.setUserStorage("audio_progress", positions);
     learningSyncModule.markDirty();
   },
 

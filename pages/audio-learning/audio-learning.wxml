@@ -8,10 +8,11 @@
     <view class="directory-song" bindtap="openSong" data-id="{{item.id}}" hover-class="paper-press" aria-role="button" aria-label="学习{{item.title}}，{{item.status}}">
       <text class="directory-order">{{item.lesson}}</text>
       <text class="directory-title">{{item.title}}</text>
-      <image class="directory-status" src="/static/ui/paper/status-{{item.progress >= 100 ? 'done' : (item.progress > 0 ? 'started' : 'new')}}.svg" mode="aspectFit" aria-hidden="true"></image>
+      <image class="directory-status" src="/static/ui/paper/status-{{item.completed ? 'done' : (item.progress > 0 ? 'started' : 'new')}}.svg" mode="aspectFit" aria-hidden="true"></image>
       <image class="directory-arrow" src="/static/ui/paper/directory-chevron.svg" mode="aspectFit" aria-hidden="true"></image>
     </view>
     <button class="directory-save" bindtap="toggleLike" data-id="{{item.id}}" aria-label="{{item.isLiked ? '取消收藏' : '收藏'}}{{item.title}}"><image src="/static/ui/paper/directory-star{{item.isLiked ? '-selected' : ''}}.svg" mode="aspectFit" aria-hidden="true"></image></button>
   </view>
   <view class="paper-summary"><view class="paper-trail"><image src="/static/ui/paper/footprints.svg" mode="aspectFit" aria-hidden="true"></image><text>学习足迹</text></view><text>{{completed}} / {{songs.length}}</text></view>
+  <button class="directory-clear" bindtap="clearProgress">清除学习进度</button>
 </view>

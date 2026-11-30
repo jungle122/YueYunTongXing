@@ -9,7 +9,7 @@ const GAMES = {
   translate: { title: "粤语译一译", questions: CANTONESE_QUESTIONS, limit: 5, color: "blue", threshold: 3, titles: ["多看例句记得更牢", "粤语翻译小能手", "满分粤语通"] }
 };
 const LETTERS = ["A", "B", "C", "D"];
-const POINTS = 10;
+const POINTS = 15;
 const CLIP_SECONDS = 15;
 
 Page({
@@ -80,7 +80,7 @@ Page({
       options: this.data.options.map(option => ({ ...option, result: option.id === this.rightIndex ? "right" : (option.id === picked ? "wrong" : "") })),
       score: this.data.score + (correct ? POINTS : 0),
       correct: this.data.correct + (correct ? 1 : 0),
-      feedback: correct ? "答对了（+10 分）"
+      feedback: correct ? "答对了（+" + POINTS + " 分）"
         : this.data.kind === "translate" ? "" : "正确答案是「" + correctOption.label + "」"
     });
     if (correct) addPoints(this.data.kind, POINTS);

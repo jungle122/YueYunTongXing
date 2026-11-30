@@ -14,5 +14,5 @@
     <view class="study-copy"><text class="paper-card-title">文字科普</text><text>岭南生活与文化</text><text class="study-count">已读完 {{textCompleted}} / {{textTotal}} 篇</text></view>
     <image class="paper-entry-arrow" src="/static/ui/paper/arrow-right.svg" mode="aspectFit" aria-hidden="true"></image>
   </view>
-  <view class="paper-summary"><view class="paper-trail"><image src="/static/ui/paper/footprints.svg" mode="aspectFit" aria-hidden="true"></image><text>学习足迹</text></view><text>{{audioCompleted + textCompleted}} / {{audioTotal + textTotal}}</text></view>
+  <view class="paper-summary"><view class="paper-trail"><image src="/static/ui/paper/footprints.svg" mode="aspectFit" aria-hidden="true"></image><text>学习足迹</text></view><text>已完成 {{audioCompleted + textCompleted}} / {{audioTotal + textTotal}} 项</text></view>
 </view>

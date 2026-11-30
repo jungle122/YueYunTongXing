@@ -267,7 +267,7 @@ Page({
     var correctAnswer = this.data.currentChain[this.data.currentChainIndex + 1];
     if (this.data.currentOptions[selectedOption] && this.data.currentOptions[selectedOption].isCorrect) {
       if (this.gameAudio) this.gameAudio.playEffect("correct");
-      var points = 10 + this.data.streak * 5;
+      var points = 5 + Math.min(this.data.streak, 5);
       addPoints("chain", points);
       var newStreak = this.data.streak + 1;
       this.setData({

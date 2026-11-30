@@ -22,3 +22,6 @@
   .directory-save { right:30px; width:40px; }
   .directory-arrow { right:7px; }
 }
+
+.directory-clear { display:block; min-height:40px; margin:4px auto 0; padding:0 14px; color:#a94736; background:transparent; font-size:14px; line-height:40px; }
+.directory-clear::after { border-color:#dccdb4; }

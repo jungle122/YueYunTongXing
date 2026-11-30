@@ -1,5 +1,6 @@
 var audioCatalog = require("./audio-catalog.js");
 var userModule = require("../../utils/user.js");
+const audioProgress = require("../../utils/audio-progress");
 var learningSync = require("../../utils/learning-sync.js");
 
 Page({
@@ -8,6 +9,10 @@ Page({
     completed: 0,
     mediaLoading: true,
     mediaLoadError: ""
+  },
+
+  clearProgress() {
+    learningSync.confirmClearProgress("audio", "音频学习", () => this.refreshSongs());
   },
 
   onLoad(options) {
@@ -22,19 +27,21 @@ Page({
 
   refreshSongs() {
     var likes = userModule.getUserStorage("audio_likes", {});
-    var progressMap = userModule.getUserStorage("audio_progress", {});
+    const { positions, completion } = audioProgress.load();
     var songs = audioCatalog.getSongs().map(function(song, index) {
-      var progress = Number(progressMap[song.id]) || 0;
+      var progress = Number(positions[song.id]) || 0;
+      const completed = audioProgress.isCompleted(song.id, positions, completion);
       return Object.assign({}, song, {
         orderText: (index + 1 < 10 ? "0" : "") + (index + 1),
         isLiked: !!likes[song.id],
         progress: Math.max(0, Math.min(100, progress)),
-        status: progress >= 100 ? "已听完" : (progress > 0 ? "学习中" : "未开始")
+        completed: completed,
+        status: completed ? "已听完" : (progress > 0 ? "学习中" : "未开始")
       });
     });
     this.setData({
       songs: songs,
-      completed: songs.filter(function(song) { return song.progress >= 100; }).length
+      completed: songs.filter(function(song) { return song.completed; }).length
     });
   },
 

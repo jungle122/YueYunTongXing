@@ -74,7 +74,7 @@
       <image wx:if="{{!stickerFailed}}" class="result-art" src="/static/ui/paper/alin-celebrate.png" mode="aspectFit" binderror="onStickerError" aria-hidden="true"></image>
       <text class="result-title">{{showGameOverModal ? '挑战完成' : (selectedMode === 'tap' ? '歌词点完啦' : '顺序正确')}}</text>
       <text class="result-copy">{{showGameOverModal ? '已结束 3 关，用时 ' + elapsedTime + ' 秒' : '第 ' + (currentPuzzle + 1) + ' 关完成'}}</text>
-      <text class="result-score">{{showGameOverModal ? score + ' 分' : '+100 分'}}</text>
+      <text class="result-score">{{showGameOverModal ? score + ' 分' : '+35 分'}}</text>
       <button wx:if="{{showGameOverModal}}" class="primary result-action" bindtap="restartGame">再玩一次</button>
       <button wx:else class="primary result-action" bindtap="nextPuzzle">{{currentPuzzle >= 2 ? '查看成绩' : '下一题'}}</button>
       <button wx:if="{{showGameOverModal}}" class="result-back" bindtap="backToModes">换个玩法</button>

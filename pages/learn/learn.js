@@ -1,5 +1,6 @@
 const audioCatalog = require("../audio-learning/audio-catalog");
 const articleCatalog = require("../text-science/article-catalog");
+const audioProgress = require("../../utils/audio-progress");
 const user = require("../../utils/user");
 
 function countCompleted(items, storageKey) {
@@ -18,8 +19,9 @@ Page({
   onShow() {
     const songs = audioCatalog.getSongs();
     const articles = articleCatalog.getArticles();
+    const { positions, completion } = audioProgress.load();
     this.setData({
-      audioCompleted: countCompleted(songs, "audio_progress"),
+      audioCompleted: songs.filter(song => audioProgress.isCompleted(song.id, positions, completion)).length,
       audioTotal: songs.length,
       textCompleted: countCompleted(articles, "text_science_read_progress"),
       textTotal: articles.length

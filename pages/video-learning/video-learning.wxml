@@ -62,12 +62,12 @@
         bindseeking="onVideoSeeking"
         bindseeked="onVideoSeeked"
         bindfullscreenchange="onVideoFullscreenChange"
-        enable-play-gesture="{{false}}"
-        show-fullscreen-btn="{{false}}"
-        show-center-play-btn="{{false}}"
+        enable-play-gesture="{{true}}"
+        show-fullscreen-btn="{{true}}"
+        show-center-play-btn="{{true}}"
         autoplay="{{true}}"
         object-fit="contain"
-        show-play-btn="{{false}}"
+        show-play-btn="{{true}}"
         enable-fullscreen="{{true}}"
         page-gesture="{{false}}"
         direction="{{currentVideo.fullscreenDirection || 0}}"
@@ -94,7 +94,6 @@
 
       <view class="player-footer">
         <view class="player-switch">
-          <button class="video-filter" bindtap="togglePlayback">{{playing ? "暂停" : "播放"}}</button>
           <button class="video-filter" bindtap="openAdjacentVideo" data-step="-1" disabled="{{!hasPreviousVideo}}" aria-label="上一部"><image class="video-prev-icon" src="/static/ui/paper/directory-chevron.svg" mode="aspectFit" aria-hidden="true" /></button>
           <button class="video-filter {{favorites[currentVideo.id] ? 'player-favorite-active' : ''}}" bindtap="toggleFavorite" data-id="{{currentVideo.id}}" aria-label="{{favorites[currentVideo.id] ? '取消收藏' : '收藏'}}"><image class="video-heart-icon" src="/static/ui/paper/heart{{favorites[currentVideo.id] ? '-filled' : ''}}.svg" mode="aspectFit" aria-hidden="true" /></button>
           <button class="video-filter" bindtap="openAdjacentVideo" data-step="1" disabled="{{!hasNextVideo}}" aria-label="下一部"><image src="/static/ui/paper/directory-chevron.svg" mode="aspectFit" aria-hidden="true" /></button>
@@ -102,7 +101,6 @@
         <view class="video-bridges">
           <navigator wx:if="{{currentVideo.relatedBookId}}" class="video-bridge video-related" url="/pages/picture-books/picture-books?itemId={{currentVideo.relatedBookId}}"><image src="/static/ui/paper/record-book.svg" mode="aspectFit" aria-hidden="true" /><text>绘本</text></navigator>
           <navigator wx:if="{{currentVideo.relatedSongId}}" class="video-bridge video-related" url="/pages/audio-player/audio-player?itemId={{currentVideo.relatedSongId}}"><image src="/static/ui/paper/paper-music.svg" mode="aspectFit" aria-hidden="true" /><text>听歌</text></navigator>
-          <button wx:if="{{currentVideo.src}}" class="video-bridge" bindtap="enterFullscreen" aria-label="全屏观看">⛶</button>
         </view>
       </view>
     </view>

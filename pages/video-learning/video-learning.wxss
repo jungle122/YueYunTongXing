@@ -107,7 +107,8 @@
 .video-empty image { width:36px; height:36px; }
 .video-empty-title { color:#49352d; font-size:18px; }
 .player-footer { border-top:1px solid #e6dac4; background:#f9f2e1; }
-.player-switch .video-filter { width:37px; min-height:37px; background:#fffdf5; }
+.player-switch { display:flex; align-items:center; flex:none; gap:7px; }
+.player-switch .video-filter { width:37px; height:37px; min-height:37px; padding:0; line-height:1; border-radius:50%; background:#fffdf5; box-sizing:border-box; }
 .player-switch .player-favorite-active { border-color:#c9a084; background:#f4dfd1; }
 .video-prev-icon { transform:rotate(180deg); }
 .video-bridges { flex-wrap:wrap; }

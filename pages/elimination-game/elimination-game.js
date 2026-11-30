@@ -123,13 +123,13 @@ Page({
     var cell1 = this.data.gameBoard[idx1];
     var cell2 = this.data.gameBoard[idx2];
     if (cell1.word === cell2.word) {
-      addPoints("match", 100);
+      addPoints("match", 10);
       var nextMatches = this.data.matches + 1;
       if (this.gameAudio) this.gameAudio.playEffect("correct");
       this.setData({
         ["gameBoard[" + idx1 + "].matched"]: true,
         ["gameBoard[" + idx2 + "].matched"]: true,
-        score: this.data.score + 100,
+        score: this.data.score + 10,
         matches: nextMatches,
         messageText: "配对成功！",
         messageClass: "success"

@@ -10,4 +10,5 @@
     <button class="directory-save" bindtap="toggleCollect" data-id="{{item.id}}" aria-label="{{item.isCollected ? '取消收藏' : '收藏'}}{{item.title}}"><image src="/static/ui/paper/directory-star{{item.isCollected ? '-selected' : ''}}.svg" mode="aspectFit" aria-hidden="true"></image></button>
   </view>
   <view class="paper-summary"><view class="paper-trail"><image src="/static/ui/paper/footprints.svg" mode="aspectFit" aria-hidden="true"></image><text>阅读足迹</text></view><text>{{completed}} / {{articles.length}}</text></view>
+  <button class="directory-clear" bindtap="clearProgress">清除学习进度</button>
 </view>

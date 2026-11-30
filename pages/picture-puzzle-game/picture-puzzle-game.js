@@ -290,13 +290,13 @@ Page({
       return slot.tile && slot.tile.correctIndex === index;
     });
     if (isCorrect) {
-      addPoints("picture", 100);
+      addPoints("picture", 35);
       if (this.gameAudio) this.gameAudio.playEffect("complete");
       this.setData({
         phase: "roundComplete",
         correctCount: TILE_COUNT,
         promptText: "画面拼好了",
-        score: this.data.score + 100
+        score: this.data.score + 35
       });
       return;
     }

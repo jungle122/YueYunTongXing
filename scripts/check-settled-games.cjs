@@ -168,9 +168,9 @@ async function checkPicture() {
     }
     assert.equal(page.data.phase, "roundComplete");
     assert.equal(page.data.correctCount, 9);
-    assert.equal(page.data.score, (round + 1) * 100);
+    assert.equal(page.data.score, (round + 1) * 35);
     page.checkCompletedBoard();
-    assert.equal(page.data.score, (round + 1) * 100);
+    assert.equal(page.data.score, (round + 1) * 35);
     if (!round) record("picture-round", subject);
     page.nextRound();
   }
@@ -233,7 +233,7 @@ function checkTap() {
     page.nextPuzzle();
   }
   assert.equal(page.data.showGameOverModal, true);
-  assert.equal(page.data.score, 300);
+  assert.equal(page.data.score, 105);
   record("lyrics-tap-result", subject);
   page.restartGame();
   assert.equal(page.data.score, 0);
@@ -283,7 +283,7 @@ function checkSort() {
   page.nextPuzzle();
   finishRound();
   assert.equal(page.data.showGameOverModal, true);
-  assert.equal(page.data.score, 200);
+  assert.equal(page.data.score, 70);
   record("lyrics-sort-result", subject);
   page.restartGame();
   assert.equal(page.data.score, 0);
@@ -350,7 +350,7 @@ function checkMatch() {
     subject.flush();
   }
   assert.equal(page.data.gameWon, true);
-  assert.equal(page.data.score, 800);
+  assert.equal(page.data.score, 80);
   record("match-result", subject);
   page.startNewGame();
   assert.equal(page.data.score, 0);
@@ -369,7 +369,7 @@ async function main() {
   checkSort();
   assert.equal(awards.filter(([id]) => id === "picture").length, 3);
   assert.equal(awards.filter(([id]) => id === "lyrics").length, 5);
-  assert.ok(awards.every(([, points]) => points === 100));
+  assert.ok(awards.every(([, points]) => points === 35));
   checkChain();
   checkMatch();
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify(fixtures));

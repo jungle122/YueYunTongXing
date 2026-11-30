@@ -280,8 +280,8 @@ Page({
     });
     if (slots.length > 0 && correct === slots.length) {
       if (this.gameAudio) this.gameAudio.playEffect("correct");
-      addPoints("lyrics", 100);
-      changes.score = this.data.score + 100;
+      addPoints("lyrics", 35);
+      changes.score = this.data.score + 35;
       changes.showResultModal = true;
       changes.sortHintText = "";
     } else {
@@ -341,8 +341,8 @@ Page({
     var phrase = challenge.phrases[this.data.currentPhraseIndex];
     if (!phrase) {
       if (this.gameAudio) this.gameAudio.playEffect("correct");
-      addPoints("lyrics", 100);
-      this.setData({ score: this.data.score + 100, showResultModal: true });
+      addPoints("lyrics", 35);
+      this.setData({ score: this.data.score + 35, showResultModal: true });
       return;
     }
     this.setData({
