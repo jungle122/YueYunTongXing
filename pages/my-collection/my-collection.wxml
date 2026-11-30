@@ -8,7 +8,7 @@
     <text class="record-note">收藏喜欢的童谣、视频、文章或绘本后，就能在这里找到。</text>
     <view class="record-empty-actions record-empty-quad">
       <navigator class="record-empty-link" url="/pages/audio-learning/audio-learning">听童谣</navigator>
-      <navigator class="record-empty-link" url="/pages/video-learning/video-learning">看视频</navigator>
+      <view wx:if="{{videoEnabled}}" class="record-empty-link" bindtap="goVideo" aria-role="button">看视频</view>
       <navigator class="record-empty-link" url="/pages/text-science/text-science">读文章</navigator>
       <navigator class="record-empty-link" url="/pages/picture-books/picture-books">看绘本</navigator>
     </view>

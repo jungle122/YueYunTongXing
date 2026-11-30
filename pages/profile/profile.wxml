@@ -27,7 +27,7 @@
     <view class="paper-menu">
       <view class="paper-menu-row" bindtap="goToMyCollection" hover-class="paper-press" aria-role="button">
         <view class="paper-menu-icon profile-red"><image src="/static/ui/paper/profile-collection.svg" mode="aspectFit"></image></view>
-        <view class="record-copy"><text class="paper-menu-label">我的收藏</text><text class="record-note">童谣、视频和文章</text></view>
+        <view class="record-copy"><text class="paper-menu-label">我的收藏</text><text class="record-note">最近收藏过的内容</text></view>
         <text class="profile-count">{{stats.favoriteCount}}</text><text class="paper-menu-arrow" aria-hidden="true">›</text>
       </view>
       <view class="paper-menu-row" bindtap="goToHistory" hover-class="paper-press" aria-role="button">

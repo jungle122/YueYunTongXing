@@ -1,6 +1,8 @@
 var userModule = require("../../utils/user.js");
 var openContent = require("../../utils/content-navigation.js").openContent;
 
+const videoGate = require("../../utils/original-video");
+
 Page({
   data: {
     historyList: [],
@@ -23,12 +25,13 @@ Page({
     this.refreshAfterProfileReady();
   },
   onShow() {
+    videoGate.check(this, true);
     this.pageVisible = true;
     this.loadHistory();
     this.refreshAfterProfileReady();
   },
-  onHide() { this.pageVisible = false; },
-  onUnload() { this.pageVisible = false; },
+  onHide() { videoGate.invalidate(this); this.pageVisible = false; },
+  onUnload() { videoGate.invalidate(this); this.pageVisible = false; },
   refreshAfterProfileReady() {
     var app = typeof getApp === "function" ? getApp() : null;
     var ready = app && app.globalData && app.globalData.profileReady;

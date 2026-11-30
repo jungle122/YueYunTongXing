@@ -78,6 +78,16 @@ function buildGroups(groups, urlMap, mediaType) {
   });
 }
 
+async function originalVideoEnabled() {
+  try {
+    const result = await db.collection('appConfig').doc('originalVideo').get();
+    return result.data && result.data.enabled === true || false;
+  } catch (error) {
+    console.warn('Original video configuration unavailable', error.errCode);
+    return false;
+  }
+}
+
 exports.main = async function(event) {
   const wxContext = cloud.getWXContext();
   const mediaType = event && event.mediaType;
@@ -85,6 +95,12 @@ exports.main = async function(event) {
 
   if (!wxContext.OPENID) {
     return failure('IDENTITY_UNAVAILABLE', '暂时无法确认微信身份，请稍后再试');
+  }
+  if (event && event.action === 'originalVideoStatus') {
+    return { enabled: await originalVideoEnabled() };
+  }
+  if (mediaType === 'video' && !await originalVideoEnabled()) {
+    return failure('FEATURE_DISABLED', '原创视频暂未开放');
   }
   if (ALLOWED_MEDIA_TYPES.indexOf(mediaType) === -1) {
     return failure('INVALID_MEDIA_TYPE', '媒体类型无效');

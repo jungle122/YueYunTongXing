@@ -4,6 +4,8 @@ var learningSyncModule = require("../../utils/learning-sync.js");
 
 const CATEGORIES = [{"id": "all", "label": "全部"}, {"id": "classic", "label": "经典动画"}, {"id": "crossover", "label": "动画联动"}, {"id": "digital", "label": "数字人"}, {"id": "remix", "label": "创意改编"}];
 
+const videoGate = require("../../utils/original-video");
+
 Page({
   data: {
     videos: [],
@@ -41,12 +43,23 @@ Page({
     var favorites = userModule.getUserStorage("video_favorites", {});
     this.setData({ favorites: favorites });
     this.refreshDisplayVideos();
-    this.loadVideoMedia();
   },
-  onShow() {
-    if (this.lastMediaLoadedAt) {
-      this.loadVideoMedia({ silent: true });
-    }
+  async onShow() {
+    if (await this.checkAccess(true)) this.loadVideoMedia();
+  },
+  async checkAccess(hideWhileChecking = false) {
+    const allowed = await videoGate.check(this, hideWhileChecking);
+    if (allowed === false) this.blockVideo();
+    return allowed;
+  },
+  blockVideo() {
+    videoGate.invalidate(this);
+    this.mediaRequest = null;
+    this.pendingItemId = "";
+    this.closePlayer();
+    this.setData({ videos: [], displayVideos: [], videoSrc: "", videoEnabled: false });
+    wx.showToast({ title: "原创视频暂未开放", icon: "none" });
+    this.goBack();
   },
   initVideos() {
     var videos = [
@@ -72,18 +85,18 @@ Page({
     this.setData({ videos: videos });
     this.refreshDisplayVideos();
   },
-  async loadVideoMedia(options) {
-    if (this.isMediaRequesting) return;
-    var silent = options && options.silent;
-    this.isMediaRequesting = true;
-    if (!silent) this.setData({ mediaLoading: true, mediaLoadError: "" });
-
+  async loadVideoMedia() {
+    const request = {};
+    this.mediaRequest = request;
+    this.setData({ mediaLoading: true, mediaLoadError: "" });
     try {
       var response = await wx.cloud.callFunction({
         name: "getMediaAssets",
         data: { mediaType: "video", groupId: VIDEO_GROUP_ID }
       });
+      if (request !== this.mediaRequest) return;
       var result = response && response.result;
+      if (result?.code === "FEATURE_DISABLED") return this.blockVideo();
       if (!result || !result.ok) {
         throw new Error(result && result.message ? result.message : "视频服务暂时不可用");
       }
@@ -107,7 +120,6 @@ Page({
       if (!availableCount) {
         throw new Error("视频资源暂时不可用");
       }
-      this.lastMediaLoadedAt = Date.now();
       this.setData({ videos: videos, mediaLoading: false, mediaLoadError: "" });
       this.refreshDisplayVideos();
       if (this.pendingItemId) {
@@ -117,13 +129,12 @@ Page({
         if (video) this.openVideo(video);
       }
     } catch (error) {
+      if (request !== this.mediaRequest) return;
       console.error("加载视频资源失败:", error);
       this.setData({
         mediaLoading: false,
         mediaLoadError: error && error.message ? error.message : "视频服务暂时不可用，请稍后重试"
       });
-    } finally {
-      this.isMediaRequesting = false;
     }
   },
   refreshDisplayVideos() {
@@ -174,7 +185,8 @@ Page({
   playVideo(e) {
     this.openVideo(this.data.videos.find(video => video.id === e.currentTarget.dataset.id));
   },
-  openVideo(video) {
+  async openVideo(video) {
+    if (!await this.checkAccess()) return;
     if (!video || !video.src) {
       wx.showToast({ title: this.data.mediaLoadError || "该视频资源暂不可用，请稍后重试", icon: "none" });
       return;
@@ -200,13 +212,16 @@ Page({
     }
   },
   closePlayer() {
+    videoGate.invalidate(this);
     this.commitVideoDuration();
     this.clearPlayerLoadTimer();
-    this.setData({ showPlayer: false, currentVideo: null, playing: false, videoPlayDuration: 0, videoPlayStartTime: null, playerLoading: false, playerLoadSlow: false, playerLoadError: "" });
+    this.setData({ showPlayer: false, currentVideo: null, videoSrc: "", playing: false, videoPlayDuration: 0, videoPlayStartTime: null, playerLoading: false, playerLoadSlow: false, playerLoadError: "" });
     this.refreshDisplayVideos();
   },
   onHide() {
-    this.commitVideoDuration();
+    this.mediaRequest = null;
+    this.closePlayer();
+    this.setData({ videoEnabled: false });
   },
   onVideoPlay() {
     this.clearPlayerLoadTimer();
@@ -232,6 +247,8 @@ Page({
     this.refreshDisplayVideos();
   },
   onUnload() {
+    this.mediaRequest = null;
+    videoGate.invalidate(this);
     this.commitVideoDuration();
     this.clearPlayerLoadTimer();
   },
@@ -278,16 +295,16 @@ Page({
       if (ctx && ctx.requestFullScreen) { ctx.requestFullScreen({ direction: this.data.currentVideo.fullscreenDirection || 0 }); }
     } catch(err) { console.error("进入全屏失败:", err); }
   },
-  retryVideo() {
+  async togglePlayback() {
     if (!this.data.currentVideo) return;
-    this.clearPlayerLoadTimer();
-    this.setData({ videoSrc: "", playerLoading: true, playerLoadSlow: false, playerLoadError: "" });
-    var self = this;
-    setTimeout(function() {
-      if (!self.data.currentVideo) return;
-      self.setData({ videoSrc: self.data.currentVideo.src });
-      self.startPlayerLoadTimer();
-    }, 80);
+    const ctx = wx.createVideoContext(this.data.videoId, this);
+    if (this.data.playing) ctx.pause();
+    else if (await this.checkAccess()) ctx.play();
+  },
+  retryVideo() {
+    const video = this.data.currentVideo;
+    this.closePlayer();
+    return this.openVideo(video);
   },
   startPlayerLoadTimer() {
     this.clearPlayerLoadTimer();

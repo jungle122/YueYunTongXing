@@ -3,6 +3,8 @@ var openContent = require("../../utils/content-navigation.js").openContent;
 var learningSync = require("../../utils/learning-sync.js");
 var favoritesUtil = require("../../utils/favorites.js");
 
+const videoGate = require("../../utils/original-video");
+
 Page({
   data: {
     favorites: [],
@@ -25,12 +27,13 @@ Page({
     this.refreshAfterProfileReady();
   },
   onShow() {
+    videoGate.check(this, true);
     this.pageVisible = true;
     this.loadFavorites();
     this.refreshAfterProfileReady();
   },
-  onHide() { this.pageVisible = false; },
-  onUnload() { this.pageVisible = false; },
+  onHide() { videoGate.invalidate(this); this.pageVisible = false; },
+  onUnload() { videoGate.invalidate(this); this.pageVisible = false; },
   refreshAfterProfileReady() {
     var app = typeof getApp === "function" ? getApp() : null;
     var ready = app && app.globalData && app.globalData.profileReady;
@@ -40,6 +43,7 @@ Page({
       if (self.pageVisible) self.loadFavorites();
     }).catch(function() {});
   },
+  goVideo() { return videoGate.navigate(this); },
   openRecord: openContent,
   removeFavorite(event) {
     const { type, id } = event.currentTarget.dataset;

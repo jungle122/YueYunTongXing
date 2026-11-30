@@ -1,4 +1,4 @@
-<view class="paper-page video-page">
+<view wx:if="{{videoEnabled}}" class="paper-page video-page">
   <view class="video-toolbar">
     <scroll-view class="video-filter-scroll" scroll-x enhanced show-scrollbar="{{false}}">
       <view class="video-filters">
@@ -62,12 +62,12 @@
         bindseeking="onVideoSeeking"
         bindseeked="onVideoSeeked"
         bindfullscreenchange="onVideoFullscreenChange"
-        enable-play-gesture="{{true}}"
+        enable-play-gesture="{{false}}"
         show-fullscreen-btn="{{false}}"
-        show-center-play-btn="{{true}}"
-        autoplay="{{false}}"
+        show-center-play-btn="{{false}}"
+        autoplay="{{true}}"
         object-fit="contain"
-        show-play-btn="{{true}}"
+        show-play-btn="{{false}}"
         enable-fullscreen="{{true}}"
         page-gesture="{{false}}"
         direction="{{currentVideo.fullscreenDirection || 0}}"
@@ -94,6 +94,7 @@
 
       <view class="player-footer">
         <view class="player-switch">
+          <button class="video-filter" bindtap="togglePlayback">{{playing ? "暂停" : "播放"}}</button>
           <button class="video-filter" bindtap="openAdjacentVideo" data-step="-1" disabled="{{!hasPreviousVideo}}" aria-label="上一部"><image class="video-prev-icon" src="/static/ui/paper/directory-chevron.svg" mode="aspectFit" aria-hidden="true" /></button>
           <button class="video-filter {{favorites[currentVideo.id] ? 'player-favorite-active' : ''}}" bindtap="toggleFavorite" data-id="{{currentVideo.id}}" aria-label="{{favorites[currentVideo.id] ? '取消收藏' : '收藏'}}"><image class="video-heart-icon" src="/static/ui/paper/heart{{favorites[currentVideo.id] ? '-filled' : ''}}.svg" mode="aspectFit" aria-hidden="true" /></button>
           <button class="video-filter" bindtap="openAdjacentVideo" data-step="1" disabled="{{!hasNextVideo}}" aria-label="下一部"><image src="/static/ui/paper/directory-chevron.svg" mode="aspectFit" aria-hidden="true" /></button>

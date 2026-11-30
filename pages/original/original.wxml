@@ -3,7 +3,7 @@
     <view><text class="paper-title">原创剧场</text><text class="paper-chapter">第三章</text></view>
     <image class="paper-mascot" src="/static/ui/paper/alin-original.png" mode="aspectFit" aria-label="阿霖用手偶讲故事"></image>
   </view>
-  <view class="work-entry work-video" bindtap="goVideo" hover-class="paper-press" aria-role="button">
+  <view wx:if="{{videoEnabled}}" class="work-entry work-video" bindtap="goVideo" hover-class="paper-press" aria-role="button">
     <image class="work-art" src="/static/ui/paper/work-film.jpg" mode="aspectFit" aria-hidden="true"></image>
     <view class="work-copy"><text class="paper-card-title">原创视频</text><text>观看童谣动画</text></view><image class="paper-entry-arrow" src="/static/ui/paper/arrow-right.svg" mode="aspectFit" aria-hidden="true"></image>
   </view>
