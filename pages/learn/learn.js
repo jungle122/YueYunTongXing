@@ -3,6 +3,8 @@ const articleCatalog = require("../text-science/article-catalog");
 const audioProgress = require("../../utils/audio-progress");
 const user = require("../../utils/user");
 
+const replayPageEntry = require('../../utils/page-entry.js');
+
 function countCompleted(items, storageKey) {
   const progress = user.getUserStorage(storageKey, {}) || {};
   return items.filter(item => Number(progress[item.id]) >= 100).length;
@@ -10,6 +12,7 @@ function countCompleted(items, storageKey) {
 
 Page({
   data: {
+    isPageEntering: false,
     audioCompleted: 0,
     audioTotal: 0,
     textCompleted: 0,
@@ -17,6 +20,7 @@ Page({
   },
 
   onShow() {
+    replayPageEntry(this);
     const songs = audioCatalog.getSongs();
     const articles = articleCatalog.getArticles();
     const { positions, completion } = audioProgress.load();

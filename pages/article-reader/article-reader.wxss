@@ -1,5 +1,6 @@
-.reader-page { display:flex; height:100vh; min-height:0; padding:0; flex-direction:column; }
-.reader-scroll { flex:1; min-height:0; height:0; }
+.reader-page { position:relative; display:flex; height:100vh; min-height:0; padding:0; flex-direction:column; }
+.reader-background { position:absolute; top:0; left:0; width:100%; height:100%; opacity:.16; pointer-events:none; }
+.reader-scroll { position:relative; flex:1; min-height:0; height:0; }
 .reader-content { padding:12px 20px 24px; }
 .article-hero { display:flex; flex-direction:column; gap:15rpx; padding-bottom:28rpx; border-bottom:2rpx solid #dccdb4; }
 .article-section,.article-reading-meta { color:#765f54; font-size:25rpx; }
@@ -13,7 +14,7 @@
 .note-title { font-size:32rpx; font-weight:bold; }
 .note-content { font-size:30rpx; line-height:1.62; }
 .article-ending { display:flex; justify-content:space-between; margin-top:26rpx; padding:22rpx 14rpx; border-top:2rpx solid #dccdb4; color:#765f54; font-size:29rpx; }
-.reading-dock { display:flex; align-items:center; gap:17rpx; padding:15rpx 20px calc(15rpx + env(safe-area-inset-bottom)); border-top:2rpx solid #dccdb4; background:#fffdf5; }
+.reading-dock { position:relative; display:flex; align-items:center; gap:17rpx; padding:15rpx 20px calc(15rpx + env(safe-area-inset-bottom)); border-top:2rpx solid #dccdb4; background:rgba(255,253,245,.91); }
 .reading-progress-copy { flex:1; min-width:0; display:flex; align-items:center; gap:12rpx; font-size:25rpx; }
 .dock-progress { flex:1; height:9rpx; border-radius:8rpx; background:#e5d5bc; overflow:hidden; }
 .dock-progress-fill { height:100%; background:#68805b; }
@@ -39,7 +40,7 @@
 .article-explain-button { display:flex; justify-content:space-between; margin:0; padding:6px 13px; background:transparent; color:#49352d; font-size:16px; }
 .article-explain-button::after { border:0; }
 .article-explain-body { padding:0 13px 12px; font-size:16px; }
-.reading-dock { min-height:56px; padding:0 20px env(safe-area-inset-bottom); border-top:1px solid #dccdb4; background:#fffdf5; }
+.reading-dock { min-height:56px; padding:0 20px env(safe-area-inset-bottom); border-top:1px solid #dccdb4; background:rgba(255,253,245,.91); }
 .reading-progress-copy { gap:12px; font-size:13px; }
 .dock-progress { height:3px; }
 .collect-button { width:36px; height:42px; display:flex; align-items:center; justify-content:center; padding:0; }

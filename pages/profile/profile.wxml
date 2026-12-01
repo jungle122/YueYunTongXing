@@ -1,4 +1,4 @@
-<view class="paper-page profile-page">
+<view class="paper-page profile-page {{isPageEntering === false ? 'page-enter-idle' : ''}}">
   <view class="profile-sheet">
     <view class="profile-edge" aria-hidden="true"><view></view><view></view><view></view><view></view></view>
     <view wx:if="{{isLoggedIn}}" class="profile-body">

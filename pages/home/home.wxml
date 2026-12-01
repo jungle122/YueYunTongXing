@@ -1,4 +1,4 @@
-<view class="paper-page home-page">
+<view class="paper-page home-page {{isPageEntering === false ? 'page-enter-idle' : ''}}">
   <view class="material-scene">
     <image class="material-art" src="/static/ui/paper/moon-alin.png" mode="aspectFit" aria-label="阿霖角色素材"></image>
     <view class="material-copy">

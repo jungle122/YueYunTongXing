@@ -101,6 +101,7 @@ function splitLyricLine(line) {
 
 function getLyricTapChallenges() {
   var challenges = [];
+  var lyricPuzzles = getSortPuzzles();
   getLearningSongs().forEach(function(song) {
     var phrases = [];
     song.lyrics.filter(Boolean).forEach(function(line) {
@@ -111,7 +112,12 @@ function getLyricTapChallenges() {
       songId: song.id,
       songTitle: song.title,
       title: "按顺序点出《" + song.title + "》",
-      phrases: phrases
+      phrases: phrases,
+      distractors: Array.from(new Set(lyricPuzzles.filter(function(puzzle) {
+        return puzzle.songId !== song.id;
+      }).map(function(puzzle) {
+        return puzzle.pieces.join("");
+      }).join("").match(/[\u3400-\u9fff]/g) || []))
     });
   });
   return challenges;

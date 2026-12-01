@@ -1,1 +1,7 @@
 @import "../../styles/paper-directory.wxss";
+
+.directory-science { position:relative; }
+.science-background { position:absolute; top:76px; left:4%; width:92%; height:380px; opacity:.14; pointer-events:none; }
+.directory-science .directory-heading,
+.directory-science .paper-summary,
+.directory-science .directory-clear { position:relative; }

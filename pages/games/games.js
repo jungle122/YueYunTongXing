@@ -2,6 +2,8 @@ const { getSummary, syncScores, fetchLeaderboard } = require("../../utils/game-s
 const { getCurrentUser, getUserKey } = require("../../utils/user.js");
 const { STICKER_AVATARS } = require("../../utils/avatars.js");
 
+const replayPageEntry = require('../../utils/page-entry.js');
+
 function displayEntries(entries, games, profile) {
   return entries.map(entry => {
     const bestGame = games.find(game => game.id === entry.bestGame);
@@ -19,8 +21,9 @@ function displayEntries(entries, games, profile) {
 }
 
 Page({
-  data: { games: [], total: 0, leaders: [], myRank: 0, showScores: false, scoreStatus: "", leaderboardState: "loading" },
+  data: { isPageEntering: false, games: [], total: 0, leaders: [], myRank: 0, showScores: false, scoreStatus: "", leaderboardState: "loading" },
   onShow() {
+    replayPageEntry(this);
     this.visible = true;
     return this.refreshScores();
   },

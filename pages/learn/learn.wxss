@@ -6,3 +6,54 @@
 .study-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; color:#624d40; font-size:14px; }
 .study-count { margin-top:6px; color:#765f54; font-size:13px; }
 @media(max-width:345px) { .learn-page { padding-left:16px; padding-right:16px; } .study-entry { min-height:132px; } }
+
+.learn-page:not(.page-enter-idle) {
+  animation: pageEnter-learn 500ms ease-out;
+}
+
+.learn-page:not(.page-enter-idle) .paper-heading {
+  animation: headerSlideDown-learn 400ms ease-out 100ms both;
+}
+
+.learn-page:not(.page-enter-idle) .paper-summary {
+  animation: contentFadeUp-learn 500ms ease-out 150ms both;
+}
+
+.learn-page:not(.page-enter-idle) .study-audio {
+  animation: cardBounceIn-learn 550ms ease-out 200ms both;
+}
+
+.learn-page:not(.page-enter-idle) .study-reading {
+  animation: cardBounceIn-learn 550ms ease-out 320ms both;
+}
+
+@keyframes pageEnter-learn {
+  from { opacity: 0; transform: translateY(40rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes headerSlideDown-learn {
+  from { opacity: 0; transform: translateY(-40rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes contentFadeUp-learn {
+  from { opacity: 0; transform: translateY(30rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardBounceIn-learn {
+  0% { opacity: 0; transform: translateY(80rpx) scale(0.92); }
+  60% { opacity: 1; transform: translateY(-12rpx) scale(1.02); }
+  80% { transform: translateY(4rpx) scale(0.99); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn-page:not(.page-enter-idle),
+  .learn-page:not(.page-enter-idle) .paper-heading,
+  .learn-page:not(.page-enter-idle) .paper-summary,
+  .learn-page:not(.page-enter-idle) .study-entry {
+    animation: none;
+  }
+}

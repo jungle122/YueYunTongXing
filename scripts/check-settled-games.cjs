@@ -24,6 +24,7 @@ function makePage(name, catalog, overrides = {}, dependencies = {}) {
       if (file.endsWith("game-audio.js") || file.endsWith("audio-catalog.js")) return { createGameAudio: () => audio };
       if (file.endsWith("game-scores.js")) return { addPoints: (game, points) => awards.push([game, points]) };
       if (file.endsWith("game-catalog.js")) return { shuffle: items => items.slice(), ...catalog };
+      if (file.endsWith("page-entry.js")) return require(path.join(root, "utils/page-entry.js"));
       throw new Error("Unexpected module " + file);
     },
     wx: {
@@ -197,7 +198,7 @@ const lyricCatalog = {
     songTitle: "月光光", songId: "song18", pieces: ["月光光，照地堂", "阿爷睇牛佢上山岗喔", "虾仔你乖乖瞓落床", "月光光，照地堂"]
   })),
   getLyricTapChallenges: () => Array.from({ length: 3 }, () => ({
-    songTitle: "月光光", songId: "song18", phrases: ["月光光", "照地堂", "阿爷睇牛"]
+    songTitle: "月光光", songId: "song18", phrases: ["月光光", "照地堂", "阿爷睇牛"], distractors: ["鸡", "龙", "船", "光"]
   }))
 };
 
@@ -210,8 +211,9 @@ function checkTap() {
   assert.match(subject.navigation(), /mode=tap$/);
   page.onLoad({ mode: "tap" });
   assert.equal(subject.navigation(), "歌词点字");
+  assert.deepEqual(Array.from(page.data.characterCards, card => card.text).sort(), ["月", "光", "光", "鸡", "龙", "船"].sort());
   record("lyrics-tap", subject);
-  const wrong = page.data.characterCards.findIndex(card => card.text !== "月");
+  const wrong = page.data.characterCards.findIndex(card => card.text === "鸡");
   page.selectCharacter(event({ index: wrong }));
   assert.match(page.data.tapPrompt, /这个字不在这里/);
   assert.equal(page.data.matchedCharacterCount, 0);

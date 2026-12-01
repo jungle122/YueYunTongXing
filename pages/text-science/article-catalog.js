@@ -5,6 +5,7 @@
     icon: "卷",
 
     themeClass: "theme-history",
+    backgroundImage: "/static/ui/paper/article-history.webp",
     sectionName: "童谣故事",
     title: "粤语童谣的历史起源",
     subtitle: "从岭南生活里，认识一首首口耳相传的童谣",
@@ -20,6 +21,7 @@
     icon: "灯",
 
     themeClass: "theme-festival",
+    backgroundImage: "/static/ui/paper/article-festival.webp",
     sectionName: "节日民俗",
     title: "传统节日的粤语童谣",
     subtitle: "在节日歌声中发现岭南习俗与生活记忆",
@@ -35,6 +37,7 @@
     icon: "声",
 
     themeClass: "theme-language",
+    backgroundImage: "/static/ui/paper/article-language.webp",
     sectionName: "语言奥秘",
     title: "粤语童谣的语言特色",
     subtitle: "听四言六言的节奏，感受粤语声调的音乐性",
@@ -50,6 +53,7 @@
     icon: "新",
 
     themeClass: "theme-modern",
+    backgroundImage: "/static/ui/paper/article-modern.webp",
     sectionName: "今日传承",
     title: "现代粤语童谣的发展",
     subtitle: "传统童谣如何走进今天的课堂与数字生活",

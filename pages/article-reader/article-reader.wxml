@@ -1,5 +1,7 @@
 ﻿<view wx:if="{{article}}" class="paper-page reader-page">
 
+  <image wx:if="{{article.backgroundImage}}" class="reader-background" src="{{article.backgroundImage}}" mode="aspectFill" aria-hidden="true"></image>
+
   <scroll-view
     class="reader-scroll"
     scroll-y="true"

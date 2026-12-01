@@ -6,3 +6,12 @@
 .work-art { width:96px; height:96px; flex:none; border-radius:0; }
 .work-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; color:#624d40; font-size:14px; }
 @media(max-width:345px) { .original-page { padding-left:16px; padding-right:16px; } .work-entry { height:132px; } }
+
+.original-page:not(.page-enter-idle) > .paper-heading { animation: tab-heading-pop 400ms cubic-bezier(.34, 1.56, .64, 1) 100ms both; }
+.original-page:not(.page-enter-idle) > .work-entry { animation: tab-card-spring 600ms cubic-bezier(.34, 1.56, .64, 1) 180ms both; }
+.original-page:not(.page-enter-idle) > .work-entry:nth-child(3) { animation-delay:300ms; }
+.original-page:not(.page-enter-idle) > .work-entry:nth-child(4) { animation-delay:420ms; }
+@media (prefers-reduced-motion: reduce) {
+  .original-page:not(.page-enter-idle) > .paper-heading,
+  .original-page:not(.page-enter-idle) > .work-entry { animation:none; }
+}

@@ -12,8 +12,12 @@ function createTargetCharacters(text, matchedCount) {
   });
 }
 
-function createCharacterCards(text) {
-  return gameCatalog.shuffle(text.split("").map(function(character, index) {
+function createCharacterCards(text, distractors) {
+  var answers = text.split("");
+  var extra = gameCatalog.shuffle(distractors.filter(function(character) {
+    return answers.indexOf(character) === -1;
+  })).slice(0, 3);
+  return gameCatalog.shuffle(answers.concat(extra).map(function(character, index) {
     return {
       id: "char-" + index + "-" + character,
       text: character,
@@ -348,7 +352,7 @@ Page({
     this.setData({
       currentPhrase: phrase,
       targetCharacters: createTargetCharacters(phrase, 0),
-      characterCards: createCharacterCards(phrase),
+      characterCards: createCharacterCards(phrase, challenge.distractors),
       matchedCharacterCount: 0,
       isPhraseComplete: false,
       wrongCharacterId: "",
