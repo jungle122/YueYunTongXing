@@ -541,7 +541,7 @@
 .achievement-icon.tier-icon-3,.badge-dialog-art.tier-icon-3 { border-color:#c8972b; background:#f8d464; }
 .achievement-icon.tier-icon-4,.badge-dialog-art.tier-icon-4 { border-color:#a94736; background:#f7ca59; box-shadow:0 0 0 3px #f3d7cd; }
 .achievement-icon image { display:block; width:38px; height:38px; }
-.achievement-name { font-family:YYBody,YYNickname,"Songti SC",serif; font-size:15px; font-weight:normal; color:#49352d; line-height:1.35; }
+.achievement-name { font-family:YYBody,"Songti SC",serif; font-size:15px; font-weight:normal; color:#49352d; line-height:1.35; }
 .achievement-desc { margin-top:1px; color:#765f54; font-size:12px; line-height:1.35; }
 .tier-pips { display:flex; align-items:center; justify-content:center; gap:5px; margin:4px 0 2px; }
 .tier-pip { width:7px; height:7px; border-radius:50%; background:#dfd3be; }
@@ -562,7 +562,7 @@
 .badge-close image { display:block; width:15px; height:15px; }
 .badge-dialog-art { display:grid; place-items:center; width:76px; height:76px; margin:2px auto 0; border:1px solid #dccdb4; border-radius:18px; background:#fffdf5; box-sizing:border-box; }
 .badge-dialog-art image { display:block; width:44px; height:44px; }
-.badge-dialog-title { display:block; font-family:YYBody,YYNickname,"Songti SC",serif; font-size:21px; line-height:1.3; color:#49352d; }
+.badge-dialog-title { display:block; font-family:YYBody,"Songti SC",serif; font-size:21px; line-height:1.3; color:#49352d; }
 .badge-dialog-desc,.badge-dialog-progress-label { color:#765f54; font-size:13.5px; }
 .badge-dialog-progress { width:100%; padding:10px 12px; box-sizing:border-box; border:1px solid #dccdb4; border-radius:12px; background:#fffdf5; }
 .badge-dialog-progress-label { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -577,7 +577,7 @@
 .milestone-done .milestone-star { background:#536943; color:#fffdf5; }
 .milestone-next .milestone-star { background:#d7a03c; color:#fffdf5; }
 .milestone-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
-.milestone-title { font-family:YYBody,YYNickname,"Songti SC",serif; font-size:14px; color:#49352d; line-height:1.3; }
+.milestone-title { font-family:YYBody,"Songti SC",serif; font-size:14px; color:#49352d; line-height:1.3; }
 .milestone-desc { font-size:11.5px; color:#765f54; line-height:1.3; }
 .milestone-status { flex:none; font-size:11.5px; color:#8f7c6c; font-variant-numeric:tabular-nums; }
 .milestone-done .milestone-status { color:#40583b; }

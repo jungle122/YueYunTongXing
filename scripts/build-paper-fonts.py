@@ -58,12 +58,10 @@ def read(path):
 def corpus_texts():
     yield read(ROOT / "app.js")
     yield read(ROOT / "app.json")
-    for folder in ("pages", "components", "game-quiz", "utils", "static/indexes", "cloudbase"):
+    for folder in ("pages", "components", "game-quiz", "utils", "static/indexes"):
         for file in sorted((ROOT / folder).rglob("*")):
             if file.suffix in CORPUS_SUFFIXES:
                 yield read(file)
-    ai_materials = ROOT / "cloudfunctions/aiExplain/materials.json"
-    yield read(ai_materials)
 
 
 def heading_texts():
@@ -127,19 +125,15 @@ def main():
     current = read(STYLES)
     heading = codepoints(heading_texts()) | set(map(ord, string.digits))
     body = codepoints(corpus_texts()) | heading
-    nickname_text = (line for line in read(ROOT / "scripts/nickname-characters.txt").splitlines()
-                     if not line.lstrip().startswith("#"))
-    nickname = codepoints(nickname_text) - body
     body_source = args.source_dir / "LXGWWenKai-Regular.ttf"
     faces = (
         make_face("YYHeading", args.source_dir / "mashanzheng-regular.ttf", heading)
         + make_face("YYBody", body_source, body)
-        + make_face("YYNickname", body_source, nickname)
     )
     if set(FONT_FACES.findall(current)) - {"YYNickname"} != {"YYHeading", "YYBody"}:
         cli.error(f"Expected the heading and body font faces in {STYLES}")
     background = FONT_FACES.sub("", current).split("\n", 1)[1]
-    header = "/* 由 scripts/build-paper-fonts.py 生成。保留本地语料与昵称常用字。 */\n"
+    header = "/* 由 scripts/build-paper-fonts.py 生成。保留本地语料固定字集。 */\n"
     updated = header + faces + background
     if args.check:
         if current != updated:

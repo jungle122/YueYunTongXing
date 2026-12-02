@@ -63,6 +63,10 @@
         "type": "folder"
       },
       {
+        "value": "cloudfunctions",
+        "type": "folder"
+      },
+      {
         "value": ".playwright-cli",
         "type": "folder"
       },

@@ -10,7 +10,7 @@
 .auth-gate-primary { border:1px solid #a94736; background:#a94736; color:#fffdf5; }
 .auth-gate-secondary { border:1px solid #dccdb4; background:#fffdf5; color:#49352d; }
 .auth-gate-primary::after,.auth-gate-secondary::after { border:0; }
-.nickname-text { font-family:YYBody,YYNickname,system-ui,sans-serif; }
+.nickname-text { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif; }
 .paper-title,.paper-card-title { display:block; font-family:YYHeading,YYBody,"Songti SC",serif; font-weight:normal; }
 .paper-title { font-size:28px; line-height:1.4; }
 .paper-card-title { font-size:22px; color:#49352d; }
