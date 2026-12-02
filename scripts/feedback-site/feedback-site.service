@@ -1,0 +1,19 @@
+[Unit]
+Description=YueYunTongXing feedback website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+LoadCredential=editor-token.conf:/etc/nginx/feedback-editor-token.conf
+LoadCredential=editor.htpasswd:/etc/nginx/feedback-editor.htpasswd
+Environment=FEEDBACK_UPSTREAM=https://yueyuntongxing-dev-d0cig323c0cff-1465281015.ap-shanghai.app.tcloudbase.com/feedback-dashboard
+ExecStart=/usr/bin/python3 /opt/yueyun-feedback/server.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
