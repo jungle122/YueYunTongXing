@@ -31,6 +31,48 @@ function addPoints(id, points) {
   user.setUserStorage(SCORE_KEY, { ...scores, [id]: Math.min(MAX_SCORE, (Number(scores[id]) || 0) + points) });
 }
 
+function readRawGuestScores() {
+  try {
+    const raw = wx.getStorageSync(SCORE_KEY);
+    if (raw === "" || raw === undefined || raw === null) return null;
+    if (typeof raw === "string") {
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function migrateGuestScores() {
+  const currentUser = user.getCurrentUser();
+  if (!currentUser || !currentUser.userId) return false;
+  const guestScores = readRawGuestScores();
+  if (!guestScores) return false;
+  const scopedScores = user.getUserStorage(SCORE_KEY, {}) || {};
+  const merged = { ...scopedScores };
+  let migrated = false;
+  for (const game of GAMES) {
+    const delta = Math.floor(Number(guestScores[game.id]) || 0);
+    if (delta > 0) {
+      merged[game.id] = Math.min(MAX_SCORE, Math.max(0, Number(merged[game.id]) || 0) + delta);
+      migrated = true;
+    }
+  }
+  if (migrated) {
+    user.setUserStorage(SCORE_KEY, merged);
+  }
+  try {
+    wx.removeStorageSync(SCORE_KEY);
+  } catch (e) {}
+  return migrated;
+}
+
 function getDeviceId() {
   let id = wx.getStorageSync(DEVICE_KEY);
   if (typeof id !== "string" || !/^[0-9a-f]{32}$/.test(id)) {
@@ -70,4 +112,4 @@ async function fetchLeaderboard() {
   return result;
 }
 
-module.exports = { getSummary, addPoints, syncScores, fetchLeaderboard };
+module.exports = { getSummary, addPoints, migrateGuestScores, syncScores, fetchLeaderboard };

@@ -228,6 +228,28 @@ function updateCurrentUser(updates) {
   return true;
 }
 
+var ACCOUNT_CLEANUP_KEYS = [
+  'learningHistory',
+  'audio_likes',
+  'audio_progress',
+  'audio_completion',
+  'video_favorites',
+  'text_science_collections',
+  'text_science_read_progress',
+  'picture_book_favorites',
+  'picture_books_read',
+  'checkins',
+  'community_posts_sent',
+  'game_scores',
+  'game_scores_other_devices',
+  'learning_sync_dirty',
+  'userNickname',
+  'selectedAvatar',
+  'profileSignedOut',
+  'learning_data_legacy_migrated',
+  'home_login_prompt_dismissed'
+];
+
 /**
  * 用户登出
  */
@@ -237,6 +259,41 @@ function logout() {
     return true;
   } catch (e) {
     console.error('登出失败:', e);
+    return false;
+  }
+}
+
+/**
+ * 注销账号后彻底清理当前账号在本机的所有缓存与残留记录
+ */
+function clearAccountData(userId) {
+  try {
+    var targetId = userId || (getCurrentUser() && getCurrentUser().userId) || '';
+    if (targetId && typeof wx.getStorageInfoSync === 'function') {
+      var prefix = 'user_' + targetId + '_';
+      var info = wx.getStorageInfoSync() || {};
+      var keys = Array.isArray(info.keys) ? info.keys : [];
+      keys.forEach(function(key) {
+        if (key.indexOf(prefix) === 0) wx.removeStorageSync(key);
+      });
+    }
+    if (targetId) {
+      var remainingUsers = getUsers().filter(function(item) {
+        return item && item.userId !== targetId;
+      });
+      if (remainingUsers.length) {
+        saveUsers(remainingUsers);
+      } else {
+        wx.removeStorageSync(USERS_KEY);
+      }
+    }
+    wx.removeStorageSync(USER_KEY);
+    ACCOUNT_CLEANUP_KEYS.forEach(function(key) {
+      wx.removeStorageSync(key);
+    });
+    return true;
+  } catch (e) {
+    console.error('清理账号本机数据失败:', e);
     return false;
   }
 }
@@ -324,6 +381,7 @@ module.exports = {
   register: register,
   login: login,
   logout: logout,
+  clearAccountData: clearAccountData,
   getCurrentUser: getCurrentUser,
   updateCurrentUser: updateCurrentUser,
   isLoggedIn: isLoggedIn,

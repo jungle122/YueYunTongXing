@@ -159,10 +159,19 @@ function confirmClearProgress(scope, label, refresh) {
   });
 }
 
+function cancelPendingSync() {
+  pendingRevision++;
+  if (syncTimer) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+  }
+}
+
 module.exports = {
   confirmClearProgress: confirmClearProgress,
   DATA_KEYS: DATA_KEYS,
   restore: restore,
   syncNow: syncNow,
-  markDirty: markDirty
+  markDirty: markDirty,
+  cancelPendingSync: cancelPendingSync
 };

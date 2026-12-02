@@ -62,7 +62,7 @@
     </view>
 
     <!-- 保存按钮 -->
-    <view class="save-btn {{isRestoring ? 'save-btn-disabled' : ''}}" bindtap="saveSettings" hover-class="save-btn-press">
+    <view class="save-btn {{isRestoring || isSaving || isDeleting ? 'save-btn-disabled' : ''}}" bindtap="saveSettings" hover-class="save-btn-press">
       <text class="save-btn-text">{{isRestoring ? '正在确认微信身份...' : (isSaving ? '正在同步...' : '保存并同步资料')}}</text>
     </view>
 
@@ -72,6 +72,12 @@
       <text class="account-note-copy" wx:elif="{{identityError}}">{{identityError}}</text>
       <text class="account-note-copy" wx:elif="{{isLoggedIn}}">昵称和头像只用于展示，可以随时修改</text>
       <text class="account-note-copy" wx:else>点击保存后，将使用当前微信身份创建并同步资料。</text>
+    </view>
+
+    <view wx:if="{{!isRestoring && isLoggedIn}}" class="danger-zone">
+      <button class="delete-account-btn" bindtap="requestDeleteAccount" disabled="{{isSaving || isDeleting}}">
+        {{isDeleting ? '正在注销账号...' : '注销账号并清除云端数据'}}
+      </button>
     </view>
   </view>
 </view>

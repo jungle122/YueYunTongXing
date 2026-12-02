@@ -41,11 +41,20 @@ App({
       if (localUser && !localUser.cloudProfile) {
         var migrated = await cloudUserModule.saveProfile(localUser);
         await learningSyncModule.restore();
+        gameScores.migrateGuestScores();
+        gameScores.syncScores().catch(function(err) {
+          console.error('启动同步游戏积分失败:', err);
+        });
         return migrated.profile;
       }
       var cloudProfile = await cloudUserModule.restoreProfile();
       if (cloudProfile) {
         await learningSyncModule.restore();
+        if (gameScores.migrateGuestScores()) {
+          gameScores.syncScores().catch(function(err) {
+            console.error('启动同步游客游戏积分失败:', err);
+          });
+        }
         return cloudProfile;
       }
       if (localUser && localUser.cloudProfile) userModule.logout();

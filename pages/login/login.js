@@ -2,6 +2,7 @@ var userModule = require('../../utils/user.js');
 var avatarModule = require('../../utils/avatars.js');
 var cloudUserModule = require('../../utils/cloud-user.js');
 var learningSyncModule = require('../../utils/learning-sync.js');
+var gameScoresModule = require('../../utils/game-scores.js');
 
 Page({
   data: {
@@ -39,6 +40,10 @@ Page({
       }
       if (user && user.cloudProfile) {
         wx.removeStorageSync('profileSignedOut');
+        gameScoresModule.migrateGuestScores();
+        gameScoresModule.syncScores().catch(function(err) {
+          console.error('同步游戏积分失败:', err);
+        });
         wx.showToast({ title: '已恢复微信资料', icon: 'success' });
         setTimeout(function() {
           var pages = getCurrentPages();
@@ -126,6 +131,10 @@ Page({
       });
       wx.removeStorageSync('profileSignedOut');
       await learningSyncModule.restore();
+      gameScoresModule.migrateGuestScores();
+      gameScoresModule.syncScores().catch(function(err) {
+        console.error('同步游戏积分失败:', err);
+      });
       getApp().globalData.profileError = '';
       wx.showToast({
         title: result.isNew ? '角色创建成功！' : '资料已保存！',

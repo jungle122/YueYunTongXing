@@ -1,6 +1,15 @@
 @import "../../styles/paper-records.wxss";
 
 .paper-page.home-page { padding:12px 20px 24px; }
+.home-login-banner { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; padding:10px 12px; border:1px solid #dec995; border-radius:12px; background:#fdf6e2; box-sizing:border-box; }
+.home-login-copy { flex:1; min-width:0; }
+.home-login-title { display:block; color:#49352d; font-size:14px; line-height:1.35; }
+.home-login-sub { display:block; margin-top:2px; color:#765f54; font-size:12px; line-height:1.35; }
+.home-login-actions { display:flex; align-items:center; gap:8px; flex:none; }
+.home-login-btn { margin:0; padding:0 12px; min-height:30px; border:1px solid #a94736; border-radius:999px; background:#a94736; color:#fffdf5; font:inherit; font-size:12.5px; line-height:28px; box-sizing:border-box; }
+.home-login-btn::after,.home-login-close::after { border:0; }
+.home-login-close { display:flex; align-items:center; justify-content:center; width:28px; height:28px; margin:0; padding:0; border:1px solid #dccdb4; border-radius:50%; background:#fffdf5; box-sizing:border-box; }
+.home-login-close image { display:block; width:13px; height:13px; }
 .material-scene { display:flex; align-items:center; gap:12px; min-height:199px; padding:10px 7px; border-bottom:1px solid #ead8bc; box-sizing:border-box; }
 .material-art { width:45%; height:155px; flex:none; }
 .material-copy { flex:1; min-width:0; }
@@ -21,4 +30,4 @@
 .chapter-icon { position:absolute; right:9px; bottom:10px; width:36px; height:36px; opacity:.52; }
 .extra-community { margin:19px 0 0; }
 .community-entry-title { font-family:YYBody,"Songti SC",serif; font-weight:600; }
-@media(max-width:345px) { .paper-page.home-page { padding-left:16px; padding-right:16px; } .material-action { min-width:114px; } .chapter-link { padding-left:10px; padding-right:9px; } .chapter-name { font-size:19px; } .chapter-summary { font-size:11px; } }
+@media(max-width:345px) { .paper-page.home-page { padding-left:16px; padding-right:16px; } .home-login-banner { padding:9px 10px; gap:8px; } .home-login-btn { padding:0 10px; font-size:12px; } .material-action { min-width:114px; } .chapter-link { padding-left:10px; padding-right:9px; } .chapter-name { font-size:19px; } .chapter-summary { font-size:11px; } }

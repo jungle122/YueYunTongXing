@@ -2,6 +2,7 @@ var userModule = require('../../utils/user.js');
 var avatarModule = require('../../utils/avatars.js');
 var cloudUserModule = require('../../utils/cloud-user.js');
 var learningSyncModule = require('../../utils/learning-sync.js');
+var gameScoresModule = require('../../utils/game-scores.js');
 
 Page({
   data: {
@@ -14,6 +15,7 @@ Page({
     wechatAvatarUrl: '',
     isRestoring: true,
     isSaving: false,
+    isDeleting: false,
     identityError: '',
     nicknameFocused: false
   },
@@ -121,7 +123,7 @@ Page({
   },
 
   saveSettings: async function() {
-    if (this.data.isSaving || this.data.isRestoring) return;
+    if (this.data.isSaving || this.data.isRestoring || this.data.isDeleting) return;
     var nickname = this.data.nickname.trim();
     if (!nickname) {
       wx.showToast({ title: '请输入昵称', icon: 'none' });
@@ -142,7 +144,13 @@ Page({
         communityAvatarFileID: reusableAvatarFileID
       });
       wx.removeStorageSync('profileSignedOut');
-      if (!currentUser) await learningSyncModule.restore();
+      if (!currentUser) {
+        await learningSyncModule.restore();
+        gameScoresModule.migrateGuestScores();
+        gameScoresModule.syncScores().catch(function(err) {
+          console.error('同步游客游戏积分失败:', err);
+        });
+      }
       getApp().globalData.profileError = '';
       this.setData({ isLoggedIn: true, identityError: '' });
 
@@ -167,6 +175,70 @@ Page({
       });
     } finally {
       this.setData({ isSaving: false });
+    }
+  },
+
+  requestDeleteAccount: function() {
+    if (this.data.isSaving || this.data.isRestoring || this.data.isDeleting || !this.data.isLoggedIn) return;
+    var self = this;
+    wx.showModal({
+      title: '注销账号',
+      content: '注销后将永久删除云端角色资料、学习记录、收藏、游戏积分、社区动态和反馈记录，且无法恢复。确定继续吗？',
+      confirmText: '继续注销',
+      confirmColor: '#a94736',
+      cancelText: '再想想',
+      success: function(first) {
+        if (!first.confirm) return;
+        wx.showModal({
+          title: '最后确认',
+          content: '账号数据清空后无法找回，下次打开将视作全新账号。确定立即注销吗？',
+          confirmText: '确认注销',
+          confirmColor: '#a94736',
+          cancelText: '取消',
+          success: function(second) {
+            if (second.confirm) self.performDeleteAccount();
+          }
+        });
+      }
+    });
+  },
+
+  performDeleteAccount: async function() {
+    if (this.data.isDeleting) return;
+    var currentUser = userModule.getCurrentUser();
+    var targetUserId = currentUser ? (currentUser.userId || '') : '';
+    this.setData({ isDeleting: true, identityError: '' });
+    if (wx.showLoading) wx.showLoading({ title: '正在注销', mask: true });
+    try {
+      learningSyncModule.cancelPendingSync();
+      await cloudUserModule.deleteAccount();
+      userModule.clearAccountData(targetUserId);
+      var app = typeof getApp === 'function' ? getApp() : null;
+      if (app && app.globalData) {
+        app.globalData.profileReady = Promise.resolve(null);
+        app.globalData.profileError = '';
+      }
+      this.setData({
+        isLoggedIn: false,
+        nickname: '',
+        selectedSticker: -1,
+        currentAvatar: '',
+        avatarType: 'emoji',
+        wechatAvatarUrl: '',
+        identityError: ''
+      });
+      if (wx.hideLoading) wx.hideLoading();
+      wx.showToast({ title: '账号已注销', icon: 'success', duration: 1500 });
+      setTimeout(function() {
+        wx.switchTab({ url: '/pages/profile/profile' });
+      }, 1500);
+    } catch (error) {
+      if (wx.hideLoading) wx.hideLoading();
+      var message = error && error.message ? error.message : '账号注销失败，请稍后再试';
+      this.setData({ identityError: message });
+      wx.showToast({ title: message, icon: 'none' });
+    } finally {
+      this.setData({ isDeleting: false });
     }
   },
 

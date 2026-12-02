@@ -59,7 +59,13 @@ async function saveProfile(profile) {
   return { profile: cached, isNew: !!result.isNew };
 }
 
+async function deleteAccount() {
+  var result = await callProfile({ action: 'delete' });
+  return { deleted: !!result.deleted };
+}
+
 module.exports = {
   restoreProfile: restoreProfile,
-  saveProfile: saveProfile
+  saveProfile: saveProfile,
+  deleteAccount: deleteAccount
 };

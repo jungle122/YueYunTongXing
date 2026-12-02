@@ -4,6 +4,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 const PROFILES_COLLECTION = 'userProfiles';
+const DEPENDENT_COLLECTIONS = ['userLearningData', 'gameScoreDevices', 'communityPosts', 'feedbacks'];
 const MAX_NICKNAME_LENGTH = 12;
 const ALLOWED_EMOJI_AVATARS = ['🦊', '🐱', '🐶', ''];
 const ALLOWED_STICKER_AVATARS = [
@@ -84,15 +85,89 @@ async function resolveProfile(record) {
   };
 }
 
+function isMissingCollectionError(error) {
+  if (!error) return false;
+  const code = String(error.errCode || error.code || '');
+  const message = String(error.message || error.errMsg || '');
+  return code === '-502005' || message.indexOf('DATABASE_COLLECTION_NOT_EXIST') >= 0 || message.indexOf('COLLECTION_NOT_EXIST') >= 0;
+}
+
+function isManagedWechatAvatar(value) {
+  return typeof value === 'string' &&
+    value.indexOf('cloud://') === 0 &&
+    value.indexOf('/community-avatars/') >= 0;
+}
+
+async function collectAvatarFileIDs(openid) {
+  const fileSet = new Set();
+  const queries = [
+    { collection: PROFILES_COLLECTION, where: { openid: openid }, limit: 20 },
+    { collection: 'communityPosts', where: { openid: openid, avatarType: 'wechat' }, limit: 100 }
+  ];
+  for (let i = 0; i < queries.length; i += 1) {
+    const query = queries[i];
+    try {
+      const result = await db.collection(query.collection).where(query.where).limit(query.limit).get();
+      const rows = result && Array.isArray(result.data) ? result.data : [];
+      rows.forEach(function(row) {
+        if (row && row.avatarType === 'wechat' && isManagedWechatAvatar(row.avatar)) {
+          fileSet.add(row.avatar);
+        }
+      });
+    } catch (error) {
+      if (!isMissingCollectionError(error)) {
+        console.error('collectAvatarFileIDs failed:', query.collection, error);
+      }
+    }
+  }
+  return Array.from(fileSet);
+}
+
+async function removeByOpenid(collectionName, openid) {
+  try {
+    await db.collection(collectionName).where({ openid: openid }).remove();
+  } catch (error) {
+    if (!isMissingCollectionError(error)) throw error;
+  }
+}
+
+async function deleteAvatarFiles(fileList) {
+  if (!fileList.length || typeof cloud.deleteFile !== 'function') return;
+  for (let start = 0; start < fileList.length; start += 50) {
+    const chunk = fileList.slice(start, start + 50);
+    try {
+      await cloud.deleteFile({ fileList: chunk });
+    } catch (error) {
+      console.error('deleteAvatarFiles failed:', error);
+    }
+  }
+}
+
+async function deleteAccount(openid) {
+  const avatarFileIDs = await collectAvatarFileIDs(openid);
+  for (let i = 0; i < DEPENDENT_COLLECTIONS.length; i += 1) {
+    await removeByOpenid(DEPENDENT_COLLECTIONS[i], openid);
+  }
+  await removeByOpenid(PROFILES_COLLECTION, openid);
+  await deleteAvatarFiles(avatarFileIDs);
+  return { ok: true, deleted: true };
+}
+
 exports.main = async function(event) {
   const wxContext = cloud.getWXContext();
   const openid = wxContext.OPENID;
   if (!openid) return failure('IDENTITY_UNAVAILABLE', '暂时无法确认微信身份，请稍后再试');
 
   const input = event || {};
-  const action = input.action === 'save' ? 'save' : 'get';
+  const action = input.action === 'save'
+    ? 'save'
+    : (input.action === 'delete' ? 'delete' : 'get');
 
   try {
+    if (action === 'delete') {
+      return await deleteAccount(openid);
+    }
+
     const existingResult = await db.collection(PROFILES_COLLECTION)
       .where({ openid: openid })
       .limit(1)
