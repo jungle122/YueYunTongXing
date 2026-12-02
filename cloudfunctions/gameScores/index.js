@@ -4,6 +4,8 @@ const cloud = require("wx-server-sdk");
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const PROFILES_COLLECTION = "userProfiles";
+const PROFILE_QUERY_BATCH_SIZE = 10;
 const GAME_IDS = ["chain", "match", "lyrics", "picture", "guess-song", "guess-item", "translate"];
 const MAX_SCORE = 100000000;
 const LEADERBOARD_LIMIT = 20;
@@ -23,11 +25,81 @@ function rankedAccounts(collection) {
     .project({ ...fields, score: db.command.aggregate.add(GAME_IDS.map(id => "$" + id)) });
 }
 
-function publicEntry(record, rank, openid) {
+async function getProfilesByOpenid(openids) {
+  const unique = [];
+  for (const id of openids) {
+    if (id && unique.indexOf(id) === -1) unique.push(id);
+  }
+  if (!unique.length) return {};
+
+  const profilesByOpenid = {};
+  const tasks = [];
+  for (let index = 0; index < unique.length; index += PROFILE_QUERY_BATCH_SIZE) {
+    const batch = unique.slice(index, index + PROFILE_QUERY_BATCH_SIZE);
+    tasks.push(
+      db.collection(PROFILES_COLLECTION)
+        .where({ openid: db.command.in(batch) })
+        .limit(batch.length)
+        .get()
+        .catch(() => ({ data: [] }))
+    );
+  }
+  const results = await Promise.all(tasks);
+  for (const result of results) {
+    for (const profile of (result && result.data) || []) {
+      if (profile && profile.openid) profilesByOpenid[profile.openid] = profile;
+    }
+  }
+  return profilesByOpenid;
+}
+
+async function resolveAvatarUrls(profilesByOpenid) {
+  const fileIDs = [];
+  for (const profile of Object.values(profilesByOpenid)) {
+    if (
+      profile &&
+      profile.avatarType === "wechat" &&
+      typeof profile.avatar === "string" &&
+      profile.avatar.startsWith("cloud://") &&
+      fileIDs.indexOf(profile.avatar) === -1
+    ) {
+      fileIDs.push(profile.avatar);
+    }
+  }
+  if (!fileIDs.length || typeof cloud.getTempFileURL !== "function") return {};
+  try {
+    const tempResult = await cloud.getTempFileURL({ fileList: fileIDs });
+    const urls = {};
+    for (const file of (tempResult && tempResult.fileList) || []) {
+      if (file && file.status === 0 && file.tempFileURL) urls[file.fileID] = file.tempFileURL;
+    }
+    return urls;
+  } catch (error) {
+    console.error("resolveAvatarUrls failed:", error);
+    return {};
+  }
+}
+
+function publicEntry(record, rank, openid, profile, avatarUrls) {
   const isMe = record._id === openid;
   const id = createHash("sha256").update("game-leaderboard:" + record._id).digest("hex").slice(0, 16);
   const bestGame = GAME_IDS.reduce((best, gameId) => record[gameId] > record[best] ? gameId : best);
-  return { id, rank, score: record.score, bestGame, isMe };
+  const nickname = profile && typeof profile.nickname === "string" ? profile.nickname.trim() : "";
+  let avatar = "";
+  let avatarType = "";
+  if (profile) {
+    if (profile.avatarType === "wechat" && profile.avatar && avatarUrls[profile.avatar]) {
+      avatar = avatarUrls[profile.avatar];
+      avatarType = "wechat";
+    } else if (profile.avatarType === "sticker" && typeof profile.avatar === "string" && profile.avatar) {
+      avatar = profile.avatar;
+      avatarType = "sticker";
+    } else if (profile.avatarType === "emoji" && typeof profile.avatar === "string" && profile.avatar) {
+      avatar = profile.avatar;
+      avatarType = "emoji";
+    }
+  }
+  return { id, rank, score: record.score, bestGame, isMe, nickname, avatar, avatarType };
 }
 
 async function readLeaderboard(collection, openid) {
@@ -37,23 +109,28 @@ async function readLeaderboard(collection, openid) {
     collection.aggregate().match({ openid }).group(groupScores(null)).end()
   ]);
   let rank = 0;
-  const entries = top.map((record, index) => {
+  const rankedRows = top.map((record, index) => {
     if (index === 0 || record.score !== top[index - 1].score) rank = index + 1;
-    return publicEntry(record, rank, openid);
+    return { record, rank };
   });
-  let myRank = entries.find(entry => entry.isMe)?.rank || 0;
+  let myRank = rankedRows.find(item => item.record._id === openid)?.rank || 0;
   const myScore = own ? GAME_IDS.reduce((sum, id) => sum + own[id], 0) : 0;
   if (!myRank && myScore > 0) {
-    const cutoff = entries[entries.length - 1];
-    if (cutoff && cutoff.score === myScore) {
+    const cutoff = rankedRows[rankedRows.length - 1];
+    if (cutoff && cutoff.record.score === myScore) {
       myRank = cutoff.rank;
     } else {
       const { list: [ahead] } = await rankedAccounts(collection).match({ score: db.command.gt(myScore) })
         .group({ _id: null, count: db.command.aggregate.sum(1) }).end();
       myRank = (ahead?.count || 0) + 1;
     }
-    entries.push(publicEntry({ ...own, _id: openid, score: myScore }, myRank, openid));
+    rankedRows.push({ record: { ...own, _id: openid, score: myScore }, rank: myRank });
   }
+  const profilesByOpenid = await getProfilesByOpenid(rankedRows.map(item => item.record._id));
+  const avatarUrls = await resolveAvatarUrls(profilesByOpenid);
+  const entries = rankedRows.map(({ record, rank: entryRank }) =>
+    publicEntry(record, entryRank, openid, profilesByOpenid[record._id], avatarUrls)
+  );
   return { entries, myRank };
 }
 

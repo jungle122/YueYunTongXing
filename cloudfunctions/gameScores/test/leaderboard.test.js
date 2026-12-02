@@ -8,16 +8,31 @@ const value = (record, key) => key.split(".").reduce((item, part) => item?.[part
 const expression = (record, field) => typeof field === "string" && field.startsWith("$")
   ? value(record, field.slice(1)) : field;
 
-function loadFunction(records, openid) {
+function loadFunction(records, openid, profiles = [], tempUrls = {}) {
   let writes = 0;
   function matches(record, filters) {
     return Object.entries(filters).every(([key, filter]) => {
       const val = value(record, key);
       if (filter?.op === "gt") return val > filter.arg;
       if (filter?.op === "neq") return val !== filter.arg;
+      if (filter?.op === "in") return Array.isArray(filter.arg) && filter.arg.includes(val);
       return val === filter;
     });
   }
+
+  const profileCollection = {
+    where(filters) {
+      return {
+        limit(n) {
+          return {
+            async get() {
+              return { data: profiles.filter(row => matches(row, filters)).slice(0, n) };
+            }
+          };
+        }
+      };
+    }
+  };
 
   const collection = {
     where(filters) { return { limit: () => ({ get: async () => ({ data: records.filter(row => matches(row, filters)).slice(0, 1) }) }) }; },
@@ -74,10 +89,23 @@ function loadFunction(records, openid) {
   const cloud = {
     init() {},
     getWXContext: () => ({ OPENID: openid }),
+    async getTempFileURL({ fileList }) {
+      return {
+        fileList: fileList.map(fileID => (
+          tempUrls[fileID]
+            ? { fileID, status: 0, tempFileURL: tempUrls[fileID] }
+            : { fileID, status: -1 }
+        ))
+      };
+    },
     database: () => ({
-      collection: name => { assert.equal(name, "gameScoreDevices"); return collection; },
+      collection: name => {
+        if (name === "gameScoreDevices") return collection;
+        if (name === "userProfiles") return profileCollection;
+        assert.fail("Unexpected collection: " + name);
+      },
       serverDate: () => new Date(),
-      command: { gt: command("gt"), neq: command("neq"), max: command("max"), aggregate: { sum: command("sum"), add: command("add") } }
+      command: { gt: command("gt"), neq: command("neq"), in: command("in"), max: command("max"), aggregate: { sum: command("sum"), add: command("add") } }
     })
   };
   const exports = {};
@@ -128,4 +156,43 @@ test("同步写入可重试，榜单只统计云端保存的有效分数", async
   assert.equal(result.entries.length, 2);
   assert.deepEqual(await loadFunction([], "reader").call(leaderboard), { ok: true, entries: [], myRank: 0 });
   assert.deepEqual(await loadFunction([], "").call(leaderboard), { ok: false, code: "IDENTITY_UNAVAILABLE" });
+});
+
+test("榜单实时联查最新昵称与头像（含微信头像临时链接），无资料时留空兜底且不泄露 openid", async () => {
+  const profiles = [
+    { openid: "player-a", nickname: "阿霖同学", avatarType: "wechat", avatar: "cloud://env/community-avatars/a.jpg" },
+    { openid: "player-b", nickname: "小粤", avatarType: "sticker", avatar: "/static/avatars/sticker-03.jpg" }
+  ];
+  const sdk = loadFunction(
+    [
+      device("player-a", { chain: 200 }),
+      device("player-b", { match: 150 }),
+      device("player-legacy", { picture: 100 })
+    ],
+    "player-b",
+    profiles,
+    { "cloud://env/community-avatars/a.jpg": "https://temp.example/a.jpg" }
+  );
+
+  const first = await sdk.call(leaderboard);
+  assert.equal(first.ok, true);
+  assert.equal(first.entries[0].nickname, "阿霖同学");
+  assert.equal(first.entries[0].avatar, "https://temp.example/a.jpg");
+  assert.equal(first.entries[0].avatarType, "wechat");
+  assert.equal(first.entries[1].nickname, "小粤");
+  assert.equal(first.entries[1].avatar, "/static/avatars/sticker-03.jpg");
+  assert.equal(first.entries[1].avatarType, "sticker");
+  assert.equal(first.entries[2].nickname, "");
+  assert.equal(first.entries[2].avatar, "");
+  assert.ok(!JSON.stringify(first).includes("player-a"));
+  assert.ok(!JSON.stringify(first).includes("player-b"));
+  assert.ok(!JSON.stringify(first).includes("player-legacy"));
+
+  profiles[0].nickname = "新昵称";
+  profiles[0].avatarType = "emoji";
+  profiles[0].avatar = "🦊";
+  const updated = await sdk.call(leaderboard);
+  assert.equal(updated.entries[0].nickname, "新昵称");
+  assert.equal(updated.entries[0].avatar, "🦊");
+  assert.equal(updated.entries[0].avatarType, "emoji");
 });

@@ -7,14 +7,23 @@ const replayPageEntry = require('../../utils/page-entry.js');
 function displayEntries(entries, games, profile) {
   return entries.map(entry => {
     const bestGame = games.find(game => game.id === entry.bestGame);
+    const fallbackAvatar = STICKER_AVATARS[parseInt(entry.id.slice(0, 2), 16) % STICKER_AVATARS.length].src;
+    const fallbackName = "粤韵小伙伴 " + entry.id.slice(0, 6).toUpperCase();
+    const avatarType = entry.isMe
+      ? (profile.avatar ? (profile.avatarType || "sticker") : (entry.avatarType || "sticker"))
+      : (entry.avatar ? (entry.avatarType || "sticker") : "sticker");
     const avatar = entry.isMe
-      ? profile.avatar || STICKER_AVATARS[0].src
-      : STICKER_AVATARS[parseInt(entry.id.slice(0, 2), 16) % STICKER_AVATARS.length].src;
+      ? (profile.avatar || entry.avatar || STICKER_AVATARS[0].src)
+      : (entry.avatar || fallbackAvatar);
+    const name = entry.isMe
+      ? (profile.nickname || entry.nickname || "粤韵小伙伴")
+      : (entry.nickname || fallbackName);
     return {
       ...entry,
-      name: entry.isMe ? profile.nickname || "粤韵小伙伴" : "粤韵小伙伴 " + entry.id.slice(0, 6).toUpperCase(),
+      name,
       avatar,
-      isEmoji: entry.isMe && profile.avatarType === "emoji" && !!profile.avatar,
+      fallbackAvatar,
+      isEmoji: avatarType === "emoji" && !!avatar,
       tag: bestGame ? "擅长" + bestGame.title : ""
     };
   });
@@ -69,5 +78,11 @@ Page({
   },
   showScores() { this.setData({ showScores: true }); },
   hideScores() { this.setData({ showScores: false }); },
+  onLeaderAvatarError(event) {
+    const index = Number(event.currentTarget.dataset.index);
+    const target = this.data.leaders[index];
+    if (!target || target.avatar === target.fallbackAvatar) return;
+    this.setData({ ["leaders[" + index + "].avatar"]: target.fallbackAvatar });
+  },
   noop() {}
 });

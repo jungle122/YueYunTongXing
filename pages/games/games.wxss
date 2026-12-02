@@ -49,7 +49,7 @@
 .leader-emoji { display:grid; place-items:center; font-size:18px; background:#fffdf5; }
 .leader-info { display:flex; flex-direction:column; flex:1; min-width:0; gap:1px; }
 .leader-name-line { display:flex; align-items:center; gap:5px; }
-.leader-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14.5px; }
+.leader-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif; font-size:14.5px; font-weight:500; }
 .leader-me { flex:none; padding:0 5px; border-radius:4px; background:#a94736; color:#fffdf5; font-size:11px; line-height:1.45; }
 .leader-tag { color:#6b5649; font-size:12px; }
 .leader-score { color:#a94736; font-size:14.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }

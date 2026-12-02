@@ -31,9 +31,9 @@
         <view wx:for="{{leaders}}" wx:key="id" class="game-score-row rank-{{item.rank}} {{item.isMe ? 'is-me' : ''}}">
           <text class="leader-rank">{{item.rank}}</text>
           <text wx:if="{{item.isEmoji}}" class="leader-avatar leader-emoji" aria-hidden="true">{{item.avatar}}</text>
-          <image wx:else class="leader-avatar" src="{{item.avatar}}" mode="aspectFill" aria-hidden="true"></image>
+          <image wx:else class="leader-avatar" src="{{item.avatar}}" mode="aspectFill" binderror="onLeaderAvatarError" data-index="{{index}}" aria-hidden="true"></image>
           <view class="leader-info">
-            <view class="leader-name-line"><text class="leader-name nickname-text">{{item.name}}</text><text wx:if="{{item.isMe}}" class="leader-me">我</text></view>
+            <view class="leader-name-line"><text class="leader-name">{{item.name}}</text><text wx:if="{{item.isMe}}" class="leader-me">我</text></view>
             <text class="leader-tag">{{item.tag}}</text>
           </view>
           <text class="leader-score">{{item.score}} 分</text>
