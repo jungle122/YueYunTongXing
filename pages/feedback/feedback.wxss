@@ -21,7 +21,7 @@
 .type-tag { border:1px solid #dccdb4; border-radius:8px; background:#fffdf5; color:#634b40; font-size:14px; }
 .type-tag.type-selected { border-color:#a94736; background:#a94736; color:#fffdf5; }
 .type-tag.type-selected text { color:#fffdf5; }
-.feedback-textarea { display:block; width:100%; height:82px; box-sizing:border-box; color:#49352d; font-size:15px; line-height:1.6; }
+.feedback-textarea { display:block; width:100%; height:82px; box-sizing:border-box; color:#49352d; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif; font-size:15px; line-height:1.6; }
 .submit-btn { display:flex; align-items:center; justify-content:center; min-height:44px; background:#a94736; border:1px solid #a94736; border-radius:11px; color:#fffdf5; font-size:16px; }
 .submit-btn.submit-disabled { background:#ded1b8; color:#765f54; border-color:#d1c09f; opacity:1; }
 @media(max-width:345px) { .feedback-page { padding-left:16px; padding-right:16px; } .rating-star { min-width:36px; } }
@@ -58,7 +58,7 @@
 .history-item { padding: 22rpx 0; border-bottom: 2rpx dashed #eadbc4; }
 .history-item:last-child { border-bottom: 0; }
 .history-meta { display: flex; justify-content: space-between; gap: 12rpx; color: #765f54; font-size: 24rpx; }
-.history-body { display: block; margin-top: 10rpx; font-size: 26rpx; color: #49352d; white-space: pre-wrap; word-break: break-word; }
+.history-body { display: block; margin-top: 10rpx; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif; font-size: 26rpx; color: #49352d; white-space: pre-wrap; word-break: break-word; }
 .history-hint { display: block; padding: 16rpx 0; color: #765f54; font-size: 24rpx; }
 .history-reply { margin-top: 14rpx; padding: 14rpx 18rpx; border-radius: 14rpx; background: #f8efe0; }
 .history-reply-label { color: #765f54; font-size: 24rpx; font-weight: 700; }

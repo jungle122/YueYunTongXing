@@ -1,4 +1,14 @@
 <view class="paper-page community-page">
+  <view wx:if="{{!isLoggedIn}}" class="auth-gate-card">
+    <image class="auth-gate-mascot" src="/static/ui/paper/alin-learn.png" mode="aspectFit" aria-hidden="true"></image>
+    <text class="auth-gate-title">登录后开启互动社区</text>
+    <text class="auth-gate-desc">打卡集印、点亮成就徽章，并与小伙伴们分享学习足迹</text>
+    <view class="auth-gate-actions">
+      <button class="auth-gate-primary" bindtap="goToLogin">去登录</button>
+      <button class="auth-gate-secondary" bindtap="goBack">先逛逛</button>
+    </view>
+  </view>
+  <block wx:else>
   <view class="community-tabs">
     <button class="community-tab {{section === 'growth' ? 'community-selected' : ''}}" bindtap="changeSection" data-section="growth" aria-pressed="{{section === 'growth'}}">成长墙</button>
     <button class="community-tab {{section === 'badges' ? 'community-selected' : ''}}" bindtap="changeSection" data-section="badges" aria-pressed="{{section === 'badges'}}">成就徽章 <text class="badge-tab-count">{{unlockedTierCount}}/{{totalTierCount}}</text></button>
@@ -130,4 +140,5 @@
       <button class="badge-dialog-ok" bindtap="hideBadge">知道了</button>
     </view>
   </view>
+  </block>
 </view>

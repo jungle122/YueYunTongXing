@@ -24,7 +24,7 @@
 
 .hero-title {
   display: block;
-  margin-top: 10px;
+  margin-top: 0;
   font: 400 24px/1.35 YYBody, "Songti SC", serif;
   color: #49352d;
 }

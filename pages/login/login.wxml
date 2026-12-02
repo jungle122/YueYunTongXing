@@ -1,6 +1,5 @@
 <view class="paper-page login-page {{isRestoring ? 'login-page-restoring' : ''}}">
   <view wx:if="{{!isRestoring}}" class="login-hero">
-    <view class="hero-badge">粤语童谣时光屋</view>
     <text class="hero-title">建立你的学习角色</text>
     <text class="hero-subtitle">微信身份会自动识别学习角色，昵称可以随时修改</text>
   </view>
@@ -36,7 +35,6 @@
         />
         <view class="wechat-nickname-action" bindtap="useWechatNickname">使用微信昵称</view>
       </view>
-      <text class="nickname-helper">真机点击后，可从微信提供的昵称中快速选择</text>
     </view>
 
     <view class="avatar-section">
@@ -71,9 +69,5 @@
         <text class="login-btn-text">{{isSaving ? '正在保存...' : '保存资料 · 开始学习'}}</text>
       </view>
     </view>
-  </view>
-
-  <view wx:if="{{!isRestoring}}" class="login-footer">
-    <text class="footer-text">角色资料与当前微信身份关联，无需记住昵称或密码</text>
   </view>
 </view>

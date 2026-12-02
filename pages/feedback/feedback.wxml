@@ -1,4 +1,14 @@
 <view class="paper-page feedback-page">
+  <view wx:if="{{!isLoggedIn}}" class="auth-gate-card">
+    <image class="auth-gate-mascot" src="/static/ui/paper/alin-learn.png" mode="aspectFit" aria-hidden="true"></image>
+    <text class="auth-gate-title">登录后寄出明信片</text>
+    <text class="auth-gate-desc">登录后可提交建议反馈，并随时查看团队回复记录</text>
+    <view class="auth-gate-actions">
+      <button class="auth-gate-primary" bindtap="goToLogin">去登录</button>
+      <button class="auth-gate-secondary" bindtap="goBack">先逛逛</button>
+    </view>
+  </view>
+  <block wx:else>
   <view class="feedback-form-card">
     <view class="postcard-top">
       <view class="postcard-address"><text class="postcard-to">致 · 粤韵童谣时光屋</text><text class="postcard-sub">岭南童谣明信片</text><view class="postcard-lines"><view></view><view></view></view></view>
@@ -72,4 +82,5 @@
       <text class="history-hint" wx:else>等待回复</text>
     </view>
   </view>
+  </block>
 </view>

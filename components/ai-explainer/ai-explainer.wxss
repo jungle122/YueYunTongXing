@@ -21,4 +21,4 @@
 .ai-answer { margin-top:12px; padding:10px 12px; border:1px solid #decba4; border-radius:10px; background:#fffdf5; }
 .ai-answer-label { color:#a94736; font-size:14px; }
 .ai-reset { margin:8px 0 0; }
-.ai-answer-text { display: block; margin: 12rpx 0; font-size: 29rpx; line-height: 1.85; white-space: pre-wrap; overflow-wrap: break-word; }
+.ai-answer-text { display: block; margin: 12rpx 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif; font-size: 29rpx; line-height: 1.85; white-space: pre-wrap; overflow-wrap: break-word; }

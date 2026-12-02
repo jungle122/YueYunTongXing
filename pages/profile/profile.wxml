@@ -60,7 +60,7 @@
     <view wx:if="{{isLoggedIn}}" class="paper-menu profile-logout">
       <view class="paper-menu-row" bindtap="requestLogout" hover-class="paper-press" aria-role="button">
         <view class="paper-menu-icon profile-red"><image src="/static/ui/paper/profile-logout.svg" mode="aspectFit"></image></view>
-        <view class="record-copy"><text class="paper-menu-label">退出登录</text><text class="record-note">退出当前体验账号</text></view><text class="paper-menu-arrow" aria-hidden="true">›</text>
+        <view class="record-copy"><text class="paper-menu-label">退出登录</text><text class="record-note">退出当前登录状态</text></view><text class="paper-menu-arrow" aria-hidden="true">›</text>
       </view>
     </view>
   </view>

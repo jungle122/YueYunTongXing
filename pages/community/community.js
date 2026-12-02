@@ -5,6 +5,7 @@ var achievementsUtil = require('../../utils/achievements.js');
 
 Page({
   data: {
+    isLoggedIn: false,
     section: 'growth',
     unlockedCount: 0,
     unlockedSeriesCount: 0,
@@ -40,11 +41,18 @@ Page({
   },
 
   onLoad: function() {
-    this.refreshStudyData();
+    if (userModule.isLoggedIn()) {
+      this.setData({ isLoggedIn: true });
+      this.refreshStudyData();
+    }
   },
 
   onShow: function() {
-    if (!this.checkLogin()) return;
+    if (!this.checkLogin()) {
+      this.setData({ isLoggedIn: false, activeBadge: null });
+      return;
+    }
+    this.setData({ isLoggedIn: true });
     this.refreshStudyData();
     this.loadCheckinData();
     this.loadAchievements();
@@ -52,7 +60,11 @@ Page({
   },
 
   onPullDownRefresh: function() {
-    var self = this;
+    if (!userModule.isLoggedIn()) {
+      this.setData({ isLoggedIn: false });
+      wx.stopPullDownRefresh();
+      return;
+    }
     this.refreshStudyData();
     this.loadCheckinData();
     this.loadAchievements();
@@ -62,20 +74,25 @@ Page({
   },
 
   onReachBottom: function() {
+    if (!userModule.isLoggedIn()) return;
     this.loadMorePosts();
   },
 
   checkLogin: function() {
-    if (userModule.isLoggedIn()) return true;
-    wx.showModal({
-      title: '提示',
-      content: '请先登录后再使用社区功能',
-      showCancel: false,
-      success: function() {
-        wx.navigateTo({ url: '/pages/login/login' });
-      }
-    });
-    return false;
+    return userModule.isLoggedIn();
+  },
+
+  goToLogin: function() {
+    wx.navigateTo({ url: '/pages/login/login' });
+  },
+
+  goBack: function() {
+    var pages = getCurrentPages();
+    if (pages && pages.length > 1) {
+      wx.navigateBack();
+    } else {
+      wx.switchTab({ url: '/pages/home/home' });
+    }
   },
 
   refreshStudyData: function() {

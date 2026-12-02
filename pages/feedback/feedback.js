@@ -11,6 +11,7 @@ var POSTMARKS = [
 
 Page({
   data: {
+    isLoggedIn: false,
     feedbackTypes: [
       { value: 'suggestion', label: '建议' },
       { value: 'bug', label: '问题' },
@@ -32,10 +33,11 @@ Page({
 
   onShow: function() {
     if (this.checkLogin()) {
+      this.setData({ isLoggedIn: true });
       this.loadFeedbackHistory();
     } else {
       this.historyRequest = null;
-      this.setData({ feedbackHistory: [], historyLoading: false, historyError: '' });
+      this.setData({ isLoggedIn: false, feedbackHistory: [], historyLoading: false, historyError: '' });
     }
   },
 
@@ -44,25 +46,20 @@ Page({
   },
 
   checkLogin: function() {
-    if (userModule.isLoggedIn()) return true;
+    return userModule.isLoggedIn();
+  },
 
-    if (this.loginPromptVisible) return false;
-    this.loginPromptVisible = true;
+  goToLogin: function() {
+    wx.navigateTo({ url: '/pages/login/login' });
+  },
 
-    var self = this;
-    wx.showModal({
-      title: '提示',
-      content: '请先登录后再提交反馈',
-      showCancel: false,
-      success: function() {
-        wx.navigateTo({ url: '/pages/login/login' });
-      },
-      complete: function() {
-        self.loginPromptVisible = false;
-      }
-    });
-
-    return false;
+  goBack: function() {
+    var pages = getCurrentPages();
+    if (pages && pages.length > 1) {
+      wx.navigateBack();
+    } else {
+      wx.switchTab({ url: '/pages/home/home' });
+    }
   },
 
   selectType: function(e) {

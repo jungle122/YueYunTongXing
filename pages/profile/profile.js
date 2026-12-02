@@ -69,7 +69,7 @@ Page({
   requestLogout() {
     wx.showModal({
       title: "退出登录",
-      content: "退出当前体验账号？",
+      content: "退出后将暂停云端同步，再次登录即可恢复学习资料。确定退出吗？",
       success: async ({ confirm }) => {
         if (!confirm) return;
         await Promise.allSettled([learningSync.syncNow(), gameScores.syncScores()]);
